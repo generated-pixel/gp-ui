@@ -10,7 +10,9 @@
     border-radius: var(--gp-border-radius);
     height: 1.25rem;
     width: 100%;
-}
-.gp-skeleton-circle {
-    border-radius: 50% !important;
+
+    &--circle,
+    &-circle {
+        border-radius: 50% !important;
+    }
 }
