@@ -207,6 +207,14 @@
               [colDimension]="reportDimensions()[1] || ''"
               [measure]="reportMeasures()[0]"
             />
+            } @else if (config().reportConfig.type === 'list') {
+            <gp-list-report
+              [title]="config().reportConfig.name"
+              [subtitle]="config().reportConfig.description || ''"
+              [records]="processedRecords()"
+              [dimensions]="reportDimensions()"
+              [measures]="reportMeasures()"
+            />
             }
           </div>
         </div>

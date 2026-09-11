@@ -22,6 +22,7 @@ import { GpAnalyticalChart } from '../../widgets/analytical-chart/analytical-cha
 import { GpFilterBar } from '../../widgets/filter-bar/filter-bar';
 import { GpTabularReport } from '../../reports/tabular-report/tabular-report';
 import { GpPivotGrid } from '../../reports/pivot-grid/pivot-grid';
+import { GpListReport } from '../../reports/list-report/list-report';
 import {
   GpFilterCondition,
   GpAnalyticalQuerySpec,
@@ -57,7 +58,8 @@ import { UniqueId } from '../../../utils/unique-id';
     GpAnalyticalChart,
     GpFilterBar,
     GpTabularReport,
-    GpPivotGrid
+    GpPivotGrid,
+    GpListReport
   ],
   templateUrl: './report-dashboard.html',
   styleUrl: './report-dashboard.scss',
