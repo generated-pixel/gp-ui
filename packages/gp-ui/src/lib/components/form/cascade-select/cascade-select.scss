@@ -16,16 +16,42 @@
     transition:
         border-color var(--gp-transition-duration, 150ms),
         box-shadow var(--gp-transition-duration, 150ms);
-}
 
-.gp-cascade-select:hover:not(.gp-select-disabled) {
-    border-color: var(--gp-input-border-hover, var(--gp-primary, #6366f1));
-}
+    &:hover:not(.gp-select-disabled) {
+        border-color: var(--gp-input-border-hover, var(--gp-primary, #6366f1));
+    }
 
-.gp-cascade-select:focus-visible,
-.gp-cascade-select.gp-select-open {
-    border-color: var(--gp-primary, #6366f1);
-    box-shadow: var(--gp-focus-ring);
+    &:focus-visible,
+    &.gp-select-open {
+        border-color: var(--gp-primary, #6366f1);
+        box-shadow: var(--gp-focus-ring);
+    }
+
+    &-overlay {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: max-content;
+        min-width: 14rem;
+        max-width: min(90vw, 42rem);
+        margin-top: 4px;
+        background: var(--gp-surface-overlay, var(--gp-surface-card, #ffffff));
+        border: 1px solid var(--gp-surface-border, #cbd5e1);
+        border-radius: var(--gp-border-radius, 6px);
+        box-shadow: var(--gp-shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.15));
+        z-index: 1050;
+        max-height: 22rem;
+        display: flex;
+        flex-direction: column;
+        animation: gp-slide-down 0.15s ease-out;
+        box-sizing: border-box;
+    }
+
+    &-panels {
+        display: flex;
+        max-height: 20rem;
+        overflow: hidden;
+    }
 }
 
 .gp-cascade-select-overlay {
