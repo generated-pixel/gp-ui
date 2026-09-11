@@ -3,49 +3,58 @@
     flex-direction: column;
     gap: 0.5rem;
     width: 100%;
-}
-.gp-accordion__tab,
-.gp-accordion-tab {
-    border: 1px solid var(--gp-surface-border);
-    border-radius: var(--gp-border-radius);
-    overflow: hidden;
-    background: var(--gp-surface-card);
-}
-.gp-accordion__header,
-.gp-accordion-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1.25rem;
-    background: var(--gp-surface-card);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: var(--gp-font-size-sm);
-    color: var(--gp-text-color);
-    user-select: none;
-    transition: background var(--gp-transition-duration);
-}
-.gp-accordion__header:hover,
-.gp-accordion-header:hover {
-    background: var(--gp-surface-hover);
-}
-.gp-accordion__tab--active .gp-accordion__header,
-.gp-accordion-tab-active .gp-accordion-header {
-    color: var(--gp-primary);
-    border-bottom: 1px solid var(--gp-surface-divider);
-}
-.gp-accordion__arrow,
-.gp-accordion-arrow {
-    color: var(--gp-text-color-muted);
-}
-.gp-accordion__content,
-.gp-accordion-content {
-    padding: 1.25rem;
-    color: var(--gp-text-color);
-    line-height: 1.5;
-}
-.gp-accordion__tab--disabled,
-.gp-accordion-tab-disabled {
-    opacity: 0.6;
-    pointer-events: none;
+
+    &__tab,
+    &-tab {
+        border: 1px solid var(--gp-surface-border);
+        border-radius: var(--gp-border-radius);
+        overflow: hidden;
+        background: var(--gp-surface-card);
+
+        &--active,
+        &.gp-accordion-tab-active {
+            .gp-accordion__header,
+            .gp-accordion-header {
+                color: var(--gp-primary);
+                border-bottom: 1px solid var(--gp-surface-divider);
+            }
+        }
+
+        &--disabled,
+        &.gp-accordion-tab-disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    }
+
+    &__header,
+    &-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1.25rem;
+        background: var(--gp-surface-card);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: var(--gp-font-size-sm);
+        color: var(--gp-text-color);
+        user-select: none;
+        transition: background var(--gp-transition-duration);
+
+        &:hover {
+            background: var(--gp-surface-hover);
+        }
+    }
+
+    &__arrow,
+    &-arrow {
+        color: var(--gp-text-color-muted);
+    }
+
+    &__content,
+    &-content {
+        padding: 1.25rem;
+        color: var(--gp-text-color);
+        line-height: 1.5;
+    }
 }
