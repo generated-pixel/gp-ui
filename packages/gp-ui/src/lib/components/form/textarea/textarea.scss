@@ -5,21 +5,24 @@
     display: flex;
     flex-direction: column;
 }
+
 .gp-textarea {
     height: auto;
     min-height: 4.5rem;
     resize: vertical;
     line-height: 1.5;
-}
-.gp-textarea--auto-resize,
-.gp-textarea-auto-resize {
-    resize: none;
-    overflow-y: hidden;
-}
-.gp-textarea__counter,
-.gp-textarea-counter {
-    font-size: var(--gp-font-size-xs);
-    color: var(--gp-text-color-muted);
-    text-align: right;
-    margin-top: 0.25rem;
+
+    &--auto-resize,
+    &-auto-resize {
+        resize: none;
+        overflow-y: hidden;
+    }
+
+    &__counter,
+    &-counter {
+        font-size: var(--gp-font-size-xs);
+        color: var(--gp-text-color-muted);
+        text-align: right;
+        margin-top: 0.25rem;
+    }
 }
