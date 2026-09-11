@@ -1,59 +1,220 @@
-<div class="gp-list-report">
-  <div class="gp-list-report__header">
-    <h2 class="gp-list-report__title">{{ title() }}</h2>
-    <p class="gp-list-report__subtitle">{{ subtitle() }}</p>
-  </div>
+<div class="gp-list-report" [id]="inputId()" [class]="cx()" role="region" [attr.aria-label]="title()">
+  <gp-block-ui
+    [blocked]="loading()"
+    [target]="blockUiTarget()"
+    [message]="blockUiMessage()"
+    [blur]="true"
+    [animate]="true"
+  />
 
-  @if (records().length > 0) {
+  <!-- Header Bar -->
+  <header class="gp-list-report__header">
+    <div class="gp-list-report__title-group">
+      <span class="gp-list-report__icon">{{ icon() }}</span>
+      <div>
+        <h3 class="gp-list-report__title">{{ title() }}</h3>
+        @if (subtitle()) {
+        <p class="gp-list-report__subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="gp-list-report__header-actions">
+      @if (filteredRows().length > 0) {
+      <gp-tag severity="info" size="sm">
+        @if (searchQuery()) {
+          {{ filteredRows().length }} of {{ sourceRows().length }} rows
+        } @else {
+          {{ sourceRows().length }} {{ sourceRows().length === 1 ? 'row' : 'rows' }}
+        }
+      </gp-tag>
+      }
+
+      @if (exportable()) {
+      <gp-button
+        label="Export CSV"
+        icon="download"
+        size="sm"
+        [outlined]="true"
+        (click)="exportToCsv()"
+        title="Export list to CSV"
+      />
+      }
+    </div>
+  </header>
+
+  <!-- Controls Bar -->
+  @if (records().length > 0 && (searchable() || (paginated() && totalPages() > 1))) {
   <div class="gp-list-report__controls">
+    @if (searchable()) {
     <div class="gp-list-report__search">
       <input
         type="text"
         gpInputText
-        [placeholder]="'Search records...'"
-        [value]="searchQuery()"
-        (input)="searchQuery.set($event.target.value)"
+        placeholder="Search records..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
         class="gp-list-report__search-input"
       />
+      @if (searchQuery()) {
+      <gp-button
+        size="sm"
+        variant="text"
+        severity="secondary"
+        label="✕"
+        (click)="onSearchChange('')"
+        title="Clear search"
+        class="gp-list-report__search-clear"
+      />
+      }
     </div>
+    }
 
-    @if(totalPages() > 1) {
-    <div class="gp-list-report__pagination">
+    @if (paginated() && totalPages() > 1) {
+    <div class="gp-list-report__page-size-wrap">
+      <span class="gp-list-report__page-size-label">Rows per page:</span>
       <gp-select
         [options]="pageSizeOptions"
-        [value]="pageSize()"
-        (onChange)="onPageSizeChange($event.value)"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="pageSize()"
+        (ngModelChange)="setPageSize($event)"
         class="gp-list-report__page-size"
-      ></gp-select>
+      />
     </div>
     }
   </div>
   }
 
-  <gp-block-ui [blocked]="!records()" class="gp-list-report__content">
-    @if (filteredRows().length) {
-    <table class="gp-list-report__table">
-      @if (showHeaders()) {
-      <thead class="gp-list-report__table-header">
-        <tr>
-          @for (col of columns(); track col.key) {
-          <th class="gp-list-report__header-cell" [attr.data-column]="col.key">{{ col.header }}</th>
-          }
-        </tr>
-      </thead>
-      }
-      <tbody class="gp-list-report__table-body">
-        @for (row of paginatedRows(); track $index) {
-        <tr class="gp-list-report__row">
-          @for (col of columns(); track col.key) {
-          <td class="gp-list-report__cell" [attr.data-column]="col.key">{{ formatCellValue(col, row[col.key]) }}</td>
-          }
-        </tr>
+  <!-- Main Content Area -->
+  <div class="gp-list-report__content">
+    @if (records().length === 0) {
+    <div class="gp-list-report__empty-state">
+      <span class="gp-list-report__empty-icon">⏳</span>
+      <p class="gp-list-report__empty-text">Awaiting dataset records to generate report...</p>
+    </div>
+    } @else if (filteredRows().length === 0) {
+    <div class="gp-list-report__no-results">
+      <span class="gp-list-report__empty-icon">📋</span>
+      <p class="gp-list-report__empty-text">No records found matching your search criteria.</p>
+    </div>
+    } @else {
+    <div class="gp-list-report__table-wrap">
+      <table class="gp-list-report__table">
+        @if (showHeaders()) {
+        <thead class="gp-list-report__table-header">
+          <tr>
+            @if (showLineNumbers()) {
+            <th class="gp-list-report__header-cell gp-list-report__header-cell--num">#</th>
+            }
+            @for (col of columns(); track col.key) {
+            <th
+              class="gp-list-report__header-cell"
+              [class.gp-list-report__header-cell--measure]="col.isMeasure"
+              [class.gp-list-report__header-cell--sortable]="true"
+              [attr.data-column]="col.key"
+              (click)="onSort(col.key)"
+            >
+              <div class="gp-list-report__header-content">
+                <span class="gp-list-report__header-label">{{ col.header }}</span>
+                @if (sortColumn() === col.key) {
+                <span class="gp-list-report__sort-icon">{{ sortOrder() === 'asc' ? '▲' : '▼' }}</span>
+                }
+              </div>
+            </th>
+            }
+          </tr>
+        </thead>
         }
-      </tbody>
-    </table>
-    } @if (!filteredRows().length) {
-    <div class="gp-list-report__no-results">No records found matching your search criteria.</div>
+        <tbody class="gp-list-report__table-body">
+          @for (row of paginatedRows(); track (row['_id'] || $index); let idx = $index) {
+          <tr class="gp-list-report__row">
+            @if (showLineNumbers()) {
+            <td class="gp-list-report__cell gp-list-report__cell--num">
+              {{ (currentPage() - 1) * pageSize() + idx + 1 }}
+            </td>
+            }
+            @for (col of columns(); track col.key) {
+            <td
+              class="gp-list-report__cell"
+              [class.gp-list-report__cell--measure]="col.isMeasure"
+              [attr.data-column]="col.key"
+            >
+              {{ formatCellValue(col, row[col.key]) }}
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+
+        @if (showGrandTotal() && queryResult()?.grandTotal; as total) {
+        <tfoot class="gp-list-report__table-footer">
+          <tr class="gp-list-report__row gp-list-report__row--footer">
+            @if (showLineNumbers()) {
+            <td class="gp-list-report__cell gp-list-report__cell--num">∑</td>
+            }
+            @for (col of columns(); track col.key; let cIdx = $index) {
+            <td
+              class="gp-list-report__cell gp-list-report__cell--footer"
+              [class.gp-list-report__cell--measure]="col.isMeasure"
+            >
+              @if (cIdx === 0) {
+                <strong>Grand Total</strong>
+              } @else if (col.isMeasure && total[col.key] != null) {
+                <strong>{{ formatGrandTotal(total[col.key]) }}</strong>
+              } @else {
+                —
+              }
+            </td>
+            }
+          </tr>
+        </tfoot>
+        }
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    @if (paginated() && filteredRows().length > pageSizeOptions[0].value) {
+    <footer class="gp-list-report__pagination-bar">
+      <div class="gp-list-report__pagination-info">
+        Showing {{ (currentPage() - 1) * pageSize() + 1 }}–{{ Math.min(currentPage() * pageSize(), filteredRows().length) }} of {{ filteredRows().length }} rows
+      </div>
+
+      <div class="gp-list-report__pagination-controls">
+        <gp-button
+          label="« First"
+          size="sm"
+          [outlined]="true"
+          [disabled]="currentPage() === 1"
+          (click)="goToPage(1)"
+        />
+        <gp-button
+          label="‹ Prev"
+          size="sm"
+          [outlined]="true"
+          [disabled]="currentPage() === 1"
+          (click)="goToPage(currentPage() - 1)"
+        />
+        <span class="gp-list-report__page-indicator">
+          Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong>
+        </span>
+        <gp-button
+          label="Next ›"
+          size="sm"
+          [outlined]="true"
+          [disabled]="currentPage() >= totalPages()"
+          (click)="goToPage(currentPage() + 1)"
+        />
+        <gp-button
+          label="Last »"
+          size="sm"
+          [outlined]="true"
+          [disabled]="currentPage() >= totalPages()"
+          (click)="goToPage(totalPages())"
+        />
+      </div>
+    </footer>
     }
-  </gp-block-ui>
+    }
+  </div>
 </div>
