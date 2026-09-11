@@ -61,6 +61,11 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'analytics/list-report',
+    loadComponent: () =>
+      import('./pages/analytics-demo/list-report-demo/list-report-demo').then((m) => m.ListReportDemo)
+  },
+  {
     path: 'analytics/dashboard',
     loadComponent: () =>
       import('./pages/analytics-demo/analytics-dashboard-demo/analytics-dashboard-demo').then(

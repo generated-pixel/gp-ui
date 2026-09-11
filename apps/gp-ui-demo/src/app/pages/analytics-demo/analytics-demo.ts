@@ -29,6 +29,12 @@ export class AnalyticsDemo {
         '1-Report analytical cockpit with user-derived KPIs & graphs, 5-tier role-based access control, widget libraries, and global sorting.'
     },
     {
+      route: '/analytics/list-report',
+      title: 'List Report',
+      description:
+        'Enterprise flat and aggregated listing component with multi-dimensional grouping, live search, sorting, pagination, and CSV export.'
+    },
+    {
       route: '/analytics/dashboard-designer',
       title: 'Dashboard Designer',
       description: 'Drag-and-drop dashboard authoring tool with widget palette, inspector, and JSON export/import.'

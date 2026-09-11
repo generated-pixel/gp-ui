@@ -1,0 +1,124 @@
+<div class="analytics-page">
+  <gp-toast />
+
+  <!-- Header & Description -->
+  <div class="analytics-page__header">
+    <div class="analytics-page__badges">
+      <gp-badge value="gp-list-report" severity="primary" />
+      <gp-badge value="gp-analytics" severity="info" />
+      <gp-badge value="Standalone" severity="success" />
+    </div>
+    <h1 class="analytics-page__title">List Report</h1>
+    <p class="analytics-page__desc">
+      Enterprise list and transaction reporting component supporting both multi-dimensional aggregated analytical views
+      and flat transactional logs with live search filtering, sticky header column sorting, pagination controls, grand total rollups,
+      and CSV data export.
+    </p>
+  </div>
+
+  <!-- Interactive Controls Toolbar -->
+  <div class="analytics-page__section">
+    <h2 class="analytics-page__section-title">Interactive Configuration & Report Mode</h2>
+    <div class="list-report-demo-toolbar">
+      <!-- Mode Switcher -->
+      <div class="toolbar-group">
+        <span class="toolbar-label">Report Mode:</span>
+        <div class="mode-buttons">
+          <button
+            type="button"
+            class="mode-btn"
+            [class.active]="reportMode() === 'aggregated'"
+            (click)="reportMode.set('aggregated')"
+          >
+            📊 Aggregated Analytical View
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            [class.active]="reportMode() === 'detail'"
+            (click)="reportMode.set('detail')"
+          >
+            📋 Flat Detail Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Feature Toggles -->
+      <div class="toolbar-toggles">
+        <label class="toggle-item">
+          <gp-switch [ngModel]="showLineNumbers()" (ngModelChange)="showLineNumbers.set($event)" />
+          <span>Line Numbers (#)</span>
+        </label>
+
+        <label class="toggle-item">
+          <gp-switch [ngModel]="showHeaders()" (ngModelChange)="showHeaders.set($event)" />
+          <span>Column Headers</span>
+        </label>
+
+        <label class="toggle-item">
+          <gp-switch [ngModel]="showGrandTotal()" (ngModelChange)="showGrandTotal.set($event)" />
+          <span>Grand Total Footer</span>
+        </label>
+
+        <label class="toggle-item">
+          <gp-switch [ngModel]="searchable()" (ngModelChange)="searchable.set($event)" />
+          <span>Searchable</span>
+        </label>
+
+        <label class="toggle-item">
+          <gp-switch [ngModel]="paginated()" (ngModelChange)="paginated.set($event)" />
+          <span>Paginated</span>
+        </label>
+
+        <label class="toggle-item">
+          <gp-switch [ngModel]="exportable()" (ngModelChange)="exportable.set($event)" />
+          <span>CSV Export</span>
+        </label>
+
+        <gp-button
+          label="Test BlockUI Loading"
+          icon="spinner"
+          size="sm"
+          variant="outlined"
+          severity="secondary"
+          (click)="simulateLoading()"
+          [disabled]="loading()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Demo Section -->
+  <div class="analytics-page__section">
+    <h2 class="analytics-page__section-title">Live Report Demo</h2>
+    <div class="analytics-page__demo list-report-demo-container">
+      <gp-list-report
+        [title]="activeTitle()"
+        [subtitle]="activeSubtitle()"
+        [icon]="activeIcon()"
+        [records]="records()"
+        [dimensions]="activeDimensions()"
+        [measures]="activeMeasures()"
+        [showLineNumbers]="showLineNumbers()"
+        [showHeaders]="showHeaders()"
+        [showGrandTotal]="showGrandTotal()"
+        [searchable]="searchable()"
+        [paginated]="paginated()"
+        [exportable]="exportable()"
+        [loading]="loading()"
+      />
+    </div>
+  </div>
+
+  <!-- Usage Section -->
+  <div class="analytics-page__section">
+    <h2 class="analytics-page__section-title">Usage</h2>
+    <doc-code [code]="usageCode" language="html" />
+  </div>
+
+  <!-- API Reference Section -->
+  <div class="analytics-page__section">
+    <h2 class="analytics-page__section-title">API Reference</h2>
+    <doc-api-table title="Properties (Inputs)" [properties]="properties" />
+  </div>
+</div>
