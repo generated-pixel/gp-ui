@@ -38,7 +38,7 @@ Detailed package guides:
 - [`@generatedpixel/gp-css`](packages/gp-css/README.md): Utility-first JIT CSS engine, `@gp-css` directives, utility scanner, and compiler.
 - [`@generatedpixel/gp-ui-icons`](packages/gp-ui-icons/README.md): Lightweight, tree-shakeable SVG icon system with 40+ built-in icons and `<gp-icon>`.
 
-> Note: `gp-analytics` and `@generatedpixel/gp-blocks` were deprecated and removed from the active workspace in v1.2.0 (full source history remains in git).
+> Note: `gp-analytics` and `@generatedpixel/gp-blocks` were deprecated and removed from the active workspace in v1.2.0 (full source history remains in git). `gp-analytics` is planned to return once its future direction is finalized.
 
 ---
 

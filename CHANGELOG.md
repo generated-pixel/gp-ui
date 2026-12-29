@@ -6,7 +6,7 @@
   - Upgraded Angular toolchain to `22.3.4` (`@angular/core`, `@angular/compiler-cli`, etc.) and `@angular/cli` & `@angular/build` to `22.3.2`.
   - Migrated `gp-ui`, `gp-grid`, and `gp-rules` builds from deprecated `ng-packagr` to `@angular/build:library` with `package.json` `exports` entry points.
   - Enabled Zoneless Change Detection (`provideZonelessChangeDetection()`) across `gp-ui-demo` and the Vitest unit test suite (removing `zone.js` from runtime polyfills).
-  - Deprecated and removed `gp-analytics` and `@generatedpixel/gp-blocks` from the active monorepo workspace (full source preserved in git history).
+  - Deprecated and removed `gp-analytics` and `@generatedpixel/gp-blocks` from the active monorepo workspace (full source preserved in git history). `gp-analytics` is planned to return in a future release once its direction is finalized.
   - Fixed `@generatedpixel/gp-rules` `peerDependencies` to `>=18.0.0`.
 
 - **`@generatedpixel/gp-css` v1.2 Engine & Theme Sync**:
