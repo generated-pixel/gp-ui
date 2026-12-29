@@ -1,0 +1,20 @@
+<div class="gp-otp-group" role="group" [attr.aria-label]="ariaLabel() || 'One-time passcode input'">
+  @for (idx of indices(); track idx) {
+  <input
+    #otpCell
+    class="gp-otp-cell"
+    [type]="mask() ? 'password' : 'text'"
+    [attr.inputmode]="integerOnly() ? 'numeric' : 'text'"
+    [attr.autocomplete]="idx === 0 ? 'one-time-code' : 'off'"
+    [attr.aria-label]="'Digit ' + (idx + 1) + ' of ' + length()"
+    [attr.maxlength]="1"
+    [placeholder]="placeholder()"
+    [disabled]="isDisabled()"
+    [value]="cells()[idx]"
+    (input)="onCellInput(idx, $event)"
+    (keydown)="onCellKeydown(idx, $event)"
+    (paste)="onCellPaste($event)"
+    (blur)="onCellBlur()"
+  />
+  }
+</div>

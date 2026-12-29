@@ -1,0 +1,22 @@
+<div class="gp-segmented-track" role="radiogroup" [attr.aria-label]="ariaLabel() || 'Segmented options'">
+  @for (opt of options(); track opt.value; let idx = $index) {
+  <button
+    type="button"
+    class="gp-segmented-item"
+    role="radio"
+    [class.gp-segmented-item--active]="value() === opt.value"
+    [attr.aria-checked]="value() === opt.value"
+    [disabled]="isDisabled() || opt.disabled"
+    (click)="selectOption(opt)"
+    (keydown)="onKeydown(idx, $event)"
+  >
+    @if (opt.icon) {
+    <gp-icon [name]="opt.icon" size="14px" />
+    }
+    <span class="gp-segmented-label">{{ opt.label }}</span>
+    @if (opt.badge) {
+    <span class="gp-segmented-badge">{{ opt.badge }}</span>
+    }
+  </button>
+  }
+</div>

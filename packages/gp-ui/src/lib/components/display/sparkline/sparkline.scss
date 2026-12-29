@@ -1,0 +1,10 @@
+gp-sparkline {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+
+  .gp-sparkline-svg {
+    display: block;
+    overflow: visible;
+  }
+}

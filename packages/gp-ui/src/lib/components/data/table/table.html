@@ -9,24 +9,63 @@
   [class.gp-table--lg]="size() === 'lg'"
   [class.gp-datatable-lg]="size() === 'lg'"
 >
-  <!-- Global Search / Header Slot -->
-  @if (globalFilterFields().length > 0 || captionTemplate()) {
+  <!-- Global Search / Header Slot / Toolbar -->
+  @if (hasToolbar()) {
   <div class="gp-table__header gp-datatable-header">
     <div class="gp-table__caption gp-datatable-caption">
       <ng-content select="[caption]" />
     </div>
-    @if (globalFilterFields().length > 0) {
-    <div class="gp-table__global-filter gp-datatable-global-filter">
-      <gp-input-text
-        iconLeft="search"
-        [placeholder]="globalFilterPlaceholder()"
-        [value]="globalFilterText()"
-        [clearable]="true"
-        (onInputEvent)="onGlobalFilterInput($event)"
-        (onClearEvent)="clearGlobalFilter()"
-      />
+    <div class="gp-table__toolbar-actions">
+      @if (globalFilterFields().length > 0) {
+      <div class="gp-table__global-filter gp-datatable-global-filter">
+        <gp-input-text
+          iconLeft="search"
+          [placeholder]="globalFilterPlaceholder()"
+          [value]="globalFilterText()"
+          [clearable]="true"
+          (onInputEvent)="onGlobalFilterInput($event)"
+          (onClearEvent)="clearGlobalFilter()"
+        />
+      </div>
+      } @if (showColumnChooser()) {
+      <div class="gp-table__column-chooser">
+        <button
+          type="button"
+          class="gp-table__toolbar-btn"
+          [attr.aria-expanded]="columnChooserOpen()"
+          aria-label="Toggle columns"
+          (click)="toggleColumnChooser()"
+        >
+          <gp-icon name="sliders" size="14px" />
+          <span>Columns</span>
+        </button>
+        @if (columnChooserOpen()) {
+        <div class="gp-table__column-popover" role="menu">
+          @for (col of columns(); track col.field() || $index) {
+          <label class="gp-table__column-option">
+            <input
+              type="checkbox"
+              [checked]="isColumnVisible(col)"
+              [disabled]="!col.hideable()"
+              (change)="toggleColumnVisibility(col)"
+            />
+            <span>{{ col.header() || col.field() }}</span>
+          </label>
+          }
+        </div>
+        }
+      </div>
+      } @if (exportable()) {
+      <button type="button" class="gp-table__toolbar-btn" aria-label="Export CSV" (click)="exportCSV()">
+        <gp-icon name="download" size="14px" />
+        <span>CSV</span>
+      </button>
+      <button type="button" class="gp-table__toolbar-btn" aria-label="Export JSON" (click)="exportJSON()">
+        <gp-icon name="code" size="14px" />
+        <span>JSON</span>
+      </button>
+      }
     </div>
-    }
   </div>
   }
 
@@ -47,13 +86,15 @@
           </th>
           } @else if (selectionMode() === 'single') {
           <th class="gp-datatable-selection-header" scope="col"></th>
-          } @for (col of columns(); track col.field() || $index) {
+          } @for (col of visibleColumns(); track col.field() || $index) {
           <th
             class="gp-table__th gp-datatable-th"
             [class.gp-table__th--sortable]="col.sortable()"
             [class.gp-datatable-sortable]="col.sortable()"
             [class.gp-table__th--sorted]="sortField() === col.field()"
             [class.gp-datatable-sorted]="sortField() === col.field()"
+            [class.gp-table__col--frozen-left]="col.frozen() === true || col.frozen() === 'left'"
+            [class.gp-table__col--frozen-right]="col.frozen() === 'right'"
             [style.width]="col.width() || null"
             [style.text-align]="col.align()"
             [attr.aria-sort]="col.sortable() ? (sortField() === col.field() ? (sortOrder() === 1 ? 'ascending' : 'descending') : 'none') : null"
@@ -122,8 +163,14 @@
               (onClickEvent)="selectSingleRow(row)"
             />
           </td>
-          } @for (col of columns(); track col.field() || $index) {
-          <td class="gp-table__cell gp-datatable-td" [style.text-align]="col.align()" role="cell">
+          } @for (col of visibleColumns(); track col.field() || $index) {
+          <td
+            class="gp-table__cell gp-datatable-td"
+            [class.gp-table__col--frozen-left]="col.frozen() === true || col.frozen() === 'left'"
+            [class.gp-table__col--frozen-right]="col.frozen() === 'right'"
+            [style.text-align]="col.align()"
+            role="cell"
+          >
             @if (col.bodyTemplate()) {
             <ng-container *ngTemplateOutlet="col.bodyTemplate()!; context: { $implicit: row, column: col }" />
             } @else { {{ resolveFieldData(row, col.field()) }} }
