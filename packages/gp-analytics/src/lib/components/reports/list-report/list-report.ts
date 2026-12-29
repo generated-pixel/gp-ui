@@ -157,9 +157,15 @@ export class GpListReport extends GpAnalyticsComponent {
     return [...raw].sort((a, b) => {
       const valA = a[sortCol];
       const valB = b[sortCol];
-      if (valA == null && valB == null) return 0;
-      if (valA == null) return 1;
-      if (valB == null) return -1;
+      if (valA == null && valB == null) {
+        return 0;
+      }
+      if (valA == null) {
+        return 1;
+      }
+      if (valB == null) {
+        return -1;
+      }
       if (typeof valA === 'number' && typeof valB === 'number') {
         return (valA - valB) * order;
       }
