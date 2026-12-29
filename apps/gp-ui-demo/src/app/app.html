@@ -171,6 +171,18 @@
       [class.app-sidebar--transitioning]="sidebarTransitioning()"
     >
       <div class="sidebar-expanded-content">
+        <div class="sidebar-mobile-search">
+          <div class="search-input-wrap">
+            <gp-icon name="search" size="0.9em" class="search-icon" />
+            <gp-input-text
+              styleClass="search-input"
+              placeholder="Search components..."
+              [value]="searchQuery()"
+              (onInputEvent)="onSearchInput($event)"
+              ariaLabel="Search component catalogue"
+            />
+          </div>
+        </div>
         <div class="sidebar-header-note">
           <span>gp-ui Framework v{{ version }}</span>
         </div>

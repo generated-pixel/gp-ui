@@ -75,3 +75,23 @@
   color: var(--gp-text-color);
   line-height: 1.1;
 }
+
+@media (max-width: 640px) {
+  .v12-card {
+    padding: 1rem;
+  }
+
+  .v12-metric-value {
+    font-size: 1.45rem;
+  }
+
+  gp-otp-input {
+    --gp-otp-cell-size: 2.25rem;
+    --gp-otp-gap: 0.35rem;
+  }
+
+  gp-sparkline svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
