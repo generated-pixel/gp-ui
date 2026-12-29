@@ -10,16 +10,21 @@
       "prefix": "gp",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "packages/gp-ui/ng-package.json"
+            "tsConfig": "packages/gp-ui/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-ui",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "README.md", "input": "packages/gp-ui", "output": "." }]
           },
           "configurations": {
             "production": {
-              "tsConfig": "packages/gp-ui/tsconfig.lib.prod.json"
+              "tsConfig": "packages/gp-ui/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
             },
             "development": {
-              "tsConfig": "packages/gp-ui/tsconfig.lib.json"
+              "tsConfig": "packages/gp-ui/tsconfig.lib.json",
+              "compilationMode": "partial"
             }
           },
           "defaultConfiguration": "production"
@@ -40,16 +45,21 @@
       "prefix": "gp",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "packages/gp-grid/ng-package.json"
+            "tsConfig": "packages/gp-grid/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-grid",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "README.md", "input": "packages/gp-grid", "output": "." }]
           },
           "configurations": {
             "production": {
-              "tsConfig": "packages/gp-grid/tsconfig.lib.prod.json"
+              "tsConfig": "packages/gp-grid/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
             },
             "development": {
-              "tsConfig": "packages/gp-grid/tsconfig.lib.json"
+              "tsConfig": "packages/gp-grid/tsconfig.lib.json",
+              "compilationMode": "partial"
             }
           },
           "defaultConfiguration": "production"
@@ -70,16 +80,21 @@
       "prefix": "gp",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "packages/gp-rules/ng-package.json"
+            "tsConfig": "packages/gp-rules/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-rules",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "README.md", "input": "packages/gp-rules", "output": "." }]
           },
           "configurations": {
             "production": {
-              "tsConfig": "packages/gp-rules/tsconfig.lib.prod.json"
+              "tsConfig": "packages/gp-rules/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
             },
             "development": {
-              "tsConfig": "packages/gp-rules/tsconfig.lib.json"
+              "tsConfig": "packages/gp-rules/tsconfig.lib.json",
+              "compilationMode": "partial"
             }
           },
           "defaultConfiguration": "production"
@@ -104,7 +119,7 @@
             "buildTarget": "gp-ui:build:development",
             "tsConfig": "packages/tsconfig.spec.json",
             "runner": "vitest",
-            "polyfills": ["zone.js"],
+            "polyfills": [],
             "setupFiles": ["tools/test-setup.ts"],
             "include": ["**/*.spec.ts"]
           }
@@ -128,7 +143,7 @@
             "outputPath": "dist/apps/gp-ui-demo",
             "index": "apps/gp-ui-demo/src/index.html",
             "browser": "apps/gp-ui-demo/src/main.ts",
-            "polyfills": ["zone.js"],
+            "polyfills": [],
             "tsConfig": "apps/gp-ui-demo/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [

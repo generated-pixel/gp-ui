@@ -2760,6 +2760,146 @@ export const componentDocs: ComponentDocDefinition[] = [
         description: 'Size scale applied to grouped avatars.'
       }
     ]
+  },
+  {
+    slug: 'otp-input',
+    name: 'OTP Input',
+    category: 'Form Controls',
+    icon: 'lock',
+    description:
+      'Accessible multi-cell one-time passcode and PIN input supporting paste-splitting, keyboard navigation, masking, and Angular ControlValueAccessor.',
+    importStatement: "import { GpOtpInput } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-otp-input [length]="6" [(value)]="otpCode" (complete)="verify($event)" />',
+    properties: [
+      { name: 'length', type: 'input<number>', default: '6', description: 'Number of character cells.' },
+      { name: 'value', type: 'model<string>', default: "''", description: 'Two-way bound OTP string value.' },
+      { name: 'mask', type: 'input<boolean>', default: 'false', description: 'Mask entered characters as dots.' },
+      { name: 'integerOnly', type: 'input<boolean>', default: 'true', description: 'Restrict input to numeric digits.' },
+      { name: 'size', type: "input<'sm' | 'md' | 'lg'>", default: "'md'", description: 'Cell size preset.' },
+      { name: 'invalid', type: 'input<boolean>', default: 'false', description: 'Displays error border styling.' }
+    ],
+    events: [
+      { name: 'complete', type: 'output<string>()', default: '-', description: 'Emitted when all cells are filled.' }
+    ]
+  },
+  {
+    slug: 'segmented-control',
+    name: 'Segmented Control',
+    category: 'Form Controls',
+    icon: 'sliders',
+    description:
+      'Accessible radiogroup segmented option bar with icons, badges, full-width mode, ControlValueAccessor, and Arrow/Home/End keyboard navigation.',
+    importStatement: "import { GpSegmentedControl, GpSegmentedOption } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-segmented-control [options]="viewOptions" [(value)]="activeView" />',
+    properties: [
+      { name: 'options', type: 'input<GpSegmentedOption[]>', default: '[]', description: 'Segment option definitions.' },
+      { name: 'value', type: 'model<T | null>', default: 'null', description: 'Two-way bound active segment value.' },
+      { name: 'size', type: "input<'sm' | 'md' | 'lg'>", default: "'md'", description: 'Size preset.' },
+      { name: 'fullWidth', type: 'input<boolean>', default: 'false', description: 'Stretch segments evenly across width.' }
+    ],
+    events: [
+      {
+        name: 'segmentChange',
+        type: 'output<T>()',
+        default: '-',
+        description: 'Emitted when a user selects a segment.'
+      }
+    ]
+  },
+  {
+    slug: 'kbd',
+    name: 'Kbd (Keyboard Shortcut)',
+    category: 'Display',
+    icon: 'code',
+    description: 'Tactile keyboard shortcut keycap badge supporting single keys or multi-key combinations.',
+    importStatement: "import { GpKbd } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-kbd [keys]="[\'Ctrl\', \'K\']" />',
+    properties: [
+      { name: 'keys', type: 'input<string[]>', default: '[]', description: 'List of keycaps to render as a shortcut.' },
+      { name: 'separator', type: 'input<string>', default: "'+'", description: 'Separator displayed between keycaps.' },
+      { name: 'size', type: "input<'sm' | 'md' | 'lg'>", default: "'md'", description: 'Keycap size preset.' }
+    ]
+  },
+  {
+    slug: 'copy-button',
+    name: 'Copy Button',
+    category: 'Display',
+    icon: 'copy',
+    description: 'One-click copy-to-clipboard button with timed confirmation state and ARIA feedback.',
+    importStatement: "import { GpCopyButton } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-copy-button value="npm install @generatedpixel/gp-ui" label="Copy" />',
+    properties: [
+      { name: 'value', type: 'input.required<string>', default: '-', description: 'Text copied to clipboard on click.' },
+      { name: 'label', type: 'input<string>', default: "''", description: 'Optional visible button label.' },
+      { name: 'copiedLabel', type: 'input<string>', default: "'Copied'", description: 'Label shown after copying.' },
+      { name: 'duration', type: 'input<number>', default: '1800', description: 'Copied feedback duration in ms.' },
+      { name: 'size', type: "input<'sm' | 'md'>", default: "'md'", description: 'Button size preset.' }
+    ],
+    events: [
+      { name: 'copied', type: 'output<string>()', default: '-', description: 'Emitted with copied text.' }
+    ]
+  },
+  {
+    slug: 'code-block',
+    name: 'Code Block',
+    category: 'Display',
+    icon: 'code',
+    description: 'Theme-aware code viewer with optional filename header, language badge, line numbers, scrolling, and copy button.',
+    importStatement: "import { GpCodeBlock } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-code-block [code]="snippet" filename="app.config.ts" language="ts" [showLineNumbers]="true" />',
+    properties: [
+      { name: 'code', type: 'input.required<string>', default: '-', description: 'Source code text to display.' },
+      { name: 'filename', type: 'input<string>', default: "''", description: 'Optional filename header.' },
+      { name: 'language', type: 'input<string>', default: "''", description: 'Optional language badge.' },
+      { name: 'showLineNumbers', type: 'input<boolean>', default: 'false', description: 'Display line number gutter.' },
+      { name: 'copyable', type: 'input<boolean>', default: 'true', description: 'Show built-in copy button.' },
+      { name: 'maxHeight', type: 'input<string>', default: "''", description: 'Optional max-height CSS value.' }
+    ]
+  },
+  {
+    slug: 'sparkline',
+    name: 'Sparkline',
+    category: 'Display',
+    icon: 'meter',
+    description: 'Zero-dependency inline SVG trend chart supporting line, area, and bar visualizations with theme severity colors.',
+    importStatement: "import { GpSparkline } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-sparkline [data]="[12, 24, 19, 35, 42]" type="area" severity="success" />',
+    properties: [
+      { name: 'data', type: 'input<number[]>', default: '[]', description: 'Numeric data series to plot.' },
+      { name: 'type', type: "input<'line' | 'area' | 'bar'>", default: "'line'", description: 'Visualization style.' },
+      { name: 'width', type: 'input<number>', default: '120', description: 'SVG width in pixels.' },
+      { name: 'height', type: 'input<number>', default: '32', description: 'SVG height in pixels.' },
+      {
+        name: 'severity',
+        type: "input<'primary' | 'success' | 'warning' | 'danger' | 'info'>",
+        default: "'primary'",
+        description: 'Semantic theme color.'
+      },
+      { name: 'showEndDot', type: 'input<boolean>', default: 'true', description: 'Highlight the final point.' }
+    ]
+  },
+  {
+    slug: 'layout',
+    name: 'Responsive Layout & Bento Grid',
+    category: 'Panels',
+    icon: 'layout-grid',
+    description:
+      'CSS Grid & Container-Query layout primitives: <gp-container>, <gp-row>, <gp-col> (12-col responsive xs..xxl), <gp-stack>, and <gp-bento-grid>.',
+    importStatement:
+      "import { GpContainer, GpRow, GpCol, GpStack, GpBentoGrid, GpBentoItem } from '@generatedpixel/gp-ui';",
+    exampleCode:
+      '<gp-container maxWidth="xl">\n  <gp-row [columns]="12" gap="md">\n    <gp-col [span]="12" [md]="6" [lg]="4">Column A</gp-col>\n    <gp-col [span]="12" [md]="6" [lg]="8">Column B</gp-col>\n  </gp-row>\n</gp-container>',
+    properties: [
+      { name: 'columns', type: 'input<number>', default: '12', description: 'Number of CSS grid columns on <gp-row>.' },
+      { name: 'gap', type: 'input<string | number>', default: "'md'", description: 'Spacing token or CSS length.' },
+      {
+        name: 'containerResponsive',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Switch breakpoints to CSS @container queries inside <gp-container>.'
+      },
+      { name: 'span / sm / md / lg / xl / xxl', type: "input<number | 'auto' | 'full'>", default: '12', description: 'Responsive column span on <gp-col>.' }
+    ]
   }
 ];
 

@@ -539,6 +539,46 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   <div class="w-full max-w-[540px]">
     <gp-timeline [value]="demoTimelineEvents" />
   </div>
+  } @case ('otp-input') {
+  <gp-otp-input [length]="6" value="4829" />
+  } @case ('segmented-control') {
+  <gp-segmented-control
+    [options]="[
+      { label: 'Day', value: 'day' },
+      { label: 'Week', value: 'week', badge: 'Live' },
+      { label: 'Month', value: 'month' }
+    ]"
+    value="week"
+  />
+  } @case ('kbd') {
+  <div class="flex items-center gap-3">
+    <gp-kbd [keys]="['Ctrl', 'K']" />
+    <gp-kbd [keys]="['Shift', 'Alt', 'F']" />
+  </div>
+  } @case ('copy-button') {
+  <gp-copy-button value="npm install @generatedpixel/gp-ui@1.2.0" label="Copy install" />
+  } @case ('code-block') {
+  <div class="w-full max-w-[520px]">
+    <gp-code-block
+      code="import { provideGpTheme } from '@generatedpixel/gp-ui';\nexport const providers = [provideGpTheme({ defaultTheme: 'obsidian' })];"
+      filename="app.config.ts"
+      language="ts"
+      [showLineNumbers]="true"
+    />
+  </div>
+  } @case ('sparkline') {
+  <div class="flex items-center gap-6">
+    <gp-sparkline [data]="[12, 24, 19, 35, 42, 39, 54]" type="area" severity="success" />
+    <gp-sparkline [data]="[44, 38, 30, 26, 22, 18]" type="line" severity="info" />
+    <gp-sparkline [data]="[6, 12, 9, 15, 11, 18]" type="bar" severity="primary" />
+  </div>
+  } @case ('layout') {
+  <gp-container maxWidth="lg" padding="none">
+    <gp-row [columns]="12" gap="sm">
+      <gp-col [span]="12" [md]="4"><div class="p-3 bg-surface-1 rounded text-center">md:4</div></gp-col>
+      <gp-col [span]="12" [md]="8"><div class="p-3 bg-surface-1 rounded text-center">md:8</div></gp-col>
+    </gp-row>
+  </gp-container>
   } @default {
   <div class="doc-page__unavailable-preview">
     <gp-icon name="code" size="1em" />

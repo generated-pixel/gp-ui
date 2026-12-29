@@ -70,6 +70,7 @@ describe('GpRuleDirective & GpRuleGroupDirective', () => {
 
   it('should initialize and dispatch init event', async () => {
     fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
     await fixture.whenStable();
     expect(engine.logs().length).toBeGreaterThanOrEqual(1);
   });

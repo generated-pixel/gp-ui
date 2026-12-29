@@ -1,6 +1,9 @@
 {
   "name": "@generatedpixel/gp-ui",
   "version": "1.2.0",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "description": "Production-grade Angular UI Component Framework",
   "keywords": [
     "angular",

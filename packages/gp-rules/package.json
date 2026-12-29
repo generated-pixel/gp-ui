@@ -1,6 +1,9 @@
 {
   "name": "@generatedpixel/gp-rules",
   "version": "1.2.0",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "description": "Dynamic, reactive Business Rules Engine and event automation for Angular and gp-ui components.",
   "keywords": [
     "angular",

@@ -1,6 +1,9 @@
 {
   "name": "@generatedpixel/gp-grid",
   "version": "1.2.0",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "description": "High-performance reactive dynamic grid and widget dashboard engine for Angular",
   "keywords": [
     "angular",

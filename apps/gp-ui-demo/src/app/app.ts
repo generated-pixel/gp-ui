@@ -165,6 +165,7 @@ export class App {
     { name: 'Popover', route: '/component/popover', category: 'Overlays', icon: 'message-circle' },
     { name: 'Block UI', route: '/component/block-ui', category: 'Overlays', icon: 'lock', badge: 'New' },
     { name: 'Grid & Dashboard', route: '/grid', category: 'Panels', icon: 'layout-grid', badge: 'New' },
+    { name: 'Layout & Bento Grid', route: '/component/layout', category: 'Panels', icon: 'layout-grid', badge: 'v1.2' },
     { name: 'Card', route: '/component/card', category: 'Panels', icon: 'layer-group' },
     { name: 'Accordion', route: '/component/accordion', category: 'Panels', icon: 'chevron-down' },
     { name: 'Fieldset', route: '/component/fieldset', category: 'Panels', icon: 'window' },
@@ -185,7 +186,13 @@ export class App {
     { name: 'Carousel', route: '/component/carousel', category: 'Display', icon: 'slides' },
     { name: 'Timeline', route: '/component/timeline', category: 'Display', icon: 'timeline' },
     { name: 'Meter Group', route: '/component/meter-group', category: 'Display', icon: 'meter' },
-    { name: 'Empty State', route: '/component/empty-state', category: 'Display', icon: 'sparkles' }
+    { name: 'Empty State', route: '/component/empty-state', category: 'Display', icon: 'sparkles' },
+    { name: 'OTP Input', route: '/component/otp-input', category: 'Forms', icon: 'lock', badge: 'v1.2' },
+    { name: 'Segmented Control', route: '/component/segmented-control', category: 'Forms', icon: 'sliders', badge: 'v1.2' },
+    { name: 'Kbd Shortcut', route: '/component/kbd', category: 'Display', icon: 'code', badge: 'v1.2' },
+    { name: 'Copy Button', route: '/component/copy-button', category: 'Display', icon: 'copy', badge: 'v1.2' },
+    { name: 'Code Block', route: '/component/code-block', category: 'Display', icon: 'code', badge: 'v1.2' },
+    { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' }
   ];
 
   constructor() {

@@ -88,7 +88,16 @@ import {
   GpDateRangePicker,
   GpHtmlEditor,
   GpMdEditor,
-  GpInputTextDirective
+  GpInputTextDirective,
+  GpOtpInput,
+  GpSegmentedControl,
+  GpKbd,
+  GpCopyButton,
+  GpCodeBlock,
+  GpSparkline,
+  GpContainer,
+  GpRow,
+  GpCol
 } from 'gp-ui';
 import { GpIcon, GP_DEFAULT_ICONS } from 'gp-ui-icons';
 import { DocApiTable } from '../../shared/doc-api-table';
@@ -182,6 +191,15 @@ import { getComponentDoc } from './component-docs.data';
     GpFormField,
     GpDateRangePicker,
     GpInputTextDirective,
+    GpOtpInput,
+    GpSegmentedControl,
+    GpKbd,
+    GpCopyButton,
+    GpCodeBlock,
+    GpSparkline,
+    GpContainer,
+    GpRow,
+    GpCol,
     DocCode,
     DocApiTable
   ],

@@ -2,10 +2,18 @@
 
 ## [1.2.0] - 2026-12-29
 
-- **Angular 22.3 Upgrade & Suite Cleanup**:
-  - Upgraded Angular toolchain to `22.3.4` (`@angular/core`, `@angular/compiler-cli`, etc.), `@angular/cli` & `@angular/build` to `22.3.2`, and `ng-packagr` to `22.3.0`.
+- **Angular 22.3 Upgrade, Zoneless & `@angular/build:library` Migration**:
+  - Upgraded Angular toolchain to `22.3.4` (`@angular/core`, `@angular/compiler-cli`, etc.) and `@angular/cli` & `@angular/build` to `22.3.2`.
+  - Migrated `gp-ui`, `gp-grid`, and `gp-rules` builds from deprecated `ng-packagr` to `@angular/build:library` with `package.json` `exports` entry points.
+  - Enabled Zoneless Change Detection (`provideZonelessChangeDetection()`) across `gp-ui-demo` and the Vitest unit test suite (removing `zone.js` from runtime polyfills).
   - Deprecated and removed `gp-analytics` and `@generatedpixel/gp-blocks` from the active monorepo workspace (full source preserved in git history).
-  - Fixed `@generatedpixel/gp-rules` `peerDependencies` to `>=18.0.0` and configured explicit test polyfills in `angular.json`.
+  - Fixed `@generatedpixel/gp-rules` `peerDependencies` to `>=18.0.0`.
+
+- **`@generatedpixel/gp-css` v1.2 Engine & Theme Sync**:
+  - Fixed `dark:` variant selector to match `:is(.dark, .gp-dark, [data-gp-mode="dark"])` for seamless `GpThemeManager` compatibility.
+  - Added `rtl:`, `compact:`, `spacious:`, and `@sm:`..`@2xl:` (`@container`) variants, optional CSS `@layer` orchestration (`useLayer: true` / `--layer`), and real debounced `gp-css watch` mode.
+  - Synced `gp-css` tokens with v1.2 elevation (`surface-0`..`surface-4`), density control heights (`control-sm`/`md`/`lg`), motion durations (`duration-instant`/`fast`/`normal`/`slow`), and fixed `text-muted`/`text-disabled`.
+  - Auto-generated all 14 lean static theme CSS files (including `obsidian.css`, `slate.css`, `sand.css`) + `all.css` directly from TypeScript tokens in `tools/build-theme.js`.
 
 - **CSP-Safe `@generatedpixel/gp-rules` Expression & Formula Engine**:
   - Replaced `new Function(...)` in `GpConditionEvaluator` and `GpActionExecutor` with a zero-dependency recursive-descent AST evaluator (`GpExpressionEvaluator`).
