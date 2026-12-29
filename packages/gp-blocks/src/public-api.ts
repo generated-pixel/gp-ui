@@ -1,6 +1,7 @@
 /**
  * @generatedpixel/gp-blocks
  * Public API Entrypoint
+ * @deprecated Paused as of v1.2.0 while future direction is decided.
  */
 
 // 1. JSON Schema Engine & Dynamic Renderers

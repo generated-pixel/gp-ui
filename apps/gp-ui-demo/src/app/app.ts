@@ -85,38 +85,6 @@ export class App {
       icon: 'sliders',
       badge: 'New'
     },
-    { name: 'Analytics Overview', route: '/analytics', category: 'Analytics', icon: 'sparkles', badge: 'New' },
-    { name: 'Schema Catalogue', route: '/analytics/schema-catalogue', category: 'Analytics', icon: 'sitemap' },
-    {
-      name: 'Dataset Field Selector',
-      route: '/analytics/dataset-field-selector',
-      category: 'Analytics',
-      icon: 'list-check'
-    },
-    { name: 'Dataset Preview', route: '/analytics/dataset-preview', category: 'Analytics', icon: 'table' },
-    { name: 'Dataset Builder', route: '/analytics/dataset-builder', category: 'Analytics', icon: 'edit' },
-    { name: 'KPI Card', route: '/analytics/kpi-card', category: 'Analytics', icon: 'meter' },
-    { name: 'Analytical Chart', route: '/analytics/analytical-chart', category: 'Analytics', icon: 'bar-chart-2' },
-    { name: 'Filter Bar', route: '/analytics/filter-bar', category: 'Analytics', icon: 'search' },
-    { name: 'Tabular Report', route: '/analytics/tabular-report', category: 'Analytics', icon: 'bars' },
-    { name: 'Pivot Grid', route: '/analytics/pivot-grid', category: 'Analytics', icon: 'grid' },
-    { name: 'Analytics Dashboard', route: '/analytics/dashboard', category: 'Analytics', icon: 'layout-grid' },
-    {
-      name: 'Dashboard Designer',
-      route: '/analytics/dashboard-designer',
-      category: 'Analytics',
-      icon: 'palette',
-      badge: 'New'
-    },
-    { name: 'Package Manager', route: '/analytics/package-manager', category: 'Analytics', icon: 'panel-right' },
-    { name: 'UI Blocks Gallery', route: '/blocks', category: 'General', icon: 'grid', badge: '60+ Blocks' },
-    {
-      name: 'JSON Schema Studio',
-      route: '/blocks-playground',
-      category: 'General',
-      icon: 'sparkles',
-      badge: 'Dynamic'
-    },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'New' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'Multi-Theme' },
@@ -242,14 +210,6 @@ export class App {
         '/getting-started': {
           title: 'Getting Started — gp-ui Angular UI Documentation',
           desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.'
-        },
-        '/blocks': {
-          title: 'Pre-built Blocks & Page Templates — gp-ui',
-          desc: 'Production-ready dashboard layouts, multi-column workspace templates, headers, and full-page blocks built with gp-ui.'
-        },
-        '/blocks-playground': {
-          title: 'Interactive Blocks Playground — gp-ui',
-          desc: 'Customize, edit, and preview enterprise page templates and application layout blocks in real time.'
         },
         '/theming': {
           title: 'Theme Studio & Design Tokens — gp-ui',

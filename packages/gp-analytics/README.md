@@ -1,4 +1,7 @@
-# gp-analytics
+# gp-analytics (Deprecated)
+
+> [!WARNING]
+> **Deprecated as of v1.2.0**: `gp-analytics` is currently paused and excluded from default builds, tests, and NPM releases while future direction is decided. Source code is retained in-repo for reference; you can still run `npm run build:analytics` or `npm run test:analytics` manually.
 
 Foundational metadata models for analytics applications: groups, tables, field groupings, fields, relationships, and localized values.
 

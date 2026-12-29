@@ -74,16 +74,8 @@ jobs:
           cd dist/packages/gp-grid && npm publish --access public --provenance
           cd ../../..
 
-          echo "Publishing @generatedpixel/gp-blocks..."
-          cd dist/packages/gp-blocks && npm publish --access public --provenance
-          cd ../../..
-
           echo "Publishing @generatedpixel/gp-rules..."
           cd dist/packages/gp-rules && npm publish --access public --provenance
-          cd ../../..
-
-          echo "Publishing gp-analytics..."
-          cd dist/packages/gp-analytics && npm publish --access public --provenance
           cd ../../..
 
       - name: Resolve Published Suite Version

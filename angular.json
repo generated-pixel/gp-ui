@@ -136,7 +136,7 @@
             "runner": "vitest",
             "setupFiles": ["tools/test-setup.ts"],
             "include": ["**/*.spec.ts"],
-            "exclude": ["gp-analytics/**/*.spec.ts"]
+            "exclude": ["gp-analytics/**/*.spec.ts", "gp-blocks/**/*.spec.ts"]
           }
         }
       }
@@ -169,7 +169,6 @@
             ],
             "styles": [
               "packages/gp-ui-theme/src/index.css",
-              "packages/gp-analytics/src/lib/styles/analytics-theme-tokens.scss",
               "apps/gp-ui-demo/src/gp-css.generated.css",
               "apps/gp-ui-demo/src/styles.scss"
             ],

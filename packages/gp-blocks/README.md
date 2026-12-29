@@ -1,4 +1,7 @@
-# `@generatedpixel/gp-blocks`
+# `@generatedpixel/gp-blocks` (Deprecated)
+
+> [!WARNING]
+> **Deprecated as of v1.2.0**: `@generatedpixel/gp-blocks` is currently paused and excluded from default builds, tests, and NPM releases while future direction is decided. Source code is retained in-repo for reference; you can still run `npm run build:blocks` manually.
 
 > Enterprise Reusable UI Blocks & Dynamic JSON Schema Engine for Angular, built natively on `gp-ui`, `gp-ui-theme`, `gp-ui-icons`, and `gp-css`.
 

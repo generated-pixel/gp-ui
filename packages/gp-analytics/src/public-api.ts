@@ -1,4 +1,7 @@
-/* Public API surface of gp-analytics. */
+/**
+ * Public API surface of gp-analytics.
+ * @deprecated Paused as of v1.2.0 while future direction is decided.
+ */
 
 export * from './lib/enums';
 export * from './lib/types';

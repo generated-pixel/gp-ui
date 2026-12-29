@@ -52,7 +52,6 @@ $PackagePaths = @(
   (Join-Path $ScriptDir "packages/gp-ui-theme/package.json"),
   (Join-Path $ScriptDir "packages/gp-ui-icons/package.json"),
   (Join-Path $ScriptDir "packages/gp-css/package.json"),
-  (Join-Path $ScriptDir "packages/gp-blocks/package.json"),
   (Join-Path $ScriptDir "packages/gp-grid/package.json"),
   (Join-Path $ScriptDir "packages/gp-rules/package.json")
 )
@@ -141,7 +140,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Copy package-specific Readme to corresponding output packages
-$PackageNames = @("gp-ui", "gp-ui-theme", "gp-ui-icons", "gp-css", "gp-blocks", "gp-grid", "gp-rules")
+$PackageNames = @("gp-ui", "gp-ui-theme", "gp-ui-icons", "gp-css", "gp-grid", "gp-rules")
 $DistPackages = @()
 
 foreach ($pkg in $PackageNames) {
@@ -216,7 +215,6 @@ if (-not $SkipPublish) {
   Write-Host "  - @generatedpixel/gp-ui-theme@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-ui-icons@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-css@$NewVersion" -ForegroundColor Cyan
-  Write-Host "  - @generatedpixel/gp-blocks@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-grid@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-rules@$NewVersion" -ForegroundColor Cyan
 } else {

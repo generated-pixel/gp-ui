@@ -1,7 +1,8 @@
 {
   "name": "gp-analytics",
   "version": "1.1.0",
-  "description": "Foundational metadata models for tables, fields, joins, and localized values",
+  "private": true,
+  "description": "[DEPRECATED] Foundational metadata models for tables, fields, joins, and localized values (paused as of v1.2.0)",
   "keywords": [
     "angular",
     "analytics",

@@ -31,13 +31,17 @@ npm install @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp
 
 Detailed package guides:
 
-- [`gp-analytics`](packages/gp-analytics/README.md): Analytics models, datasets, reports, and dashboards. Build with `npm run build:analytics` and test with `npm run test:analytics`.
 - [`@generatedpixel/gp-ui`](packages/gp-ui/README.md): Enterprise Angular UI component framework with 50+ standalone components.
-- [`@generatedpixel/gp-blocks`](packages/gp-blocks/README.md): 50+ pre-built application layouts, dashboards, settings, and dynamic JSON schema engine.
 - [`@generatedpixel/gp-grid`](packages/gp-grid/README.md): Reactive draggable/resizable grid and dashboard layout engine with collision resolution.
-- [`@generatedpixel/gp-ui-theme`](packages/gp-ui-theme/README.md): Design token architecture, 8 built-in themes (Light & Dark), runtime switching, and CSS variables.
+- [`@generatedpixel/gp-rules`](packages/gp-rules/README.md): Dynamic, reactive Business Rules Engine and event automation for Angular and `gp-ui`.
+- [`@generatedpixel/gp-ui-theme`](packages/gp-ui-theme/README.md): Design token architecture, built-in themes (Light & Dark), runtime switching, and CSS variables.
 - [`@generatedpixel/gp-css`](packages/gp-css/README.md): Utility-first JIT CSS engine, `@gp-css` directives, utility scanner, and compiler.
 - [`@generatedpixel/gp-ui-icons`](packages/gp-ui-icons/README.md): Lightweight, tree-shakeable SVG icon system with 40+ built-in icons and `<gp-icon>`.
+
+Deprecated / paused packages (retained in-repo, excluded from default builds & releases as of v1.2.0):
+
+- [`gp-analytics`](packages/gp-analytics/README.md) *(Deprecated)*: Analytics models, datasets, reports, and dashboards.
+- [`@generatedpixel/gp-blocks`](packages/gp-blocks/README.md) *(Deprecated)*: Pre-built application layouts and dynamic JSON schema engine.
 
 ---
 
@@ -131,12 +135,17 @@ export class MyView {
 
 ## Monorepo Packages
 
+### Active Packages
 - **`@generatedpixel/gp-ui`**: Enterprise component library with 50+ standalone Angular components.
-- **`@generatedpixel/gp-blocks`**: 50+ pre-built application layouts, dashboards, settings, and dynamic JSON schema engine.
 - **`@generatedpixel/gp-grid`**: Signal-driven draggable/resizable grid and dashboard layout engine.
+- **`@generatedpixel/gp-rules`**: Dynamic, reactive Business Rules Engine with visual builder and inspector.
 - **`@generatedpixel/gp-ui-theme`**: Multi-theme tokens, CSS variables, and dynamic theme manager.
 - **`@generatedpixel/gp-css`**: Utility-first CSS engine & JIT compiler with native token bridge.
 - **`@generatedpixel/gp-ui-icons`**: Lightweight SVG icon registry and `<gp-icon>` component.
+
+### Deprecated / Paused Packages (v1.2.0)
+- **`gp-analytics`** *(Deprecated)*: Paused while future direction is decided.
+- **`@generatedpixel/gp-blocks`** *(Deprecated)*: Paused while future direction is decided.
 
 ---
 
