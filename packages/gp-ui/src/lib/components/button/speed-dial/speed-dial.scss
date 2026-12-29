@@ -1,57 +1,57 @@
 .gp-speed-dial {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-.gp-speed-dial__list,
-.gp-speed-dial-list {
-  position: absolute;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 0.5rem;
-  z-index: 100;
-  animation: gp-speed-dial-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    &__list,
+    &-list {
+        position: absolute;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        gap: 0.5rem;
+        z-index: 100;
+        animation: gp-speed-dial-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &--up &__list,
+    &-direction-up &-list {
+        flex-direction: column-reverse;
+        bottom: 100%;
+        margin-bottom: 0.65rem;
+    }
+
+    &--down &__list,
+    &-direction-down &-list {
+        flex-direction: column;
+        top: 100%;
+        margin-top: 0.65rem;
+    }
+
+    &--left &__list,
+    &-direction-left &-list {
+        flex-direction: row-reverse;
+        right: 100%;
+        margin-right: 0.65rem;
+    }
+
+    &--right &__list,
+    &-direction-right &-list {
+        flex-direction: row;
+        left: 100%;
+        margin-left: 0.65rem;
+    }
 }
 
 @keyframes gp-speed-dial-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.gp-speed-dial--up .gp-speed-dial__list,
-.gp-speed-dial-direction-up .gp-speed-dial-list {
-  flex-direction: column-reverse;
-  bottom: 100%;
-  margin-bottom: 0.65rem;
-}
-
-.gp-speed-dial--down .gp-speed-dial__list,
-.gp-speed-dial-direction-down .gp-speed-dial-list {
-  flex-direction: column;
-  top: 100%;
-  margin-top: 0.65rem;
-}
-
-.gp-speed-dial--left .gp-speed-dial__list,
-.gp-speed-dial-direction-left .gp-speed-dial-list {
-  flex-direction: row-reverse;
-  right: 100%;
-  margin-right: 0.65rem;
-}
-
-.gp-speed-dial--right .gp-speed-dial__list,
-.gp-speed-dial-direction-right .gp-speed-dial-list {
-  flex-direction: row;
-  left: 100%;
-  margin-left: 0.65rem;
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }

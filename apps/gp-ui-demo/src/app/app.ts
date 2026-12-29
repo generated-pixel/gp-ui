@@ -230,6 +230,10 @@ export class App {
         '/rules': {
           title: 'Reactive Business Rule Engine & Visual Builder — gp-ui',
           desc: 'Dynamic JSON-based rule engine with condition inspectors, directive bindings, and visual expression builders for Angular.'
+        },
+        '/analytics/list-report': {
+          title: 'List Report — gp-analytics Enterprise Reporting',
+          desc: 'Interactive analytical list report supporting multi-dimensional grouping, sorting, search, pagination, and CSV data export.'
         }
       };
 

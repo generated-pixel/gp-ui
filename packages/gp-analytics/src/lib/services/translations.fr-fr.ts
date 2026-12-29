@@ -1,10 +1,12 @@
 import { TranslationKey } from '../types/translation-key.type';
+import { ENGLISH_US_TRANSLATIONS } from './translations.en-us';
 
 /**
- * Partial French translation pack.
- * Unspecified keys will automatically inherit English defaults.
+ * Standard French (France) (fr-FR) regional translation pack.
+ * Inherits en-US defaults for any values that do not exist in French.
  */
-export const FRENCH_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
+export const FRENCH_FR_TRANSLATIONS: Record<TranslationKey, string> = {
+  ...ENGLISH_US_TRANSLATIONS,
   metadataCatalogue: 'Catalogue de métadonnées',
   schemaExplorer: 'Explorateur de schéma',
   browseMetadata: 'Parcourir vos métadonnées',
@@ -125,3 +127,8 @@ export const FRENCH_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   clearAllFilters: 'Effacer tous les filtres',
   availableOptions: 'Options disponibles (traduites)'
 };
+
+/**
+ * Backward-compatible alias for FRENCH_FR_TRANSLATIONS.
+ */
+export const FRENCH_TRANSLATIONS: Record<TranslationKey, string> = FRENCH_FR_TRANSLATIONS;

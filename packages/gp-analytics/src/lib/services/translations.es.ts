@@ -1,9 +1,12 @@
 import { TranslationKey } from '../types/translation-key.type';
+import { ENGLISH_US_TRANSLATIONS } from './translations.en-us';
 
 /**
  * Spanish dictionary for gp-analytics.
+ * Inherits en-US defaults for any values that do not exist in Spanish.
  */
-export const SPANISH_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
+export const SPANISH_TRANSLATIONS: Record<TranslationKey, string> = {
+  ...ENGLISH_US_TRANSLATIONS,
   metadataCatalogue: 'Catálogo de metadatos',
   schemaExplorer: 'Explorador de esquemas',
   browseMetadata: 'Explorar sus metadatos',
@@ -128,3 +131,8 @@ export const SPANISH_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   clearAllFilters: 'Borrar todos los filtros',
   availableOptions: 'Opciones disponibles (traducidas)'
 };
+
+/**
+ * es-ES Spanish translation alias.
+ */
+export const SPANISH_ES_TRANSLATIONS: Partial<Record<TranslationKey, string>> = SPANISH_TRANSLATIONS;
