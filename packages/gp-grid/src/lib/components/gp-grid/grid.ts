@@ -847,9 +847,8 @@ export class GpGrid extends GpBase {
       return;
     }
 
-    // Ignore keystrokes originating from form controls inside a widget
-    const targetTag = (event.target as HTMLElement | null)?.tagName;
-    if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT') {
+    // Restrict layout keyboard shortcuts to events originating directly on the focusable grid item wrapper
+    if (event.target !== event.currentTarget) {
       return;
     }
 

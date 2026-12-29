@@ -5,7 +5,9 @@ import {
   input,
   model,
   output,
+  signal,
   computed,
+  effect,
   forwardRef,
   viewChildren,
   ElementRef
@@ -62,24 +64,42 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
   /** Emitted whenever all `length` cells are filled. */
   public complete = output<string>();
 
-  private formDisabled = false;
+  private formDisabled = signal<boolean>(false);
   private onChangeFn: (val: string) => void = () => {};
   private onTouchedFn: () => void = () => {};
+  private internalCellValues = signal<string[]>([]);
+  private lastEmittedValue: string | null = null;
 
   protected inputRefs = viewChildren<ElementRef<HTMLInputElement>>('otpCell');
 
-  protected isDisabled = computed(() => this.disabled() || this.formDisabled);
+  protected isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   protected indices = computed(() => Array.from({ length: Math.max(1, this.length()) }, (_, i) => i));
 
   protected cells = computed(() => {
-    const raw = this.value() || '';
     const len = Math.max(1, this.length());
-    return Array.from({ length: len }, (_, i) => raw[i] ?? '');
+    const stored = this.internalCellValues();
+    return Array.from({ length: len }, (_, i) => stored[i] ?? '');
   });
 
+  constructor() {
+    super();
+    effect(() => {
+      const len = Math.max(1, this.length());
+      const externalVal = this.value() || '';
+      if (externalVal === this.lastEmittedValue && this.internalCellValues().length === len) {
+        return;
+      }
+      this.internalCellValues.set(Array.from({ length: len }, (_, i) => externalVal[i] ?? ''));
+      this.lastEmittedValue = externalVal;
+    });
+  }
+
   public writeValue(val: string | null | undefined): void {
-    const next = val ? String(val).slice(0, Math.max(1, this.length())) : '';
+    const len = Math.max(1, this.length());
+    const next = val ? String(val).slice(0, len) : '';
+    this.internalCellValues.set(Array.from({ length: len }, (_, i) => next[i] ?? ''));
+    this.lastEmittedValue = next;
     this.value.set(next);
   }
 
@@ -92,7 +112,7 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
   }
 
   public setDisabledState(isDisabled: boolean): void {
-    this.formDisabled = isDisabled;
+    this.formDisabled.set(isDisabled);
   }
 
   protected onCellInput(index: number, event: Event): void {
@@ -100,7 +120,7 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
       return;
     }
     const inputEl = event.target as HTMLInputElement;
-    let char = inputEl.value.slice(-1);
+    const char = inputEl.value.slice(-1);
 
     if (this.integerOnly() && char && !/^[0-9]$/.test(char)) {
       inputEl.value = this.cells()[index];
@@ -109,8 +129,7 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
 
     const chars = [...this.cells()];
     chars[index] = char;
-    const nextVal = chars.join('');
-    this.commitValue(nextVal);
+    this.commitCells(chars);
 
     if (char && index < this.length() - 1) {
       this.focusCell(index + 1);
@@ -125,10 +144,10 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
       const chars = [...this.cells()];
       if (chars[index]) {
         chars[index] = '';
-        this.commitValue(chars.join(''));
+        this.commitCells(chars);
       } else if (index > 0) {
         chars[index - 1] = '';
-        this.commitValue(chars.join(''));
+        this.commitCells(chars);
         this.focusCell(index - 1);
       }
       event.preventDefault();
@@ -148,12 +167,14 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
     event.preventDefault();
     const raw = event.clipboardData?.getData('text') || '';
     const cleaned = this.integerOnly() ? raw.replace(/\D/g, '') : raw.trim();
-    const clipped = cleaned.slice(0, Math.max(1, this.length()));
+    const len = Math.max(1, this.length());
+    const clipped = cleaned.slice(0, len);
     if (!clipped) {
       return;
     }
-    this.commitValue(clipped);
-    const focusIdx = Math.min(clipped.length, this.length() - 1);
+    const chars = Array.from({ length: len }, (_, i) => clipped[i] ?? '');
+    this.commitCells(chars);
+    const focusIdx = Math.min(clipped.length, len - 1);
     this.focusCell(focusIdx);
   }
 
@@ -161,10 +182,13 @@ export class GpOtpInput extends GpBase implements ControlValueAccessor {
     this.onTouchedFn();
   }
 
-  private commitValue(nextVal: string): void {
+  private commitCells(chars: string[]): void {
+    const nextVal = chars.join('');
+    this.internalCellValues.set(chars);
+    this.lastEmittedValue = nextVal;
     this.value.set(nextVal);
     this.onChangeFn(nextVal);
-    if (nextVal.length === Math.max(1, this.length())) {
+    if (chars.every((c) => c.length === 1) && chars.length === Math.max(1, this.length())) {
       this.complete.emit(nextVal);
     }
   }

@@ -4,6 +4,7 @@ import {
   extendTheme,
   modeTokensToCssVars,
   themeToCss,
+  exportToW3C,
   defaultTheme,
   oceanTheme,
   emeraldTheme,
@@ -307,8 +308,20 @@ describe('TypeScript & JSON Theme Architecture', () => {
 
       const layeredCss = themeToCss(defaultTheme, { useLayer: true });
       expect(layeredCss).toContain('@layer gp-theme {');
-      expect(layeredCss).toContain('[data-gp-density="compact"]');
+      expect(layeredCss).toContain('[data-gp-density="comfortable"]');
+      expect(layeredCss).toContain('[data-gp-theme][data-gp-density="compact"]');
       expect(layeredCss).toContain('@media (prefers-reduced-motion: reduce)');
+
+      // Non-default themes should NOT reset density vars so scoped density overrides take effect
+      const oceanVars = modeTokensToCssVars(oceanTheme, 'light');
+      expect(oceanVars['--gp-density-scale']).toBeUndefined();
+      expect(oceanVars['--gp-control-height-md']).toBeUndefined();
+
+      // W3C DTCG density tokens emit numeric values
+      const dtcg = JSON.parse(exportToW3C(defaultTheme));
+      expect(dtcg.dimension.density.compact.$value).toBe(0.85);
+      expect(dtcg.dimension.density.comfortable.$value).toBe(1);
+      expect(dtcg.dimension.density.spacious.$value).toBe(1.15);
     });
 
     it('should manage density and create/register OKLCH seed themes at runtime', () => {

@@ -1,6 +1,7 @@
 <div class="gp-segmented-track" role="radiogroup" [attr.aria-label]="ariaLabel() || 'Segmented options'">
   @for (opt of options(); track opt.value; let idx = $index) {
   <button
+    #segmentBtn
     type="button"
     class="gp-segmented-item"
     role="radio"

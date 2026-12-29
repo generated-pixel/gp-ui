@@ -53,6 +53,24 @@ describe('gp-ui v1.2 New Components & Table Upgrades', () => {
     inputs[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace' }));
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBe('123');
+
+    // Interior cell editing preserves positions of remaining digits (1234 -> clear cell 1 -> type 9 -> 1934)
+    fixture.componentInstance.writeValue('1234');
+    fixture.detectChanges();
+    inputs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace' }));
+    fixture.detectChanges();
+    inputs[1].value = '9';
+    inputs[1].dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value()).toBe('1934');
+
+    // Reactive FormControl.disable() / enable() propagates via setDisabledState signal
+    fixture.componentInstance.setDisabledState(true);
+    fixture.detectChanges();
+    expect(inputs[0].disabled).toBe(true);
+    fixture.componentInstance.setDisabledState(false);
+    fixture.detectChanges();
+    expect(inputs[0].disabled).toBe(false);
   });
 
   it('GpSegmentedControl selects options via click and keyboard arrows', () => {
@@ -74,10 +92,21 @@ describe('gp-ui v1.2 New Components & Table Upgrades', () => {
     buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBe('week');
+    expect(document.activeElement).toBe(buttons[1]);
 
-    buttons[2].click();
+    // Second ArrowRight from newly focused button advances to 'month'
+    buttons[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBe('month');
+    expect(document.activeElement).toBe(buttons[2]);
+
+    // Reactive setDisabledState disables all buttons
+    fixture.componentInstance.setDisabledState(true);
+    fixture.detectChanges();
+    expect(buttons[0].disabled).toBe(true);
+    fixture.componentInstance.setDisabledState(false);
+    fixture.detectChanges();
+    expect(buttons[0].disabled).toBe(false);
   });
 
   it('GpKbd renders shortcut combinations and projected content', () => {

@@ -470,8 +470,21 @@
 }
 
 /* Density Scales */
+:root[data-gp-density="comfortable"],
+[data-gp-density="comfortable"],
+[data-gp-theme][data-gp-density="comfortable"],
+[data-gp-theme][data-gp-mode][data-gp-density="comfortable"] {
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+}
+
 :root[data-gp-density="compact"],
-[data-gp-density="compact"] {
+[data-gp-density="compact"],
+[data-gp-theme][data-gp-density="compact"],
+[data-gp-theme][data-gp-mode][data-gp-density="compact"] {
   --gp-density-scale: 0.85;
   --gp-control-height-sm: 1.75rem;
   --gp-control-height-md: 2.125rem;
@@ -480,7 +493,9 @@
 }
 
 :root[data-gp-density="spacious"],
-[data-gp-density="spacious"] {
+[data-gp-density="spacious"],
+[data-gp-theme][data-gp-density="spacious"],
+[data-gp-theme][data-gp-mode][data-gp-density="spacious"] {
   --gp-density-scale: 1.15;
   --gp-control-height-sm: 2.25rem;
   --gp-control-height-md: 2.875rem;

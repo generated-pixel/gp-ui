@@ -5,8 +5,11 @@ import {
   input,
   model,
   output,
+  signal,
   computed,
-  forwardRef
+  forwardRef,
+  viewChildren,
+  ElementRef
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { GpBase } from '../../../base/gp-base';
@@ -61,11 +64,13 @@ export class GpSegmentedControl<T = any> extends GpBase implements ControlValueA
   /** Emitted when a segment is explicitly selected by the user. */
   public segmentChange = output<T>();
 
-  private formDisabled = false;
+  private formDisabled = signal<boolean>(false);
   private onChangeFn: (val: T | null) => void = () => {};
   private onTouchedFn: () => void = () => {};
 
-  protected isDisabled = computed(() => this.disabled() || this.formDisabled);
+  protected segmentButtons = viewChildren<ElementRef<HTMLButtonElement>>('segmentBtn');
+
+  protected isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   public writeValue(val: T | null): void {
     this.value.set(val);
@@ -80,7 +85,7 @@ export class GpSegmentedControl<T = any> extends GpBase implements ControlValueA
   }
 
   public setDisabledState(isDisabled: boolean): void {
-    this.formDisabled = isDisabled;
+    this.formDisabled.set(isDisabled);
   }
 
   protected selectOption(option: GpSegmentedOption<T>): void {
@@ -121,6 +126,7 @@ export class GpSegmentedControl<T = any> extends GpBase implements ControlValueA
     if (nextIndex >= 0 && nextIndex !== index) {
       event.preventDefault();
       this.selectOption(opts[nextIndex]);
+      this.segmentButtons()[nextIndex]?.nativeElement.focus();
     }
   }
 

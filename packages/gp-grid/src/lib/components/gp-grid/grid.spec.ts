@@ -41,6 +41,15 @@ describe('GpGrid v2 Component (Keyboard A11y, Undo/Redo & Responsive Reflow)', (
     firstWrapper.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true, bubbles: true }));
     fixture.detectChanges();
     expect(grid.items().find((i) => i.id === 'w1')?.w).toBe(5);
+
+    // Keydowns bubbling from nested interactive child controls must NOT move/resize/undo the widget
+    const nestedBtn = document.createElement('button');
+    firstWrapper.appendChild(nestedBtn);
+    nestedBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    nestedBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+    fixture.detectChanges();
+    expect(grid.items().find((i) => i.id === 'w1')?.x).toBe(1);
+    expect(grid.items().find((i) => i.id === 'w1')?.w).toBe(5);
   });
 
   it('reflows displayItems when responsive mode is enabled and containerWidth shrinks', () => {

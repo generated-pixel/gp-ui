@@ -260,12 +260,14 @@ export function modeTokensToCssVars(
   vars['--gp-surface-3'] = sem.surfaces.overlay;
   vars['--gp-surface-4'] = sem.surfaces.active;
 
-  // 4c. Default Density Scale Tokens (comfortable baseline)
-  vars['--gp-density-scale'] = '1';
-  vars['--gp-control-height-sm'] = '2rem';
-  vars['--gp-control-height-md'] = '2.5rem';
-  vars['--gp-control-height-lg'] = '3rem';
-  vars['--gp-table-cell-py'] = '0.75rem';
+  // 4c. Default Density Scale Tokens (comfortable baseline on default theme only so scoped themes inherit density)
+  if (theme.id === 'default' || theme.id === 'gp') {
+    vars['--gp-density-scale'] = '1';
+    vars['--gp-control-height-sm'] = '2rem';
+    vars['--gp-control-height-md'] = '2.5rem';
+    vars['--gp-control-height-lg'] = '3rem';
+    vars['--gp-table-cell-py'] = '0.75rem';
+  }
 
   // 5. Typography
   vars['--gp-font-family'] = prim.typography.fontFamily.sans;
@@ -528,8 +530,21 @@ export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOpt
   const densityAndMotionBlock = isDefault
     ? `
 /* Density Scales */
+:root[data-gp-density="comfortable"],
+[data-gp-density="comfortable"],
+[data-gp-theme][data-gp-density="comfortable"],
+[data-gp-theme][data-gp-mode][data-gp-density="comfortable"] {
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+}
+
 :root[data-gp-density="compact"],
-[data-gp-density="compact"] {
+[data-gp-density="compact"],
+[data-gp-theme][data-gp-density="compact"],
+[data-gp-theme][data-gp-mode][data-gp-density="compact"] {
   --gp-density-scale: 0.85;
   --gp-control-height-sm: 1.75rem;
   --gp-control-height-md: 2.125rem;
@@ -538,7 +553,9 @@ export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOpt
 }
 
 :root[data-gp-density="spacious"],
-[data-gp-density="spacious"] {
+[data-gp-density="spacious"],
+[data-gp-theme][data-gp-density="spacious"],
+[data-gp-theme][data-gp-mode][data-gp-density="spacious"] {
   --gp-density-scale: 1.15;
   --gp-control-height-sm: 2.25rem;
   --gp-control-height-md: 2.875rem;

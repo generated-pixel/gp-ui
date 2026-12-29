@@ -20,9 +20,9 @@ export function exportToW3C(theme: GpThemeDefinition): string {
       borderRadius: {},
       fontSize: {},
       density: {
-        compact: { $value: '0.85', $type: 'number' },
-        comfortable: { $value: '1', $type: 'number' },
-        spacious: { $value: '1.15', $type: 'number' }
+        compact: { $value: 0.85, $type: 'number' },
+        comfortable: { $value: 1, $type: 'number' },
+        spacious: { $value: 1.15, $type: 'number' }
       }
     },
     duration: {
