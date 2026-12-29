@@ -15,13 +15,13 @@
       "path": "./packages/gp-grid/tsconfig.spec.json"
     },
     {
+      "path": "./packages/gp-rules/tsconfig.lib.json"
+    },
+    {
+      "path": "./packages/gp-rules/tsconfig.spec.json"
+    },
+    {
       "path": "./apps/gp-ui-demo/tsconfig.app.json"
-    },
-    {
-      "path": "./packages/gp-analytics/tsconfig.lib.json"
-    },
-    {
-      "path": "./packages/gp-analytics/tsconfig.spec.json"
     }
   ]
 }

@@ -38,10 +38,7 @@ Detailed package guides:
 - [`@generatedpixel/gp-css`](packages/gp-css/README.md): Utility-first JIT CSS engine, `@gp-css` directives, utility scanner, and compiler.
 - [`@generatedpixel/gp-ui-icons`](packages/gp-ui-icons/README.md): Lightweight, tree-shakeable SVG icon system with 40+ built-in icons and `<gp-icon>`.
 
-Deprecated / paused packages (retained in-repo, excluded from default builds & releases as of v1.2.0):
-
-- [`gp-analytics`](packages/gp-analytics/README.md) *(Deprecated)*: Analytics models, datasets, reports, and dashboards.
-- [`@generatedpixel/gp-blocks`](packages/gp-blocks/README.md) *(Deprecated)*: Pre-built application layouts and dynamic JSON schema engine.
+> Note: `gp-analytics` and `@generatedpixel/gp-blocks` were deprecated and removed from the active workspace in v1.2.0 (full source history remains in git).
 
 ---
 
@@ -142,10 +139,6 @@ export class MyView {
 - **`@generatedpixel/gp-ui-theme`**: Multi-theme tokens, CSS variables, and dynamic theme manager.
 - **`@generatedpixel/gp-css`**: Utility-first CSS engine & JIT compiler with native token bridge.
 - **`@generatedpixel/gp-ui-icons`**: Lightweight SVG icon registry and `<gp-icon>` component.
-
-### Deprecated / Paused Packages (v1.2.0)
-- **`gp-analytics`** *(Deprecated)*: Paused while future direction is decided.
-- **`@generatedpixel/gp-blocks`** *(Deprecated)*: Paused while future direction is decided.
 
 ---
 

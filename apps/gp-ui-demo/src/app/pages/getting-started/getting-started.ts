@@ -30,13 +30,13 @@ export class GettingStarted {
   public readonly fullSuiteCmd = computed(() => {
     switch (this.selectedPm()) {
       case 'pnpm':
-        return 'pnpm add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid @generatedpixel/gp-blocks\npnpm add -D @generatedpixel/gp-css';
+        return 'pnpm add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid\npnpm add -D @generatedpixel/gp-css';
       case 'yarn':
-        return 'yarn add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid @generatedpixel/gp-blocks\nyarn add -D @generatedpixel/gp-css';
+        return 'yarn add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid\nyarn add -D @generatedpixel/gp-css';
       case 'bun':
-        return 'bun add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid @generatedpixel/gp-blocks\nbun add -d @generatedpixel/gp-css';
+        return 'bun add @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid\nbun add -d @generatedpixel/gp-css';
       default:
-        return 'npm install @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid @generatedpixel/gp-blocks\nnpm install --save-dev @generatedpixel/gp-css';
+        return 'npm install @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp-ui-icons @generatedpixel/gp-rules @generatedpixel/gp-grid\nnpm install --save-dev @generatedpixel/gp-css';
     }
   });
 
@@ -139,18 +139,6 @@ export class GettingStarted {
       demoRoute: '/grid',
       demoLabel: 'Dashboard Grid Demo',
       tags: ['Drag & Drop', 'Resizable Widgets', 'State Persistence', 'Responsive Snapping']
-    },
-    {
-      name: 'Application Blocks & UI Shells',
-      npmName: '@generatedpixel/gp-blocks',
-      description:
-        '60+ ready-to-use application layouts, analytics dashboards, settings screens, form wizards, and dynamic schema-driven form renderers built natively with gp-ui and gp-css.',
-      category: 'Page Templates',
-      icon: 'layout',
-      isDev: false,
-      demoRoute: '/blocks',
-      demoLabel: 'Explore 60+ Blocks',
-      tags: ['60+ Ready Shells', 'JSON Schema Form Builder', 'CMS Ready', 'Zero Config']
     }
   ];
 

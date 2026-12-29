@@ -46,14 +46,9 @@ checkFiles(path.join(__dirname, '../packages/gp-ui/src/lib'));
 if (fs.existsSync(path.join(__dirname, '../packages/gp-grid/src/lib'))) {
   checkFiles(path.join(__dirname, '../packages/gp-grid/src/lib'));
 }
-if (fs.existsSync(path.join(__dirname, '../packages/gp-blocks/src/lib'))) {
-  checkFiles(path.join(__dirname, '../packages/gp-blocks/src/lib'));
-}
 if (fs.existsSync(path.join(__dirname, '../packages/gp-rules/src/lib'))) {
   checkFiles(path.join(__dirname, '../packages/gp-rules/src/lib'));
 }
-
-checkFiles(path.join(__dirname, '../packages/gp-analytics/src/lib'));
 
 const architecturePassed = errors === 0;
 if (architecturePassed) {

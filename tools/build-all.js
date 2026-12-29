@@ -31,7 +31,7 @@ try {
   console.log('7/7 Building Demo Application (ng build gp-ui-demo)...');
   execSync('npx ng build gp-ui-demo', { stdio: 'inherit', cwd: path.join(__dirname, '..') });
 
-  console.log('✅ All active packages and demo app built successfully! (gp-blocks and gp-analytics are deprecated/skipped)');
+  console.log('✅ All packages and demo app built successfully!');
 } catch (err) {
   console.error('? Build failed:', err);
   process.exit(1);
