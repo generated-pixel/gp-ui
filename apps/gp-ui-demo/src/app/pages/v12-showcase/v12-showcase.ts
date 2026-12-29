@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import {
   GpButton,
   GpContainer,
@@ -29,6 +30,7 @@ import { GpThemeManager, GpThemeDensity, GpRadiusPreset } from 'gp-ui-theme';
   imports: [
     CommonModule,
     FormsModule,
+    RouterModule,
     GpButton,
     GpContainer,
     GpRow,
