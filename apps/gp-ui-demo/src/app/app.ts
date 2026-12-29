@@ -78,6 +78,7 @@ export class App {
 
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
+    { name: "What's New (v1.2)", route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
     {
       name: 'Business Rules Engine',
       route: '/rules',
@@ -210,6 +211,10 @@ export class App {
         '/getting-started': {
           title: 'Getting Started — gp-ui Angular UI Documentation',
           desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.'
+        },
+        '/whats-new': {
+          title: "What's New in v1.2 — gp-ui Angular UI Suite",
+          desc: 'Interactive showcase of gp-ui v1.2: OKLCH seed theming, density scales, responsive layout & bento grids, new form/display components, and table upgrades.'
         },
         '/theming': {
           title: 'Theme Studio & Design Tokens — gp-ui',

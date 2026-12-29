@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.2.0] - 2026-12-29
+
+- **Angular 22.3 Upgrade & Suite Cleanup**:
+  - Upgraded Angular toolchain to `22.3.4` (`@angular/core`, `@angular/compiler-cli`, etc.), `@angular/cli` & `@angular/build` to `22.3.2`, and `ng-packagr` to `22.3.0`.
+  - Deprecated and removed `gp-analytics` and `@generatedpixel/gp-blocks` from the active monorepo workspace (full source preserved in git history).
+  - Fixed `@generatedpixel/gp-rules` `peerDependencies` to `>=18.0.0` and configured explicit test polyfills in `angular.json`.
+
+- **CSP-Safe `@generatedpixel/gp-rules` Expression & Formula Engine**:
+  - Replaced `new Function(...)` in `GpConditionEvaluator` and `GpActionExecutor` with a zero-dependency recursive-descent AST evaluator (`GpExpressionEvaluator`).
+  - Added syntax validation (`GpExpressionEvaluator.validate`), nullish coalescing (`??`), safe nested property/index access, `COALESCE` / `LEN` helpers, and prototype-pollution blocking.
+
+- **Next-Gen Theming (`@generatedpixel/gp-ui-theme` & `@generatedpixel/gp-ui`)**:
+  - Added OKLCH perceptual color math and seed-to-theme generator (`hexToOklch`, `oklchToHex`, `generateOklchScale`, `pickAccessibleForeground`, `createThemeFromSeed`, `GpThemeManager.createSeedTheme`).
+  - Added surface elevation tiers (`--gp-surface-0`..`--gp-surface-4`), density scale tokens (`compact` / `comfortable` / `spacious`), `--gp-duration-instant`, automatic `@media (prefers-reduced-motion: reduce)`, and optional `@layer gp-theme` compilation.
+  - Added 3 curated enterprise presets: `obsidian`, `slate`, and `sand`, plus density & duration groups in W3C DTCG export.
+  - Added SSR-safe Angular Signal `GpThemeService` and `provideGpTheme()` in `@generatedpixel/gp-ui`, plus `density` support on `[gpThemeScope]`.
+
+- **Dual-Track Grid System**:
+  - **Responsive Layout Grid (`@generatedpixel/gp-ui`)**: Added `<gp-container>` (with CSS container query support), `<gp-row>`, `<gp-col>` (12-column responsive `xs`..`xxl` + `@container` mode), `<gp-stack>`, `<gp-bento-grid>`, and `<gp-bento-item>`.
+  - **Dashboard Grid v2 (`@generatedpixel/gp-grid`)**: Added responsive breakpoint reflow (`[responsive]="true"`), layout serialization (`exportLayout()` / `importLayout()`), signal-driven undo/redo history (`GpGridHistory`), and keyboard drag/resize accessibility with ARIA live announcements.
+
+- **New `@generatedpixel/gp-ui` Components & `<gp-table>` Upgrades**:
+  - Added `<gp-otp-input>`, `<gp-segmented-control>`, `<gp-kbd>`, `<gp-copy-button>`, `<gp-code-block>`, and `<gp-sparkline>`.
+  - Upgraded `<gp-table>` & `<gp-column>` with left/right sticky pinned columns (`frozen="left" | "right"`), interactive column visibility chooser (`[showColumnChooser]="true"`), and toolbar CSV/JSON export (`[exportable]="true"`).
+
 ## [1.0.1] - 2026-09-02
 
 - **`@generatedpixel/gp-rules` Next-Generation Business Rules Engine**:

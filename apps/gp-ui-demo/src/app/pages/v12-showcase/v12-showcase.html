@@ -1,0 +1,167 @@
+<gp-container maxWidth="xl" padding="lg">
+  <gp-stack direction="vertical" gap="xl">
+    <!-- Hero -->
+    <div class="v12-hero">
+      <gp-stack direction="horizontal" gap="sm" align="center" [wrap]="true">
+        <gp-tag value="v1.2.0" severity="primary" />
+        <gp-tag value="Angular 22.3" severity="success" />
+        <gp-tag value="OKLCH Theming" severity="info" />
+        <gp-tag value="CSP-Safe Rules" severity="warning" />
+      </gp-stack>
+      <h1>What's New in gp-ui v1.2</h1>
+      <p>
+        Explore the new OKLCH seed theme engine, density scales, responsive layout &amp; bento grids,
+        new form/display components, and enterprise <code>&lt;gp-table&gt;</code> upgrades.
+      </p>
+    </div>
+
+    <!-- Section 1: Next-Gen Theming -->
+    <section class="v12-section">
+      <h2>1. Next-Gen Theming &amp; OKLCH Seed Generator</h2>
+      <gp-row [columns]="12" gap="md">
+        <gp-col [span]="12" [lg]="6">
+          <div class="v12-card">
+            <h3>Live OKLCH Seed Theme</h3>
+            <p class="v12-muted">Pick any brand hex color and radius personality to generate an accessible Light + Dark theme.</p>
+            <gp-stack direction="vertical" gap="md">
+              <gp-stack direction="horizontal" gap="sm" align="center" [wrap]="true">
+                <input
+                  type="color"
+                  class="v12-color-input"
+                  [ngModel]="seedColor()"
+                  (ngModelChange)="seedColor.set($event)"
+                  aria-label="Brand seed color"
+                />
+                <code>{{ seedColor() }}</code>
+                <gp-segmented-control
+                  [options]="radiusOptions"
+                  [value]="radiusPreset()"
+                  size="sm"
+                  (segmentChange)="radiusPreset.set($event)"
+                />
+                <gp-button label="Generate & Apply" severity="primary" size="sm" (onClickEvent)="applySeedTheme()" />
+              </gp-stack>
+
+              <gp-stack direction="horizontal" gap="xs" align="center" [wrap]="true">
+                <span class="v12-label">New Presets:</span>
+                <gp-button label="Obsidian" variant="outlined" size="sm" (onClickEvent)="applyPreset('obsidian')" />
+                <gp-button label="Slate" variant="outlined" size="sm" (onClickEvent)="applyPreset('slate')" />
+                <gp-button label="Warm Sand" variant="outlined" size="sm" (onClickEvent)="applyPreset('sand')" />
+                <gp-button label="Default" variant="text" size="sm" (onClickEvent)="applyPreset('default')" />
+              </gp-stack>
+            </gp-stack>
+          </div>
+        </gp-col>
+
+        <gp-col [span]="12" [lg]="6">
+          <div class="v12-card">
+            <h3>Global UI Density Scale</h3>
+            <p class="v12-muted">Switch density at runtime via <code>data-gp-density</code> and <code>GpThemeService</code>.</p>
+            <gp-segmented-control
+              [options]="densityOptions"
+              [value]="density()"
+              [fullWidth]="true"
+              (segmentChange)="applyDensity($event)"
+            />
+          </div>
+        </gp-col>
+      </gp-row>
+    </section>
+
+    <!-- Section 2: Responsive Bento Grid & Sparklines -->
+    <section class="v12-section">
+      <h2>2. Responsive Bento Grid &amp; Inline Sparklines</h2>
+      <gp-bento-grid [columns]="4" gap="md">
+        <gp-bento-item [colSpan]="2" [rowSpan]="1" [featured]="true">
+          <gp-stack direction="vertical" gap="sm">
+            <gp-stack direction="horizontal" justify="between" align="center">
+              <span class="v12-metric-label">Monthly Recurring Revenue</span>
+              <gp-tag value="+24.8%" severity="success" />
+            </gp-stack>
+            <div class="v12-metric-value">$148,920</div>
+            <gp-sparkline [data]="revenueTrend" type="area" [width]="240" [height]="44" severity="success" />
+          </gp-stack>
+        </gp-bento-item>
+
+        <gp-bento-item>
+          <gp-stack direction="vertical" gap="sm">
+            <span class="v12-metric-label">P95 API Latency</span>
+            <div class="v12-metric-value">19 ms</div>
+            <gp-sparkline [data]="latencyTrend" type="line" [width]="160" [height]="40" severity="info" />
+          </gp-stack>
+        </gp-bento-item>
+
+        <gp-bento-item>
+          <gp-stack direction="vertical" gap="sm">
+            <span class="v12-metric-label">Weekly Deployments</span>
+            <div class="v12-metric-value">16</div>
+            <gp-sparkline [data]="deploysTrend" type="bar" [width]="160" [height]="40" severity="primary" />
+          </gp-stack>
+        </gp-bento-item>
+      </gp-bento-grid>
+    </section>
+
+    <!-- Section 3: New Form & Display Components -->
+    <section class="v12-section">
+      <h2>3. New Form &amp; Display Components</h2>
+      <gp-row [columns]="12" gap="md">
+        <gp-col [span]="12" [md]="6">
+          <div class="v12-card">
+            <h3>&lt;gp-otp-input&gt; &amp; &lt;gp-segmented-control&gt;</h3>
+            <gp-stack direction="vertical" gap="md">
+              <div>
+                <div class="v12-label">Verification Code (6-digit)</div>
+                <gp-otp-input [length]="6" [(value)]="otpCode" (complete)="onOtpComplete($event)" />
+                @if (otpCompleted()) {
+                <div class="v12-muted">Completed code: <strong>{{ otpCompleted() }}</strong></div>
+                }
+              </div>
+
+              <div>
+                <div class="v12-label">Segmented Timeframe</div>
+                <gp-segmented-control [options]="timeframeOptions" [(value)]="timeframe" />
+              </div>
+
+              <gp-stack direction="horizontal" gap="md" align="center" [wrap]="true">
+                <span class="v12-label">Shortcuts:</span>
+                <gp-kbd [keys]="['Ctrl', 'K']" />
+                <gp-kbd [keys]="['Shift', 'ArrowRight']" />
+                <gp-copy-button value="npm install @generatedpixel/gp-ui@1.2.0" label="Copy install" />
+              </gp-stack>
+            </gp-stack>
+          </div>
+        </gp-col>
+
+        <gp-col [span]="12" [md]="6">
+          <gp-code-block
+            [code]="sampleCode"
+            filename="app.config.ts"
+            language="typescript"
+            [showLineNumbers]="true"
+            maxHeight="280px"
+          />
+        </gp-col>
+      </gp-row>
+    </section>
+
+    <!-- Section 4: Upgraded Table -->
+    <section class="v12-section">
+      <h2>4. &lt;gp-table&gt; v1.2 — Column Chooser, Sticky Columns &amp; Export</h2>
+      <gp-table
+        [value]="teamRows"
+        [showColumnChooser]="true"
+        [exportable]="true"
+        exportFilename="gp-ui-team"
+        [globalFilterFields]="['id', 'name', 'role', 'team', 'region']"
+        [stripedRows]="true"
+      >
+        <gp-column field="id" header="ID" frozen="left" [hideable]="false" width="110px" />
+        <gp-column field="name" header="Name" [sortable]="true" />
+        <gp-column field="role" header="Role" [sortable]="true" />
+        <gp-column field="team" header="Team" [sortable]="true" />
+        <gp-column field="region" header="Region" />
+        <gp-column field="status" header="Status" frozen="right" width="110px" />
+      </gp-table>
+    </section>
+  </gp-stack>
+</gp-container>
