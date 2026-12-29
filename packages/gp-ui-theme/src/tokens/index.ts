@@ -7,4 +7,5 @@ export * from './base-theme';
 export * from './compiler';
 export * from './presets';
 export * from './contrast';
+export * from './oklch';
 export * from './export';

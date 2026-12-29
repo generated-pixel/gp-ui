@@ -16,6 +16,14 @@ type _DeepPartialObject<T> = { [P in keyof T]?: DeepPartial<T[P]> };
 
 export type GpColorScheme = 'light' | 'dark' | 'system';
 export type GpThemeMode = GpColorScheme | 'gp-light' | 'gp-dark';
+export type GpThemeDensity = 'compact' | 'comfortable' | 'spacious';
+
+export interface GpThemeCompileOptions {
+  /** Wrap emitted CSS rules inside a CSS cascade layer (e.g. `@layer gp-theme { ... }`). */
+  useLayer?: boolean;
+  /** Custom layer name when `useLayer` is true. Defaults to `'gp-theme'`. */
+  layerName?: string;
+}
 
 export interface GpThemeMeta {
   id: string;
@@ -32,6 +40,7 @@ export interface GpThemeState {
   mode: GpThemeMode;
   activeMode: 'light' | 'dark';
   isDark: boolean;
+  density: GpThemeDensity;
 }
 
 export interface GpThemeTokens {

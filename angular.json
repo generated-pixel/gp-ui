@@ -134,6 +134,7 @@
             "buildTarget": "gp-ui:build:development",
             "tsConfig": "packages/tsconfig.spec.json",
             "runner": "vitest",
+            "polyfills": ["zone.js"],
             "setupFiles": ["tools/test-setup.ts"],
             "include": ["**/*.spec.ts"],
             "exclude": ["gp-analytics/**/*.spec.ts", "gp-blocks/**/*.spec.ts"]

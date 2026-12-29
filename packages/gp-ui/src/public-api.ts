@@ -63,6 +63,7 @@ export * from './lib/services/export.service';
 export * from './lib/services/clipboard.service';
 export * from './lib/services/block-ui.interface';
 export * from './lib/services/block-ui.service';
+export * from './lib/services/theme.service';
 
 // Button Components
 export * from './lib/components/button/button/button';

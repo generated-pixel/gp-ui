@@ -297,5 +297,42 @@ describe('TypeScript & JSON Theme Architecture', () => {
       GpThemeManager.setComponentTokens('autocomplete', { dropdown: { width: '3rem' } });
       expect(document.documentElement.style.getPropertyValue('--gp-autocomplete-dropdown-width')).toBe('3rem');
     });
+
+    it('should emit elevation tiers, density rules, reduced-motion, and optional @layer gp-theme', () => {
+      const vars = modeTokensToCssVars(defaultTheme, 'light');
+      expect(vars['--gp-surface-0']).toBe(defaultTheme.light.semantic.surfaces.ground);
+      expect(vars['--gp-surface-2']).toBe(defaultTheme.light.semantic.surfaces.card);
+      expect(vars['--gp-duration-instant']).toBe('75ms');
+      expect(vars['--gp-density-scale']).toBe('1');
+
+      const layeredCss = themeToCss(defaultTheme, { useLayer: true });
+      expect(layeredCss).toContain('@layer gp-theme {');
+      expect(layeredCss).toContain('[data-gp-density="compact"]');
+      expect(layeredCss).toContain('@media (prefers-reduced-motion: reduce)');
+    });
+
+    it('should manage density and create/register OKLCH seed themes at runtime', () => {
+      GpThemeManager.setDensity('compact', false);
+      expect(GpThemeManager.getDensity()).toBe('compact');
+      expect(document.documentElement.getAttribute('data-gp-density')).toBe('compact');
+      expect(GpThemeManager.getState().density).toBe('compact');
+
+      const seedDef = GpThemeManager.createSeedTheme(
+        { id: 'brand-cobalt', name: 'Brand Cobalt', seedColor: '#2563eb' },
+        true
+      );
+      expect(seedDef.id).toBe('brand-cobalt');
+      expect(GpThemeManager.getThemeName()).toBe('brand-cobalt');
+      expect(document.getElementById('gp-theme-brand-cobalt')).not.toBeNull();
+
+      GpThemeManager.setDensity('comfortable', false);
+    });
+
+    it('should include the new obsidian, slate, and sand enterprise presets', () => {
+      const ids = GpThemeManager.BUILT_IN_THEMES.map((t) => t.id);
+      expect(ids).toContain('obsidian');
+      expect(ids).toContain('slate');
+      expect(ids).toContain('sand');
+    });
   });
 });

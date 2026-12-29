@@ -6,5 +6,6 @@
     "experimentalDecorators": true
   },
   "files": ["src/main.ts"],
-  "include": ["src/**/*.d.ts", "src/**/*.ts"]
+  "include": ["src/**/*.d.ts", "src/**/*.ts"],
+  "exclude": ["src/app/pages/analytics-demo/**/*.ts", "src/app/pages/blocks/**/*.ts"]
 }
