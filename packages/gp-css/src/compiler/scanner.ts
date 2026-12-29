@@ -33,8 +33,8 @@ export function scanContent(content: string, options: ScanOptions = {}): Set<str
     }
   }
 
-  // General fallback tokenizer matching class name patterns (e.g. bg-panel, sm:flex, hover:text-accent, p-[16px])
-  const candidateRegex = /[a-zA-Z0-9_\-\:\[\]\#\%\.\/\(\)]+/g;
+  // General fallback tokenizer matching class name patterns (e.g. bg-panel, sm:flex, @md:grid-cols-2, hover:text-accent, p-[16px])
+  const candidateRegex = /[a-zA-Z0-9_@\-\:\[\]\#\%\.\/\(\)]+/g;
   while ((match = candidateRegex.exec(content)) !== null) {
     const candidate = match[0];
     if (isValidCandidate(candidate)) {

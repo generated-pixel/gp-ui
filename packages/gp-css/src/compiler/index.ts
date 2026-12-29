@@ -14,6 +14,8 @@ export interface CompileConfig {
   tokens?: GpThemeTokens;
   plugins?: GpCssPlugin[];
   minify?: boolean;
+  /** Wrap emitted directives in CSS cascade layers (`@layer gp-theme, gp-base, gp-components, gp-utilities;`). */
+  useLayer?: boolean;
 }
 
 export interface CompileResult {
@@ -51,6 +53,7 @@ export function compile(config: CompileConfig = {}): CompileResult {
 
   const standardRules: GeneratedRule[] = [];
   const mediaRules: Map<string, GeneratedRule[]> = new Map();
+  const containerRules: Map<string, GeneratedRule[]> = new Map();
 
   for (const [name, cssText] of customUtilities.entries()) {
     standardRules.push({
@@ -63,7 +66,12 @@ export function compile(config: CompileConfig = {}): CompileResult {
   for (const candidate of candidates) {
     const rule = generator.generateRule(candidate);
     if (rule) {
-      if (rule.mediaQuery) {
+      if (rule.containerQuery) {
+        if (!containerRules.has(rule.containerQuery)) {
+          containerRules.set(rule.containerQuery, []);
+        }
+        containerRules.get(rule.containerQuery)!.push(rule);
+      } else if (rule.mediaQuery) {
         if (!mediaRules.has(rule.mediaQuery)) {
           mediaRules.set(rule.mediaQuery, []);
         }
@@ -84,8 +92,18 @@ export function compile(config: CompileConfig = {}): CompileResult {
     utilitiesCss += `\n@media ${mediaQuery} {\n` + rules.map((r) => `  ${r.cssText}`).join('\n') + '\n}';
   }
 
+  for (const [containerQuery, rules] of containerRules.entries()) {
+    utilitiesCss += `\n@container ${containerQuery} {\n` + rules.map((r) => `  ${r.cssText}`).join('\n') + '\n}';
+  }
+
   const inputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
-  const { css: finalCss, hasUtilitiesDirective } = processDirectives(inputCss, generator, utilitiesCss, tokens);
+  const { css: finalCss, hasUtilitiesDirective } = processDirectives(
+    inputCss,
+    generator,
+    utilitiesCss,
+    tokens,
+    Boolean(config.useLayer)
+  );
 
   let outputCss = finalCss;
   if (!hasUtilitiesDirective && utilitiesCss) {
@@ -99,7 +117,10 @@ export function compile(config: CompileConfig = {}): CompileResult {
   return {
     css: outputCss,
     scannedCandidatesCount: candidates.size,
-    matchedRulesCount: standardRules.length + Array.from(mediaRules.values()).reduce((a, b) => a + b.length, 0)
+    matchedRulesCount:
+      standardRules.length +
+      Array.from(mediaRules.values()).reduce((a, b) => a + b.length, 0) +
+      Array.from(containerRules.values()).reduce((a, b) => a + b.length, 0)
   };
 }
 

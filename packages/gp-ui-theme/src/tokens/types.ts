@@ -23,6 +23,10 @@ export interface GpThemeCompileOptions {
   useLayer?: boolean;
   /** Custom layer name when `useLayer` is true. Defaults to `'gp-theme'`. */
   layerName?: string;
+  /** Include component-level CSS variables. Defaults to true. Set false for lean semantic-only static CSS bundles. */
+  includeComponentTokens?: boolean;
+  /** Include inherited fallback component tokens for every component family. Defaults to true. */
+  includeInheritedComponentDefaults?: boolean;
 }
 
 export interface GpThemeMeta {

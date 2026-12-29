@@ -167,11 +167,20 @@ export function extendTheme(overrides: GpThemeOverride, base: GpThemeDefinition 
 /**
  * Converts a theme's tokens for a specific mode ('light' or 'dark') into a dictionary of CSS Custom Properties.
  */
-export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'dark'): Record<string, string> {
+export function modeTokensToCssVars(
+  theme: GpThemeDefinition,
+  mode: 'light' | 'dark',
+  includeInheritedComponentDefaults = true,
+  includeComponentTokens = true
+): Record<string, string> {
   const modeData = mode === 'dark' ? theme.dark : theme.light;
   const sem = modeData.semantic;
   const prim = theme.primitives;
-  const comp = deepMerge(inheritedComponentTokenDefaults, modeData.components || {});
+  const comp = !includeComponentTokens
+    ? {}
+    : includeInheritedComponentDefaults
+      ? deepMerge(inheritedComponentTokenDefaults, modeData.components || {})
+      : modeData.components || {};
 
   const vars: Record<string, string> = {};
 
@@ -371,9 +380,10 @@ export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'd
   vars['--gp-form-field-margin-bottom'] = '1rem';
 
   // 15. Component Specific Tokens (Recursive Flattening & W3C Token Alias Resolution)
-  const mergedComponents = deepMerge(inheritedComponentTokenDefaults, comp || {});
-  const compVars = flattenComponentTokens(mergedComponents, '--gp', (val) => resolveTokenAlias(val, theme, mode));
-  Object.assign(vars, compVars);
+  if (includeComponentTokens) {
+    const compVars = flattenComponentTokens(comp, '--gp', (val) => resolveTokenAlias(val, theme, mode));
+    Object.assign(vars, compVars);
+  }
 
   return vars;
 }
@@ -462,8 +472,10 @@ export function flattenComponentTokens(
  * Pass `{ useLayer: true }` to wrap the stylesheet in `@layer gp-theme` for zero-specificity conflicts.
  */
 export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOptions): string {
-  const lightVars = modeTokensToCssVars(theme, 'light');
-  const darkVars = modeTokensToCssVars(theme, 'dark');
+  const includeInherited = options?.includeInheritedComponentDefaults !== false;
+  const includeComponents = options?.includeComponentTokens !== false;
+  const lightVars = modeTokensToCssVars(theme, 'light', includeInherited, includeComponents);
+  const darkVars = modeTokensToCssVars(theme, 'dark', includeInherited, includeComponents);
 
   const formatVars = (vars: Record<string, string>) =>
     Object.entries(vars)

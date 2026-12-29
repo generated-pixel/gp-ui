@@ -1,17 +1,14 @@
 /**
- * gp-ui Pride Theme (Rainbow & Progress)
- * Includes both Light and Dark mode tokens
+ * gp-ui Theme: Pride (Rainbow & Progress)
+ * Generated from TypeScript / JSON Design Tokens
  */
 
-/* ==========================================================================
-   Light Mode (Pride Theme)
-   ========================================================================== */
-:root[data-gp-theme='pride'],
-[data-gp-theme='pride'],
-[data-gp-theme='pride'][data-gp-mode='light'],
+/* Light Mode */
+:root[data-gp-theme="pride"],
+[data-gp-theme="pride"],
+[data-gp-theme="pride"][data-gp-mode="light"],
 .gp-theme-pride,
 .gp-theme-pride.gp-light {
-  /* Primitive Color Palette - Fuchsia / Violet Spectrum */
   --gp-primary-50: #fdf4ff;
   --gp-primary-100: #fae8ff;
   --gp-primary-200: #f5d0fe;
@@ -23,46 +20,39 @@
   --gp-primary-800: #86198f;
   --gp-primary-900: #701a75;
   --gp-primary-950: #4a044e;
-
-  /* Semantic Theme Tokens */
   --gp-primary: #c026d3;
   --gp-primary-text: #ffffff;
   --gp-primary-hover: #a21caf;
   --gp-primary-active: #86198f;
   --gp-primary-light: #fdf4ff;
   --gp-primary-border: #f5d0fe;
-
-  /* Status / Severity Colors */
   --gp-secondary: #06b6d4;
   --gp-secondary-text: #ffffff;
   --gp-secondary-hover: #0891b2;
   --gp-secondary-light: #ecfeff;
-
   --gp-success: #10b981;
   --gp-success-text: #ffffff;
   --gp-success-hover: #059669;
   --gp-success-light: #ecfdf5;
   --gp-success-border: #a7f3d0;
-
-  --gp-info: #3b82f6;
+  --gp-info: #0ea5e9;
   --gp-info-text: #ffffff;
-  --gp-info-hover: #2563eb;
-  --gp-info-light: #eff6ff;
-  --gp-info-border: #bfdbfe;
-
+  --gp-info-hover: #0284c7;
+  --gp-info-light: #f0f9ff;
+  --gp-info-border: #bae6fd;
   --gp-warning: #f59e0b;
   --gp-warning-text: #ffffff;
   --gp-warning-hover: #d97706;
   --gp-warning-light: #fffbeb;
   --gp-warning-border: #fde68a;
-
   --gp-danger: #ef4444;
   --gp-danger-text: #ffffff;
   --gp-danger-hover: #dc2626;
   --gp-danger-light: #fef2f2;
   --gp-danger-border: #fecaca;
-
-  /* Surfaces & Backgrounds */
+  --gp-contrast: #4a044e;
+  --gp-contrast-text: #ffffff;
+  --gp-contrast-hover: #701a75;
   --gp-surface-ground: #fdfaff;
   --gp-surface-section: #faeffe;
   --gp-surface-card: #ffffff;
@@ -71,35 +61,105 @@
   --gp-surface-active: #f5d0fe;
   --gp-surface-border: #f0abfc;
   --gp-surface-divider: #fae8ff;
-
-  /* Text Colors */
+  --gp-surface-0: #fdfaff;
+  --gp-surface-1: #faeffe;
+  --gp-surface-2: #ffffff;
+  --gp-surface-3: #ffffff;
+  --gp-surface-4: #f5d0fe;
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+  --gp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
   --gp-text-color: #4a044e;
-  --gp-text-primary: #4a044e;
-  --gp-text-secondary: #86198f;
-  --gp-text-muted: #c026d3;
-  --gp-text-disabled: #cbd5e1;
-
-  /* Focus & Mask */
+  --gp-text-color-secondary: #86198f;
+  --gp-text-color-muted: #c026d3;
+  --gp-text-color-disabled: #cbd5e1;
   --gp-focus-ring: 0 0 0 3px rgba(217, 70, 239, 0.35);
   --gp-focus-ring-danger: 0 0 0 3px rgba(239, 68, 68, 0.35);
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --gp-border-radius-sm: 4px;
+  --gp-border-radius: 8px;
+  --gp-border-radius-md: 8px;
+  --gp-border-radius-lg: 12px;
+  --gp-border-radius-full: 9999px;
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(255, 255, 255, 0.75);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.5);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px #fdf4ff;
+  --gp-glow-secondary: 0 0 20px #ecfeff;
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
   --gp-mask-bg: rgba(74, 4, 78, 0.45);
-
-  /* Scrollbars */
   --gp-scrollbar-thumb: #c026d3;
   --gp-scrollbar-thumb-hover: #a21caf;
   --gp-scrollbar-track: #faeffe;
   --gp-scrollbar-size: 8px;
   --gp-scrollbar-radius: 9999px;
+  --gp-label-color: #4a044e;
+  --gp-label-color-secondary: #86198f;
+  --gp-label-color-muted: #c026d3;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #ef4444;
+  --gp-label-optional-color: #c026d3;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #c026d3;
+  --gp-float-label-active-bg: #ffffff;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #86198f;
+  --gp-inset-label-active-color: #c026d3;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #ffffff;
+  --gp-form-field-border: #f0abfc;
+  --gp-form-field-border-focus: #c026d3;
+  --gp-form-field-radius: 8px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
 }
 
-/* ==========================================================================
-   Dark Mode (Pride Theme)
-   ========================================================================== */
-:root[data-gp-theme='pride'][data-gp-mode='dark'],
-[data-gp-theme='pride'][data-gp-mode='dark'],
+/* Dark Mode */
+:root[data-gp-theme="pride"][data-gp-mode="dark"],
+[data-gp-theme="pride"][data-gp-mode="dark"],
 .gp-theme-pride.gp-dark,
-[data-gp-theme='pride'].gp-dark {
-  /* Primitive Color Palette */
+[data-gp-theme="pride"].gp-dark {
   --gp-primary-50: #4a044e;
   --gp-primary-100: #701a75;
   --gp-primary-200: #86198f;
@@ -111,46 +171,39 @@
   --gp-primary-800: #f5d0fe;
   --gp-primary-900: #fae8ff;
   --gp-primary-950: #fdf4ff;
-
-  /* Semantic Theme Tokens */
   --gp-primary: #f0abfc;
   --gp-primary-text: #4a044e;
   --gp-primary-hover: #f5d0fe;
   --gp-primary-active: #fae8ff;
   --gp-primary-light: rgba(217, 70, 239, 0.22);
   --gp-primary-border: rgba(217, 70, 239, 0.45);
-
-  /* Status / Severity Colors */
   --gp-secondary: #22d3ee;
   --gp-secondary-text: #083344;
   --gp-secondary-hover: #67e8f9;
   --gp-secondary-light: rgba(6, 182, 212, 0.2);
-
   --gp-success: #34d399;
   --gp-success-text: #022c22;
   --gp-success-hover: #6ee7b7;
-  --gp-success-light: rgba(16, 185, 129, 0.2);
-  --gp-success-border: rgba(16, 185, 129, 0.45);
-
-  --gp-info: #60a5fa;
-  --gp-info-text: #0f172a;
-  --gp-info-hover: #93c5fd;
-  --gp-info-light: rgba(59, 130, 246, 0.2);
-  --gp-info-border: rgba(59, 130, 246, 0.45);
-
+  --gp-success-light: rgba(16, 185, 129, 0.15);
+  --gp-success-border: rgba(16, 185, 129, 0.35);
+  --gp-info: #38bdf8;
+  --gp-info-text: #082f49;
+  --gp-info-hover: #7dd3fc;
+  --gp-info-light: rgba(14, 165, 233, 0.15);
+  --gp-info-border: rgba(14, 165, 233, 0.35);
   --gp-warning: #fbbf24;
   --gp-warning-text: #451a03;
   --gp-warning-hover: #fcd34d;
-  --gp-warning-light: rgba(245, 158, 11, 0.2);
-  --gp-warning-border: rgba(245, 158, 11, 0.45);
-
+  --gp-warning-light: rgba(245, 158, 11, 0.15);
+  --gp-warning-border: rgba(245, 158, 11, 0.35);
   --gp-danger: #f87171;
   --gp-danger-text: #450a0a;
   --gp-danger-hover: #fca5a5;
-  --gp-danger-light: rgba(239, 68, 68, 0.2);
-  --gp-danger-border: rgba(239, 68, 68, 0.45);
-
-  /* Surfaces & Backgrounds */
+  --gp-danger-light: rgba(239, 68, 68, 0.15);
+  --gp-danger-border: rgba(239, 68, 68, 0.35);
+  --gp-contrast: #fdf4ff;
+  --gp-contrast-text: #4a044e;
+  --gp-contrast-hover: #ffffff;
   --gp-surface-ground: #130724;
   --gp-surface-section: #1f0d3a;
   --gp-surface-card: #29124d;
@@ -159,23 +212,248 @@
   --gp-surface-active: #4f2393;
   --gp-surface-border: #451f7d;
   --gp-surface-divider: #451f7d;
-
-  /* Text Colors */
+  --gp-surface-0: #130724;
+  --gp-surface-1: #1f0d3a;
+  --gp-surface-2: #29124d;
+  --gp-surface-3: #29124d;
+  --gp-surface-4: #4f2393;
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+  --gp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
   --gp-text-color: #fdf4ff;
-  --gp-text-primary: #fdf4ff;
-  --gp-text-secondary: #f5d0fe;
-  --gp-text-muted: #e879f9;
-  --gp-text-disabled: #64748b;
-
-  /* Focus & Mask */
+  --gp-text-color-secondary: #f5d0fe;
+  --gp-text-color-muted: #e879f9;
+  --gp-text-color-disabled: #64748b;
   --gp-focus-ring: 0 0 0 3px rgba(240, 171, 252, 0.4);
   --gp-focus-ring-danger: 0 0 0 3px rgba(251, 113, 133, 0.4);
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --gp-border-radius-sm: 4px;
+  --gp-border-radius: 8px;
+  --gp-border-radius-md: 8px;
+  --gp-border-radius-lg: 12px;
+  --gp-border-radius-full: 9999px;
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(30, 41, 59, 0.72);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.12);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px rgba(217, 70, 239, 0.22);
+  --gp-glow-secondary: 0 0 20px rgba(6, 182, 212, 0.2);
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
   --gp-mask-bg: rgba(19, 7, 36, 0.85);
-
-  /* Scrollbars */
   --gp-scrollbar-thumb: #f0abfc;
   --gp-scrollbar-thumb-hover: #e879f9;
   --gp-scrollbar-track: #1f0d3a;
   --gp-scrollbar-size: 8px;
   --gp-scrollbar-radius: 9999px;
+  --gp-label-color: #fdf4ff;
+  --gp-label-color-secondary: #f5d0fe;
+  --gp-label-color-muted: #e879f9;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #f87171;
+  --gp-label-optional-color: #e879f9;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #f0abfc;
+  --gp-float-label-active-bg: #29124d;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #f5d0fe;
+  --gp-inset-label-active-color: #f0abfc;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #29124d;
+  --gp-form-field-border: #451f7d;
+  --gp-form-field-border-focus: #f0abfc;
+  --gp-form-field-radius: 8px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
+}
+
+/* System Dark Mode Preference */
+@media (prefers-color-scheme: dark) {
+  :root[data-gp-theme="pride"]:not([data-gp-mode="light"]),
+  [data-gp-theme="pride"]:not([data-gp-mode="light"]),
+  .gp-theme-pride:not(.gp-light) {
+  --gp-primary-50: #4a044e;
+  --gp-primary-100: #701a75;
+  --gp-primary-200: #86198f;
+  --gp-primary-300: #a21caf;
+  --gp-primary-400: #c026d3;
+  --gp-primary-500: #d946ef;
+  --gp-primary-600: #e879f9;
+  --gp-primary-700: #f0abfc;
+  --gp-primary-800: #f5d0fe;
+  --gp-primary-900: #fae8ff;
+  --gp-primary-950: #fdf4ff;
+  --gp-primary: #f0abfc;
+  --gp-primary-text: #4a044e;
+  --gp-primary-hover: #f5d0fe;
+  --gp-primary-active: #fae8ff;
+  --gp-primary-light: rgba(217, 70, 239, 0.22);
+  --gp-primary-border: rgba(217, 70, 239, 0.45);
+  --gp-secondary: #22d3ee;
+  --gp-secondary-text: #083344;
+  --gp-secondary-hover: #67e8f9;
+  --gp-secondary-light: rgba(6, 182, 212, 0.2);
+  --gp-success: #34d399;
+  --gp-success-text: #022c22;
+  --gp-success-hover: #6ee7b7;
+  --gp-success-light: rgba(16, 185, 129, 0.15);
+  --gp-success-border: rgba(16, 185, 129, 0.35);
+  --gp-info: #38bdf8;
+  --gp-info-text: #082f49;
+  --gp-info-hover: #7dd3fc;
+  --gp-info-light: rgba(14, 165, 233, 0.15);
+  --gp-info-border: rgba(14, 165, 233, 0.35);
+  --gp-warning: #fbbf24;
+  --gp-warning-text: #451a03;
+  --gp-warning-hover: #fcd34d;
+  --gp-warning-light: rgba(245, 158, 11, 0.15);
+  --gp-warning-border: rgba(245, 158, 11, 0.35);
+  --gp-danger: #f87171;
+  --gp-danger-text: #450a0a;
+  --gp-danger-hover: #fca5a5;
+  --gp-danger-light: rgba(239, 68, 68, 0.15);
+  --gp-danger-border: rgba(239, 68, 68, 0.35);
+  --gp-contrast: #fdf4ff;
+  --gp-contrast-text: #4a044e;
+  --gp-contrast-hover: #ffffff;
+  --gp-surface-ground: #130724;
+  --gp-surface-section: #1f0d3a;
+  --gp-surface-card: #29124d;
+  --gp-surface-overlay: #29124d;
+  --gp-surface-hover: #3b1a6e;
+  --gp-surface-active: #4f2393;
+  --gp-surface-border: #451f7d;
+  --gp-surface-divider: #451f7d;
+  --gp-surface-0: #130724;
+  --gp-surface-1: #1f0d3a;
+  --gp-surface-2: #29124d;
+  --gp-surface-3: #29124d;
+  --gp-surface-4: #4f2393;
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+  --gp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
+  --gp-text-color: #fdf4ff;
+  --gp-text-color-secondary: #f5d0fe;
+  --gp-text-color-muted: #e879f9;
+  --gp-text-color-disabled: #64748b;
+  --gp-focus-ring: 0 0 0 3px rgba(240, 171, 252, 0.4);
+  --gp-focus-ring-danger: 0 0 0 3px rgba(251, 113, 133, 0.4);
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --gp-border-radius-sm: 4px;
+  --gp-border-radius: 8px;
+  --gp-border-radius-md: 8px;
+  --gp-border-radius-lg: 12px;
+  --gp-border-radius-full: 9999px;
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(30, 41, 59, 0.72);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.12);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px rgba(217, 70, 239, 0.22);
+  --gp-glow-secondary: 0 0 20px rgba(6, 182, 212, 0.2);
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
+  --gp-mask-bg: rgba(19, 7, 36, 0.85);
+  --gp-scrollbar-thumb: #f0abfc;
+  --gp-scrollbar-thumb-hover: #e879f9;
+  --gp-scrollbar-track: #1f0d3a;
+  --gp-scrollbar-size: 8px;
+  --gp-scrollbar-radius: 9999px;
+  --gp-label-color: #fdf4ff;
+  --gp-label-color-secondary: #f5d0fe;
+  --gp-label-color-muted: #e879f9;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #f87171;
+  --gp-label-optional-color: #e879f9;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #f0abfc;
+  --gp-float-label-active-bg: #29124d;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #f5d0fe;
+  --gp-inset-label-active-color: #f0abfc;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #29124d;
+  --gp-form-field-border: #451f7d;
+  --gp-form-field-border-focus: #f0abfc;
+  --gp-form-field-radius: 8px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
+  }
 }

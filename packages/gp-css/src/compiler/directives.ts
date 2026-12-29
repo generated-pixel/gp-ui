@@ -11,14 +11,16 @@ export function processDirectives(
   cssInput: string,
   generator: GpCssGenerator,
   generatedUtilitiesCss: string,
-  tokens: GpThemeTokens = defaultTokens
+  tokens: GpThemeTokens = defaultTokens,
+  useLayer = false
 ): DirectiveProcessResult {
   let output = cssInput;
   let hasUtilitiesDirective = false;
+  const wrapLayer = (layer: string, body: string) => (useLayer ? `@layer ${layer} {\n${body}\n}` : body);
 
   if (output.includes('@gp-css theme;')) {
     const themeVars = generateThemeCssVariables(tokens);
-    output = output.replace('@gp-css theme;', themeVars);
+    output = output.replace('@gp-css theme;', wrapLayer('gp-theme', themeVars));
   }
 
   if (output.includes('@gp-css base;')) {
@@ -71,7 +73,7 @@ body {
   to { box-shadow: 0 0 35px rgba(103, 232, 249, 0.5); }
 }
 `;
-    output = output.replace('@gp-css base;', baseStyles);
+    output = output.replace('@gp-css base;', wrapLayer('gp-base', baseStyles));
   }
 
   if (output.includes('@gp-css components;')) {
@@ -103,12 +105,12 @@ body {
   transform: translateY(-1px);
 }
 `;
-    output = output.replace('@gp-css components;', componentStyles);
+    output = output.replace('@gp-css components;', wrapLayer('gp-components', componentStyles));
   }
 
   if (output.includes('@gp-css utilities;')) {
     hasUtilitiesDirective = true;
-    output = output.replace('@gp-css utilities;', generatedUtilitiesCss);
+    output = output.replace('@gp-css utilities;', wrapLayer('gp-utilities', generatedUtilitiesCss));
   }
 
   output = output.replace(/@apply\s+([^;}]+);?/g, (_, classesStr) => {
@@ -125,6 +127,10 @@ body {
     }
     return rules.join(' ');
   });
+
+  if (useLayer) {
+    output = `@layer gp-theme, gp-base, gp-components, gp-utilities;\n${output}`;
+  }
 
   return { css: output, hasUtilitiesDirective };
 }
