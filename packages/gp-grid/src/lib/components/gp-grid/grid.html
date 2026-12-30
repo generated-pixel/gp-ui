@@ -1,4 +1,13 @@
 <div class="gp-grid-container" #gridContainer [attr.role]="'region'" [attr.aria-label]="effectiveAriaLabel()">
+  <!-- Screen-reader live region for keyboard move/resize/undo announcements -->
+  <div
+    class="gp-grid-sr-only"
+    aria-live="polite"
+    aria-atomic="true"
+    style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;"
+  >
+    {{ liveAnnouncement() }}
+  </div>
   <!-- Background Grid Lines Overlay (Optional / During Drag) -->
   @if (showGridLines() || isDragging() || isResizing()) {
   <div class="gp-grid-lines" aria-hidden="true">
@@ -31,7 +40,10 @@
     [class.gp-grid-item-wrapper--fixed]="item.fixed"
     [style]="getItemStyle(item)"
     [attr.data-grid-id]="item.id"
+    [attr.tabindex]="enableKeyboard() && !readonly() ? 0 : null"
+    [attr.aria-label]="(item.title || item.id) + ' (Use arrow keys to move, Shift+Arrows to resize)'"
     (pointerdown)="onWidgetPointerDown($event, item)"
+    (keydown)="onItemKeydown($event, item)"
   >
     @if (widgetTemplate) {
     <ng-container *ngTemplateOutlet="widgetTemplate; context: { $implicit: item }" />

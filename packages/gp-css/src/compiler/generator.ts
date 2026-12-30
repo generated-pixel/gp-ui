@@ -10,8 +10,17 @@ export interface GeneratedRule {
   className: string;
   selector: string;
   mediaQuery?: string;
+  containerQuery?: string;
   cssText: string;
 }
+
+const CONTAINER_BREAKPOINTS: Record<string, string> = {
+  '@sm': '560px',
+  '@md': '720px',
+  '@lg': '960px',
+  '@xl': '1200px',
+  '@2xl': '1440px'
+};
 
 export class GpCssGenerator {
   private tokens: GpThemeTokens;
@@ -41,8 +50,9 @@ export class GpCssGenerator {
     }
 
     let mediaQuery: string | undefined = undefined;
+    let containerQuery: string | undefined = undefined;
     const pseudoClasses: string[] = [];
-    let customSelectorPrefix = '';
+    const selectorPrefixes: string[] = [];
 
     for (const mod of modifiers) {
       if (this.tokens.breakpoints[mod]) {
@@ -50,6 +60,8 @@ export class GpCssGenerator {
         if (isValidCssValue(bp)) {
           mediaQuery = `(min-width: ${bp})`;
         }
+      } else if (CONTAINER_BREAKPOINTS[mod]) {
+        containerQuery = `(min-width: ${CONTAINER_BREAKPOINTS[mod]})`;
       } else if (mod === 'hover') {
         pseudoClasses.push(':hover');
       } else if (mod === 'focus') {
@@ -71,18 +83,25 @@ export class GpCssGenerator {
       } else if (mod === 'even') {
         pseudoClasses.push(':nth-child(even)');
       } else if (mod === 'peer-hover') {
-        customSelectorPrefix = '.peer:hover ';
+        selectorPrefixes.push('.peer:hover');
       } else if (mod === 'peer-focus') {
-        customSelectorPrefix = '.peer:focus ';
+        selectorPrefixes.push('.peer:focus');
       } else if (mod === 'group-hover') {
-        customSelectorPrefix = '.group:hover ';
+        selectorPrefixes.push('.group:hover');
       } else if (mod === 'dark') {
-        customSelectorPrefix = '.dark ';
+        selectorPrefixes.push(':is(.dark, .gp-dark, [data-gp-mode="dark"])');
+      } else if (mod === 'rtl') {
+        selectorPrefixes.push('[dir="rtl"]');
+      } else if (mod === 'compact') {
+        selectorPrefixes.push('[data-gp-density="compact"]');
+      } else if (mod === 'spacious') {
+        selectorPrefixes.push('[data-gp-density="spacious"]');
       }
     }
 
     const escapedClassName = escapeSelector(candidate);
-    let selector = `${customSelectorPrefix}.${escapedClassName}`;
+    const prefixChain = selectorPrefixes.length > 0 ? `${selectorPrefixes.join(' ')} ` : '';
+    let selector = `${prefixChain}.${escapedClassName}`;
 
     if (pseudoClasses.length > 0) {
       selector += pseudoClasses.join('');
@@ -94,6 +113,7 @@ export class GpCssGenerator {
       className: candidate,
       selector,
       mediaQuery,
+      containerQuery,
       cssText
     };
   }
@@ -242,6 +262,12 @@ export class GpCssGenerator {
     }
     if (candidate.startsWith('duration-')) {
       const ms = candidate.slice(9);
+      if (this.tokens.transitionDuration[ms]) {
+        const val = this.tokens.transitionDuration[ms];
+        if (isValidCssValue(val)) {
+          return `transition-duration: ${val}; animation-duration: ${val};`;
+        }
+      }
       if (/^[0-9]+$/.test(ms)) {
         return `transition-duration: ${ms}ms; animation-duration: ${ms}ms;`;
       }

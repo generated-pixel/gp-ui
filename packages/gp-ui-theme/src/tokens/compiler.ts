@@ -2,7 +2,7 @@
  * Design Token Compiler & Theme Extender for gp-ui
  * Transforms TypeScript & JSON theme structures into CSS custom properties and stylesheets.
  */
-import { GpThemeDefinition, GpThemeOverride } from './types';
+import { GpThemeCompileOptions, GpThemeDefinition, GpThemeOverride } from './types';
 import { baseTheme } from './base-theme';
 
 const componentTokenNames = [
@@ -167,11 +167,20 @@ export function extendTheme(overrides: GpThemeOverride, base: GpThemeDefinition 
 /**
  * Converts a theme's tokens for a specific mode ('light' or 'dark') into a dictionary of CSS Custom Properties.
  */
-export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'dark'): Record<string, string> {
+export function modeTokensToCssVars(
+  theme: GpThemeDefinition,
+  mode: 'light' | 'dark',
+  includeInheritedComponentDefaults = true,
+  includeComponentTokens = true
+): Record<string, string> {
   const modeData = mode === 'dark' ? theme.dark : theme.light;
   const sem = modeData.semantic;
   const prim = theme.primitives;
-  const comp = deepMerge(inheritedComponentTokenDefaults, modeData.components || {});
+  const comp = !includeComponentTokens
+    ? {}
+    : includeInheritedComponentDefaults
+      ? deepMerge(inheritedComponentTokenDefaults, modeData.components || {})
+      : modeData.components || {};
 
   const vars: Record<string, string> = {};
 
@@ -244,6 +253,22 @@ export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'd
   vars['--gp-surface-border'] = sem.surfaces.border;
   vars['--gp-surface-divider'] = sem.surfaces.divider;
 
+  // 4b. Surface Elevation Tiers (0 = ground .. 4 = raised/active)
+  vars['--gp-surface-0'] = sem.surfaces.ground;
+  vars['--gp-surface-1'] = sem.surfaces.section;
+  vars['--gp-surface-2'] = sem.surfaces.card;
+  vars['--gp-surface-3'] = sem.surfaces.overlay;
+  vars['--gp-surface-4'] = sem.surfaces.active;
+
+  // 4c. Default Density Scale Tokens (comfortable baseline on default theme only so scoped themes inherit density)
+  if (theme.id === 'default' || theme.id === 'gp') {
+    vars['--gp-density-scale'] = '1';
+    vars['--gp-control-height-sm'] = '2rem';
+    vars['--gp-control-height-md'] = '2.5rem';
+    vars['--gp-control-height-lg'] = '3rem';
+    vars['--gp-table-cell-py'] = '0.75rem';
+  }
+
   // 5. Typography
   vars['--gp-font-family'] = prim.typography.fontFamily.sans;
   vars['--gp-font-size-xs'] = prim.typography.fontSize.xs;
@@ -278,6 +303,7 @@ export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'd
   // 9. Transitions & Motion
   vars['--gp-transition-duration'] = prim.transitions.duration.normal;
   vars['--gp-transition-timing'] = prim.transitions.timing.ease;
+  vars['--gp-duration-instant'] = '75ms';
   vars['--gp-duration-fast'] = prim.transitions.duration.fast || '150ms';
   vars['--gp-duration-normal'] = prim.transitions.duration.normal || '250ms';
   vars['--gp-duration-slow'] = prim.transitions.duration.slow || '400ms';
@@ -356,9 +382,10 @@ export function modeTokensToCssVars(theme: GpThemeDefinition, mode: 'light' | 'd
   vars['--gp-form-field-margin-bottom'] = '1rem';
 
   // 15. Component Specific Tokens (Recursive Flattening & W3C Token Alias Resolution)
-  const mergedComponents = deepMerge(inheritedComponentTokenDefaults, comp || {});
-  const compVars = flattenComponentTokens(mergedComponents, '--gp', (val) => resolveTokenAlias(val, theme, mode));
-  Object.assign(vars, compVars);
+  if (includeComponentTokens) {
+    const compVars = flattenComponentTokens(comp, '--gp', (val) => resolveTokenAlias(val, theme, mode));
+    Object.assign(vars, compVars);
+  }
 
   return vars;
 }
@@ -443,11 +470,14 @@ export function flattenComponentTokens(
 }
 
 /**
- * Compiles a Theme Definition into a formatted CSS string with Light, Dark, and Media query rules.
+ * Compiles a Theme Definition into a formatted CSS string with Light, Dark, Density, Reduced-Motion, and Media query rules.
+ * Pass `{ useLayer: true }` to wrap the stylesheet in `@layer gp-theme` for zero-specificity conflicts.
  */
-export function themeToCss(theme: GpThemeDefinition): string {
-  const lightVars = modeTokensToCssVars(theme, 'light');
-  const darkVars = modeTokensToCssVars(theme, 'dark');
+export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOptions): string {
+  const includeInherited = options?.includeInheritedComponentDefaults !== false;
+  const includeComponents = options?.includeComponentTokens !== false;
+  const lightVars = modeTokensToCssVars(theme, 'light', includeInherited, includeComponents);
+  const darkVars = modeTokensToCssVars(theme, 'dark', includeInherited, includeComponents);
 
   const formatVars = (vars: Record<string, string>) =>
     Object.entries(vars)
@@ -497,12 +527,56 @@ export function themeToCss(theme: GpThemeDefinition): string {
   [data-gp-theme="${theme.id}"]:not([data-gp-mode="light"]),
   .gp-theme-${theme.id}:not(.gp-light)`;
 
-  return `/**
- * gp-ui Theme: ${theme.name}
- * Generated from TypeScript / JSON Design Tokens
- */
+  const densityAndMotionBlock = isDefault
+    ? `
+/* Density Scales */
+:root[data-gp-density="comfortable"],
+[data-gp-density="comfortable"],
+[data-gp-theme][data-gp-density="comfortable"],
+[data-gp-theme][data-gp-mode][data-gp-density="comfortable"] {
+  --gp-density-scale: 1;
+  --gp-control-height-sm: 2rem;
+  --gp-control-height-md: 2.5rem;
+  --gp-control-height-lg: 3rem;
+  --gp-table-cell-py: 0.75rem;
+}
 
-/* Light Mode */
+:root[data-gp-density="compact"],
+[data-gp-density="compact"],
+[data-gp-theme][data-gp-density="compact"],
+[data-gp-theme][data-gp-mode][data-gp-density="compact"] {
+  --gp-density-scale: 0.85;
+  --gp-control-height-sm: 1.75rem;
+  --gp-control-height-md: 2.125rem;
+  --gp-control-height-lg: 2.5rem;
+  --gp-table-cell-py: 0.45rem;
+}
+
+:root[data-gp-density="spacious"],
+[data-gp-density="spacious"],
+[data-gp-theme][data-gp-density="spacious"],
+[data-gp-theme][data-gp-mode][data-gp-density="spacious"] {
+  --gp-density-scale: 1.15;
+  --gp-control-height-sm: 2.25rem;
+  --gp-control-height-md: 2.875rem;
+  --gp-control-height-lg: 3.375rem;
+  --gp-table-cell-py: 1rem;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gp-transition-duration: 0.01ms;
+    --gp-duration-instant: 0.01ms;
+    --gp-duration-fast: 0.01ms;
+    --gp-duration-normal: 0.01ms;
+    --gp-duration-slow: 0.01ms;
+  }
+}
+`
+    : '';
+
+  const cssBody = `/* Light Mode */
 ${lightSelectors} {
 ${formatVars(lightVars)}
 }
@@ -518,7 +592,21 @@ ${mediaSelectors} {
 ${formatVars(darkVars)}
   }
 }
+${densityAndMotionBlock}`;
+
+  const header = `/**
+ * gp-ui Theme: ${theme.name}
+ * Generated from TypeScript / JSON Design Tokens
+ */
+
 `;
+
+  if (options?.useLayer) {
+    const layerName = options.layerName || 'gp-theme';
+    return `${header}@layer ${layerName} {\n${cssBody}\n}\n`;
+  }
+
+  return `${header}${cssBody}`;
 }
 
 /**

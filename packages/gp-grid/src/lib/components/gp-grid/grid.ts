@@ -15,9 +15,15 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GpGridItem } from '../../models/grid-item.model';
-import { GpGridCompactType } from '../../models/grid-config.model';
+import {
+  DEFAULT_GRID_BREAKPOINTS,
+  GpGridBreakpoint,
+  GpGridBreakpointsConfig,
+  GpGridCompactType
+} from '../../models/grid-config.model';
 import { GpGridChangeEvent } from '../../models/grid-events.model';
 import { GpGridEngine } from '../../engine/grid-engine';
+import { GpGridHistory } from '../../engine/grid-history';
 import { GpBase, GpIcon, GpEmptyState, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
 import { GpGridWidget } from '../gp-grid-widget/grid-widget';
 import { GpGridKpiWidget } from '../gp-grid-kpi-widget/grid-kpi-widget';
@@ -127,6 +133,21 @@ export class GpGrid extends GpBase {
   public showGridLines = input<boolean>(false);
 
   /**
+   * Enable automatic responsive column reflow based on container width and `breakpoints`.
+   */
+  public responsive = input<boolean>(false);
+
+  /**
+   * Responsive breakpoint definitions used when `[responsive]="true"`.
+   */
+  public breakpoints = input<GpGridBreakpointsConfig>(DEFAULT_GRID_BREAKPOINTS);
+
+  /**
+   * Enable keyboard navigation for moving (Arrow keys), resizing (Shift+Arrow), and Undo/Redo (Ctrl+Z / Ctrl+Y).
+   */
+  public enableKeyboard = input<boolean>(true);
+
+  /**
    * Localizable title text when grid is empty.
    */
   public emptyTitle = input<string>('');
@@ -189,6 +210,7 @@ export class GpGrid extends GpBase {
   public itemNavigate = output<{ routerLink: string | any[]; queryParams?: Record<string, any>; item: GpGridItem }>();
   public itemClick = output<{ data?: any; item: GpGridItem }>();
   public layoutChanged = output<GpGridItem[]>();
+  public breakpointChanged = output<{ breakpoint: GpGridBreakpoint; cols: number }>();
 
   // --- INTERNAL REACTIVE STATE ---
   public containerWidth = signal<number>(1200);
@@ -196,6 +218,12 @@ export class GpGrid extends GpBase {
   public activeDrag = signal<DragState | null>(null);
   public activeResize = signal<ResizeState | null>(null);
   public placeholderPos = signal<{ x: number; y: number; w: number; h: number; valid: boolean } | null>(null);
+  public liveAnnouncement = signal<string>('');
+
+  private readonly history = new GpGridHistory(50);
+  public readonly canUndo = this.history.canUndo;
+  public readonly canRedo = this.history.canRedo;
+  private lastBreakpoint: GpGridBreakpoint | null = null;
 
   private resizeObserver?: ResizeObserver;
   private cleanupListeners: (() => void)[] = [];
@@ -204,12 +232,29 @@ export class GpGrid extends GpBase {
   public isDragging = computed(() => this.activeDrag() !== null);
   public isResizing = computed(() => this.activeResize() !== null);
 
+  public activeBreakpointInfo = computed(() => {
+    if (!this.responsive()) {
+      return { breakpoint: 'lg' as GpGridBreakpoint, cols: Math.max(1, this.columns()) };
+    }
+    return GpGridEngine.resolveBreakpoint(this.containerWidth(), this.breakpoints());
+  });
+
+  public activeBreakpoint = computed<GpGridBreakpoint>(() => this.activeBreakpointInfo().breakpoint);
+
+  public effectiveColumns = computed<number>(() => this.activeBreakpointInfo().cols);
+
   public displayItems = computed(() => {
-    return this.previewItems() ?? this.items();
+    if (this.previewItems()) {
+      return this.previewItems()!;
+    }
+    if (this.responsive()) {
+      return GpGridEngine.reflowForColumns(this.items(), this.effectiveColumns(), this.compactType());
+    }
+    return this.items();
   });
 
   public columnWidth = computed(() => {
-    const cols = Math.max(1, this.columns());
+    const cols = Math.max(1, this.effectiveColumns());
     const g = this.gap();
     const width = this.containerWidth();
     const available = Math.max(0, width - (cols - 1) * g);
@@ -229,7 +274,7 @@ export class GpGrid extends GpBase {
   });
 
   public gridGuideCols = computed(() => {
-    return Array.from({ length: this.columns() }, (_, i) => i);
+    return Array.from({ length: this.effectiveColumns() }, (_, i) => i);
   });
 
   public gridGuideRows = computed(() => {
@@ -243,6 +288,13 @@ export class GpGrid extends GpBase {
           const w = entry.contentRect.width;
           if (w > 0) {
             this.containerWidth.set(w);
+            if (this.responsive()) {
+              const info = GpGridEngine.resolveBreakpoint(w, this.breakpoints());
+              if (this.lastBreakpoint !== info.breakpoint) {
+                this.lastBreakpoint = info.breakpoint;
+                this.breakpointChanged.emit(info);
+              }
+            }
           }
         }
       });
@@ -519,6 +571,7 @@ export class GpGrid extends GpBase {
           allItems: updatedItems
         };
 
+        this.history.push(this.items());
         this.items.set(updatedItems);
         this.itemMoved.emit(changeEvent);
         this.layoutChanged.emit(updatedItems);
@@ -671,6 +724,7 @@ export class GpGrid extends GpBase {
           allItems: updatedItems
         };
 
+        this.history.push(this.items());
         this.items.set(updatedItems);
         this.itemResized.emit(changeEvent);
         this.layoutChanged.emit(updatedItems);
@@ -691,6 +745,7 @@ export class GpGrid extends GpBase {
     }
 
     const remaining = this.items().filter((i) => i.id !== item.id);
+    this.history.push(this.items());
     this.items.set(remaining);
     this.itemRemoved.emit(item);
     this.layoutChanged.emit(remaining);
@@ -733,9 +788,170 @@ export class GpGrid extends GpBase {
     };
 
     const nextList = [...this.items(), newItem];
+    this.history.push(this.items());
     this.items.set(nextList);
     this.layoutChanged.emit(nextList);
     return newItem;
+  }
+
+  /**
+   * Undo the most recent layout mutation.
+   */
+  public undo(): boolean {
+    const previous = this.history.undo(this.items());
+    if (!previous) {
+      return false;
+    }
+    this.items.set(previous);
+    this.layoutChanged.emit(previous);
+    this.liveAnnouncement.set('Layout change undone.');
+    return true;
+  }
+
+  /**
+   * Redo the most recently undone layout mutation.
+   */
+  public redo(): boolean {
+    const next = this.history.redo(this.items());
+    if (!next) {
+      return false;
+    }
+    this.items.set(next);
+    this.layoutChanged.emit(next);
+    this.liveAnnouncement.set('Layout change redone.');
+    return true;
+  }
+
+  /**
+   * Serialize the current grid layout to JSON for persistence.
+   */
+  public exportLayout(): string {
+    return GpGridEngine.serializeLayout(this.items());
+  }
+
+  /**
+   * Apply a previously serialized layout JSON string onto current items.
+   */
+  public importLayout(json: string): void {
+    const restored = GpGridEngine.applySerializedLayout(this.items(), json);
+    this.history.push(this.items());
+    this.items.set(restored);
+    this.layoutChanged.emit(restored);
+  }
+
+  /**
+   * Keyboard accessibility handler for moving (Arrow keys), resizing (Shift+Arrow), and Undo/Redo (Ctrl+Z / Ctrl+Y).
+   */
+  public onItemKeydown(event: KeyboardEvent, item: GpGridItem): void {
+    if (!this.enableKeyboard() || this.readonly()) {
+      return;
+    }
+
+    // Restrict layout keyboard shortcuts to events originating directly on the focusable grid item wrapper
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    // Undo / Redo shortcuts
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) {
+        this.redo();
+      } else {
+        this.undo();
+      }
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      this.redo();
+      return;
+    }
+
+    if (item.fixed || item.locked) {
+      return;
+    }
+
+    const isArrow =
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowRight' ||
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown';
+
+    if (!isArrow) {
+      return;
+    }
+
+    event.preventDefault();
+    const cols = this.effectiveColumns();
+    const dx = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    const dy = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+
+    if (event.shiftKey) {
+      if (item.resizable === false) {
+        return;
+      }
+      const minW = Math.max(1, item.minW ?? 1);
+      const maxW = Math.min(cols - item.x, item.maxW ?? cols);
+      const minH = Math.max(1, item.minH ?? 1);
+      const maxH = item.maxH ?? 1000;
+      const targetW = Math.max(minW, Math.min(maxW, item.w + dx));
+      const targetH = Math.max(minH, Math.min(maxH, item.h + dy));
+      if (targetW === item.w && targetH === item.h) {
+        return;
+      }
+      const resized: GpGridItem = { ...item, w: targetW, h: targetH };
+      if (GpGridEngine.overlapsLockedItem(resized, this.items())) {
+        return;
+      }
+      const updated = GpGridEngine.resolveResize(this.items(), resized, cols);
+      this.history.push(this.items());
+      this.items.set(updated);
+      this.itemResized.emit({
+        item: resized,
+        oldX: item.x,
+        oldY: item.y,
+        oldW: item.w,
+        oldH: item.h,
+        newX: resized.x,
+        newY: resized.y,
+        newW: resized.w,
+        newH: resized.h,
+        allItems: updated
+      });
+      this.layoutChanged.emit(updated);
+      this.liveAnnouncement.set(`Resized ${item.title || item.id} to ${resized.w} by ${resized.h}.`);
+    } else {
+      if (item.draggable === false) {
+        return;
+      }
+      const targetX = Math.max(0, Math.min(cols - item.w, item.x + dx));
+      const targetY = Math.max(0, item.y + dy);
+      if (targetX === item.x && targetY === item.y) {
+        return;
+      }
+      const moved: GpGridItem = { ...item, x: targetX, y: targetY };
+      if (GpGridEngine.overlapsLockedItem(moved, this.items())) {
+        return;
+      }
+      const updated = GpGridEngine.realignGrid(this.items(), moved, cols, this.compactType());
+      this.history.push(this.items());
+      this.items.set(updated);
+      this.itemMoved.emit({
+        item: moved,
+        oldX: item.x,
+        oldY: item.y,
+        oldW: item.w,
+        oldH: item.h,
+        newX: moved.x,
+        newY: moved.y,
+        newW: moved.w,
+        newH: moved.h,
+        allItems: updated
+      });
+      this.layoutChanged.emit(updated);
+      this.liveAnnouncement.set(`Moved ${item.title || item.id} to column ${moved.x + 1}, row ${moved.y + 1}.`);
+    }
   }
 
   /**

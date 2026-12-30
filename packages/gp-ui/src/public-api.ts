@@ -63,6 +63,7 @@ export * from './lib/services/export.service';
 export * from './lib/services/clipboard.service';
 export * from './lib/services/block-ui.interface';
 export * from './lib/services/block-ui.service';
+export * from './lib/services/theme.service';
 
 // Button Components
 export * from './lib/components/button/button/button';
@@ -108,6 +109,8 @@ export * from './lib/components/form/md-editor/md-editor.interface';
 export * from './lib/components/form/md-editor/md-editor';
 export * from './lib/components/form/inset-label/inset-label.interface';
 export * from './lib/components/form/inset-label/inset-label';
+export * from './lib/components/form/otp-input/otp-input';
+export * from './lib/components/form/segmented-control/segmented-control';
 
 // Data Components
 export * from './lib/components/data/paginator/paginator';
@@ -161,6 +164,12 @@ export * from './lib/components/panel/divider/divider';
 export * from './lib/components/panel/splitter/splitter';
 export * from './lib/components/panel/scroll-panel/scroll-panel';
 
+// Responsive Layout Grid System
+export * from './lib/components/layout/container/container';
+export * from './lib/components/layout/grid-layout/grid-layout';
+export * from './lib/components/layout/stack/stack';
+export * from './lib/components/layout/bento-grid/bento-grid';
+
 // Feedback & Message Components
 export * from './lib/components/feedback/toast/toast';
 export * from './lib/components/feedback/message/message';
@@ -182,3 +191,7 @@ export * from './lib/components/display/meter-group/meter-group';
 export * from './lib/components/display/empty-state/empty-state';
 export * from './lib/components/display/stat-card/stat-card.interface';
 export * from './lib/components/display/stat-card/stat-card';
+export * from './lib/components/display/kbd/kbd';
+export * from './lib/components/display/copy-button/copy-button';
+export * from './lib/components/display/code-block/code-block';
+export * from './lib/components/display/sparkline/sparkline';

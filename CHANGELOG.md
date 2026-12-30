@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.2.0] - 2026-12-29
+
+- **Angular 22.3 Upgrade, Zoneless & `@angular/build:library` Migration**:
+  - Upgraded Angular toolchain to `22.3.4` (`@angular/core`, `@angular/compiler-cli`, etc.) and `@angular/cli` & `@angular/build` to `22.3.2`.
+  - Migrated `gp-ui`, `gp-grid`, and `gp-rules` builds from deprecated `ng-packagr` to `@angular/build:library` with `package.json` `exports` entry points.
+  - Enabled Zoneless Change Detection (`provideZonelessChangeDetection()`) across `gp-ui-demo` and the Vitest unit test suite (removing `zone.js` from runtime polyfills).
+  - Deprecated and removed `gp-analytics` and `@generatedpixel/gp-blocks` from the active monorepo workspace (full source preserved in git history). `gp-analytics` is planned to return in a future release once its direction is finalized.
+  - Fixed `@generatedpixel/gp-rules` `peerDependencies` to `>=18.0.0`.
+
+- **`@generatedpixel/gp-css` v1.2 Engine & Theme Sync**:
+  - Fixed `dark:` variant selector to match `:is(.dark, .gp-dark, [data-gp-mode="dark"])` for seamless `GpThemeManager` compatibility.
+  - Added `rtl:`, `compact:`, `spacious:`, and `@sm:`..`@2xl:` (`@container`) variants, optional CSS `@layer` orchestration (`useLayer: true` / `--layer`), and real debounced `gp-css watch` mode.
+  - Synced `gp-css` tokens with v1.2 elevation (`surface-0`..`surface-4`), density control heights (`control-sm`/`md`/`lg`), motion durations (`duration-instant`/`fast`/`normal`/`slow`), and fixed `text-muted`/`text-disabled`.
+  - Auto-generated all 14 lean static theme CSS files (including `obsidian.css`, `slate.css`, `sand.css`) + `all.css` directly from TypeScript tokens in `tools/build-theme.js`.
+
+- **CSP-Safe `@generatedpixel/gp-rules` Expression & Formula Engine**:
+  - Replaced `new Function(...)` in `GpConditionEvaluator` and `GpActionExecutor` with a zero-dependency recursive-descent AST evaluator (`GpExpressionEvaluator`).
+  - Added syntax validation (`GpExpressionEvaluator.validate`), nullish coalescing (`??`), safe nested property/index access, `COALESCE` / `LEN` helpers, and prototype-pollution blocking.
+
+- **Next-Gen Theming (`@generatedpixel/gp-ui-theme` & `@generatedpixel/gp-ui`)**:
+  - Added OKLCH perceptual color math and seed-to-theme generator (`hexToOklch`, `oklchToHex`, `generateOklchScale`, `pickAccessibleForeground`, `createThemeFromSeed`, `GpThemeManager.createSeedTheme`).
+  - Added surface elevation tiers (`--gp-surface-0`..`--gp-surface-4`), density scale tokens (`compact` / `comfortable` / `spacious`), `--gp-duration-instant`, automatic `@media (prefers-reduced-motion: reduce)`, and optional `@layer gp-theme` compilation.
+  - Added 3 curated enterprise presets: `obsidian`, `slate`, and `sand`, plus density & duration groups in W3C DTCG export.
+  - Added SSR-safe Angular Signal `GpThemeService` and `provideGpTheme()` in `@generatedpixel/gp-ui`, plus `density` support on `[gpThemeScope]`.
+
+- **Dual-Track Grid System**:
+  - **Responsive Layout Grid (`@generatedpixel/gp-ui`)**: Added `<gp-container>` (with CSS container query support), `<gp-row>`, `<gp-col>` (12-column responsive `xs`..`xxl` + `@container` mode), `<gp-stack>`, `<gp-bento-grid>`, and `<gp-bento-item>`.
+  - **Dashboard Grid v2 (`@generatedpixel/gp-grid`)**: Added responsive breakpoint reflow (`[responsive]="true"`), layout serialization (`exportLayout()` / `importLayout()`), signal-driven undo/redo history (`GpGridHistory`), and keyboard drag/resize accessibility with ARIA live announcements.
+
+- **New `@generatedpixel/gp-ui` Components & `<gp-table>` Upgrades**:
+  - Added `<gp-otp-input>`, `<gp-segmented-control>`, `<gp-kbd>`, `<gp-copy-button>`, `<gp-code-block>`, and `<gp-sparkline>`.
+  - Upgraded `<gp-table>` & `<gp-column>` with left/right sticky pinned columns (`frozen="left" | "right"`), interactive column visibility chooser (`[showColumnChooser]="true"`), and toolbar CSV/JSON export (`[exportable]="true"`).
+
 ## [1.0.1] - 2026-09-02
 
 - **`@generatedpixel/gp-rules` Next-Generation Business Rules Engine**:
@@ -156,3 +189,19 @@
 
 - Release of gp-ui version 1.0.4
 - Production components, theming tokens, and accessibility enhancements.
+
+## [1.1.0] - 2026-09-07
+- Release of @generatedpixel gp-ui suite v1.1.0
+- Synchronized @generatedpixel/gp-ui, @generatedpixel/gp-ui-theme, @generatedpixel/gp-ui-icons, and @generatedpixel/gp-css
+
+## [1.1.1] - 2026-09-07
+- Release of @generatedpixel gp-ui suite v1.1.1
+- Synchronized @generatedpixel/gp-ui, @generatedpixel/gp-ui-theme, @generatedpixel/gp-ui-icons, and @generatedpixel/gp-css
+
+## [1.1.2] - 2026-09-07
+- Release of @generatedpixel gp-ui suite v1.1.2
+- Synchronized @generatedpixel/gp-ui, @generatedpixel/gp-ui-theme, @generatedpixel/gp-ui-icons, and @generatedpixel/gp-css
+
+## [1.1.2] - 2026-09-07
+- Release of @generatedpixel gp-ui suite v1.1.2
+- Synchronized @generatedpixel/gp-ui, @generatedpixel/gp-ui-theme, @generatedpixel/gp-ui-icons, and @generatedpixel/gp-css

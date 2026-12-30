@@ -1,137 +1,140 @@
 .gp-input-wrapper {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-  width: 100%;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+
+    &__clear-btn,
+    .gp-input-clear-btn {
+        position: absolute;
+        right: 0.75rem;
+        background: transparent;
+        border: none;
+        color: var(--gp-text-color-muted, #94a3b8);
+        cursor: pointer;
+        padding: 0.2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+
+        &:hover {
+            color: var(--gp-text-color, #1e293b);
+        }
+    }
 }
 
 .gp-input-text,
 .gp-inputtext {
-  display: block;
-  width: 100%;
-  font-family: inherit;
-  font-size: var(--gp-font-size-sm, 0.875rem);
-  color: var(--gp-text-color, #1e293b);
-  background: var(--gp-input-bg, var(--gp-surface-card, #ffffff));
-  border: 1px solid var(--gp-input-border, var(--gp-surface-border, #cbd5e1));
-  border-radius: var(--gp-border-radius, 6px);
-  padding: var(--gp-input-padding-y, 0.55rem) var(--gp-input-padding-x, 0.75rem);
-  min-height: var(--gp-input-height, 2.5rem);
-  line-height: 1.5;
-  transition:
-    border-color var(--gp-transition-duration, 150ms) ease,
-    box-shadow var(--gp-transition-duration, 150ms) ease,
-    background-color var(--gp-transition-duration, 150ms) ease;
-  outline: none;
-  box-sizing: border-box;
-}
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    font-size: var(--gp-font-size-sm, 0.875rem);
+    color: var(--gp-text-color, #1e293b);
+    background: var(--gp-input-bg, var(--gp-surface-card, #ffffff));
+    border: 1px solid var(--gp-input-border, var(--gp-surface-border, #cbd5e1));
+    border-radius: var(--gp-border-radius, 6px);
+    padding: var(--gp-input-padding-y, 0.55rem) var(--gp-input-padding-x, 0.75rem);
+    min-height: var(--gp-input-height, 2.5rem);
+    line-height: 1.5;
+    transition:
+        border-color var(--gp-transition-duration, 150ms) ease,
+        box-shadow var(--gp-transition-duration, 150ms) ease,
+        background-color var(--gp-transition-duration, 150ms) ease;
+    outline: none;
+    box-sizing: border-box;
 
-.gp-input-text::placeholder,
-.gp-inputtext::placeholder {
-  color: var(--gp-text-color-muted, #94a3b8);
-  opacity: 1;
-}
+    &::placeholder {
+        color: var(--gp-text-color-muted, #94a3b8);
+        opacity: 1;
+    }
 
-.gp-input-text:hover:not(:disabled):not([readonly]),
-.gp-inputtext:hover:not(:disabled):not([readonly]) {
-  border-color: var(--gp-input-border-hover, var(--gp-primary-hover, #4f46e5));
-}
+    &:hover:not(:disabled):not([readonly]) {
+        border-color: var(--gp-input-border-hover, var(--gp-primary-hover, #4f46e5));
+    }
 
-.gp-input-text:focus,
-.gp-inputtext:focus,
-.gp-input-text:focus-visible,
-.gp-inputtext:focus-visible {
-  border-color: var(--gp-input-border-focus, var(--gp-primary, #6366f1));
-  box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
-}
+    &:focus,
+    &:focus-visible {
+        border-color: var(--gp-input-border-focus, var(--gp-primary, #6366f1));
+        box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
+    }
 
-.gp-input-text--sm,
-.gp-inputtext-sm {
-  font-size: var(--gp-font-size-xs, 0.75rem);
-  padding: 0.35rem 0.6rem;
-  min-height: 2rem;
-}
+    &--sm,
+    &-sm {
+        font-size: var(--gp-font-size-xs, 0.75rem);
+        padding: 0.35rem 0.6rem;
+        min-height: 2rem;
+    }
 
-.gp-input-text--lg,
-.gp-inputtext-lg {
-  font-size: var(--gp-font-size-base, 1rem);
-  padding: 0.75rem 1rem;
-  min-height: 3rem;
-}
+    &--lg,
+    &-lg {
+        font-size: var(--gp-font-size-base, 1rem);
+        padding: 0.75rem 1rem;
+        min-height: 3rem;
+    }
 
-.gp-input--disabled,
-.gp-input-disabled,
-.gp-input-text:disabled,
-.gp-inputtext:disabled,
-.gp-input-text[disabled],
-.gp-inputtext[disabled] {
-  opacity: 0.6;
-  cursor: not-allowed;
-  background: var(--gp-surface-ground, #f1f5f9);
-}
+    &--filled,
+    &-filled {
+        background: var(--gp-input-filled-bg, var(--gp-surface-hover, #f1f5f9));
+        border-color: transparent;
 
-.gp-input-invalid,
-.gp-input-text.gp-input-invalid,
-.gp-inputtext.gp-input-invalid {
-  border-color: var(--gp-danger, #ef4444);
-}
+        &:focus,
+        &:focus-visible {
+            background: var(--gp-surface-card, #ffffff);
+            border-color: var(--gp-input-border-focus, var(--gp-primary, #6366f1));
+        }
+    }
 
-.gp-input-invalid:focus,
-.gp-input-text.gp-input-invalid:focus,
-.gp-inputtext.gp-input-invalid:focus,
-.gp-input-text.gp-input-invalid:focus-visible,
-.gp-inputtext.gp-input-invalid:focus-visible {
-  border-color: var(--gp-danger, #ef4444);
-  box-shadow: var(--gp-focus-ring-danger, 0 0 0 3px rgba(239, 68, 68, 0.2));
+    &--invalid,
+    &-invalid,
+    &.gp-input-invalid {
+        border-color: var(--gp-danger, #ef4444) !important;
+
+        &:focus,
+        &:focus-visible {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+        }
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: var(--gp-surface-hover, #f1f5f9);
+    }
+
+    &[readonly] {
+        background: var(--gp-surface-hover, #f1f5f9);
+        cursor: default;
+    }
 }
 
 .gp-input__icon,
 .gp-input-icon {
-  position: absolute;
-  color: var(--gp-text-color-muted, #94a3b8);
-  pointer-events: none;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+    position: absolute;
+    color: var(--gp-text-color-muted, #94a3b8);
+    pointer-events: none;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-.gp-input-icon--left,
-.gp-input-icon-left {
-  left: 0.75rem;
-}
+    &--left,
+    &-left {
+        left: 0.75rem;
+    }
 
-.gp-input-icon--right,
-.gp-input-icon-right {
-  right: 0.75rem;
+    &--right,
+    &-right {
+        right: 0.75rem;
+    }
 }
 
 .gp-input--with-prefix .gp-input-text,
 .gp-input-with-prefix .gp-inputtext {
-  padding-left: 2.25rem;
+    padding-left: 2.25rem;
 }
 
 .gp-input--with-suffix .gp-input-text,
 .gp-input-with-suffix .gp-inputtext {
-  padding-right: 2.25rem;
-}
-
-.gp-input-wrapper__clear-btn,
-.gp-input-clear-btn {
-  position: absolute;
-  right: 0.75rem;
-  background: transparent;
-  border: none;
-  color: var(--gp-text-color-muted, #94a3b8);
-  cursor: pointer;
-  padding: 0.2rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.gp-input-wrapper__clear-btn:hover,
-.gp-input-clear-btn:hover {
-  color: var(--gp-text-color, #1e293b);
+    padding-right: 2.25rem;
 }

@@ -51,6 +51,9 @@ export class GpTable extends GpBase {
   public globalFilterFields = input<string[]>([]);
   public globalFilterPlaceholder = input<string>('Global search...');
   public captionTemplate = input<any>(undefined);
+  public showColumnChooser = input<boolean>(false);
+  public exportable = input<boolean>(false);
+  public exportFilename = input<string>('export');
 
   public onRowSelect = output<{ data: any; originalEvent: Event }>();
   public onRowUnselect = output<{ data: any; originalEvent: Event }>();
@@ -62,6 +65,28 @@ export class GpTable extends GpBase {
   protected first = signal<number>(0);
   protected globalFilterText = signal<string>('');
   protected expandedRows = signal<Set<any>>(new Set());
+  protected hiddenColumnFields = signal<Set<string>>(new Set());
+  protected columnChooserOpen = signal<boolean>(false);
+
+  protected visibleColumns = computed<GpColumn[]>(() => {
+    const cols = this.columns() || [];
+    const hidden = this.hiddenColumnFields();
+    return cols.filter((col) => {
+      const key = col.field() || col.header();
+      if (hidden.has(key)) {
+        return false;
+      }
+      return !col.hidden();
+    });
+  });
+
+  protected hasToolbar = computed<boolean>(
+    () =>
+      this.globalFilterFields().length > 0 ||
+      Boolean(this.captionTemplate()) ||
+      this.showColumnChooser() ||
+      this.exportable()
+  );
 
   public resolveFieldData(data: any, field: string): any {
     return ObjectUtils.resolveFieldData(data, field);
@@ -126,7 +151,7 @@ export class GpTable extends GpBase {
   protected totalRecordsCount = computed(() => this.filteredRows().length);
 
   protected totalColumnsCount = computed(() => {
-    let count = this.columns() ? this.columns().length : 0;
+    let count = this.visibleColumns().length;
     if (this.rowExpansion()) {
       count++;
     }
@@ -243,16 +268,44 @@ export class GpTable extends GpBase {
     this.first.set(0);
   }
 
-  /**
-   * Export Table Data to CSV
-   */
-  public exportCSV(filename = 'export.csv'): void {
-    const rows = this.sortedRows();
-    const cols = this.columns();
-    let csv = cols.map((c) => `"${c.header()}"`).join(',') + '\r\n';
+  public isColumnVisible(col: GpColumn): boolean {
+    const key = col.field() || col.header();
+    return !this.hiddenColumnFields().has(key) && !col.hidden();
+  }
 
+  public toggleColumnVisibility(col: GpColumn): void {
+    if (!col.hideable()) {
+      return;
+    }
+    const key = col.field() || col.header();
+    const next = new Set(this.hiddenColumnFields());
+    if (next.has(key)) {
+      next.delete(key);
+    } else {
+      // Prevent hiding the last remaining visible column
+      if (this.visibleColumns().length <= 1) {
+        return;
+      }
+      next.add(key);
+    }
+    this.hiddenColumnFields.set(next);
+  }
+
+  public toggleColumnChooser(): void {
+    this.columnChooserOpen.update((v) => !v);
+  }
+
+  /**
+   * Export visible table data to CSV (with proper RFC 4180 quote escaping).
+   */
+  public exportCSV(filename?: string): void {
+    const rows = this.sortedRows();
+    const cols = this.visibleColumns();
+    const escapeCell = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    let csv = cols.map((c) => escapeCell(c.header())).join(',') + '\r\n';
     rows.forEach((r) => {
-      const line = cols.map((c) => `"${this.resolveFieldData(r, c.field()) ?? ''}"`).join(',');
+      const line = cols.map((c) => escapeCell(this.resolveFieldData(r, c.field()))).join(',');
       csv += line + '\r\n';
     });
 
@@ -260,7 +313,32 @@ export class GpTable extends GpBase {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', filename);
+    link.setAttribute('download', filename || `${this.exportFilename()}.csv`);
     link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Export visible table data to JSON.
+   */
+  public exportJSON(filename?: string): void {
+    const rows = this.sortedRows();
+    const cols = this.visibleColumns();
+    const payload = rows.map((r) => {
+      const obj: Record<string, any> = {};
+      cols.forEach((c) => {
+        const key = c.field() || c.header();
+        obj[key] = this.resolveFieldData(r, c.field());
+      });
+      return obj;
+    });
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename || `${this.exportFilename()}.json`);
+    link.click();
+    URL.revokeObjectURL(url);
   }
 }

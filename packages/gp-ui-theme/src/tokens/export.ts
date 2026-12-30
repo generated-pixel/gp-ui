@@ -18,7 +18,18 @@ export function exportToW3C(theme: GpThemeDefinition): string {
     dimension: {
       spacing: {},
       borderRadius: {},
-      fontSize: {}
+      fontSize: {},
+      density: {
+        compact: { $value: 0.85, $type: 'number' },
+        comfortable: { $value: 1, $type: 'number' },
+        spacious: { $value: 1.15, $type: 'number' }
+      }
+    },
+    duration: {
+      instant: { $value: '75ms', $type: 'duration' },
+      fast: { $value: theme.primitives?.transitions?.duration?.fast || '150ms', $type: 'duration' },
+      normal: { $value: theme.primitives?.transitions?.duration?.normal || '250ms', $type: 'duration' },
+      slow: { $value: theme.primitives?.transitions?.duration?.slow || '400ms', $type: 'duration' }
     },
     shadow: {},
     semantic: {

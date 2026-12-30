@@ -1137,8 +1137,242 @@ export const prideTheme: GpThemeDefinition = extendTheme({
   }
 });
 
+/**
+ * Obsidian — Linear-inspired high-craft neutral monochrome with crisp indigo-violet accent.
+ */
+export const obsidianTheme: GpThemeDefinition = extendTheme({
+  id: 'obsidian',
+  name: 'Obsidian (Crisp Monochrome)',
+  description: 'High-craft minimalist monochrome palette with razor-sharp contrast and subtle violet-indigo accents.',
+  primitives: {
+    borderRadius: {
+      none: '0px',
+      xs: '3px',
+      sm: '5px',
+      base: '6px',
+      md: '8px',
+      lg: '10px',
+      xl: '14px',
+      full: '9999px'
+    }
+  },
+  light: {
+    semantic: {
+      primary: {
+        main: '#18181b',
+        text: '#ffffff',
+        hover: '#27272a',
+        active: '#09090b',
+        light: '#f4f4f5',
+        border: '#d4d4d8'
+      },
+      surfaces: {
+        ground: '#fafafa',
+        section: '#f4f4f5',
+        card: '#ffffff',
+        overlay: '#ffffff',
+        hover: '#f4f4f5',
+        active: '#e4e4e7',
+        border: '#e4e4e7',
+        divider: '#f4f4f5'
+      },
+      text: {
+        primary: '#09090b',
+        secondary: '#52525b',
+        muted: '#71717a',
+        disabled: '#a1a1aa'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(99, 102, 241, 0.28)',
+        ringDanger: '0 0 0 3px rgba(225, 29, 72, 0.28)'
+      }
+    }
+  },
+  dark: {
+    semantic: {
+      primary: {
+        main: '#818cf8',
+        text: '#09090b',
+        hover: '#a5b4fc',
+        active: '#c7d2fe',
+        light: 'rgba(129, 140, 248, 0.16)',
+        border: 'rgba(129, 140, 248, 0.36)'
+      },
+      surfaces: {
+        ground: '#09090b',
+        section: '#111114',
+        card: '#18181b',
+        overlay: '#1f1f23',
+        hover: '#27272a',
+        active: '#323238',
+        border: '#27272a',
+        divider: '#1f1f23'
+      },
+      text: {
+        primary: '#fafafa',
+        secondary: '#a1a1aa',
+        muted: '#71717a',
+        disabled: '#52525b'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(129, 140, 248, 0.35)',
+        ringDanger: '0 0 0 3px rgba(251, 113, 133, 0.35)'
+      }
+    }
+  }
+});
+
+/**
+ * Slate Corporate — Refined cool slate & royal blue built for dense enterprise B2B applications.
+ */
+export const slateCorporateTheme: GpThemeDefinition = extendTheme({
+  id: 'slate',
+  name: 'Slate Corporate',
+  description: 'Refined cool slate surfaces with authoritative royal blue accents for data-dense enterprise workspaces.',
+  light: {
+    semantic: {
+      primary: {
+        main: '#1d4ed8',
+        text: '#ffffff',
+        hover: '#1e40af',
+        active: '#1e3a8a',
+        light: '#eff6ff',
+        border: '#bfdbfe'
+      },
+      surfaces: {
+        ground: '#f8fafc',
+        section: '#f1f5f9',
+        card: '#ffffff',
+        overlay: '#ffffff',
+        hover: '#f1f5f9',
+        active: '#e2e8f0',
+        border: '#cbd5e1',
+        divider: '#e2e8f0'
+      },
+      text: {
+        primary: '#0f172a',
+        secondary: '#475569',
+        muted: '#64748b',
+        disabled: '#94a3b8'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(29, 78, 216, 0.25)',
+        ringDanger: '0 0 0 3px rgba(220, 38, 38, 0.25)'
+      }
+    }
+  },
+  dark: {
+    semantic: {
+      primary: {
+        main: '#60a5fa',
+        text: '#0f172a',
+        hover: '#93c5fd',
+        active: '#bfdbfe',
+        light: 'rgba(96, 165, 250, 0.16)',
+        border: 'rgba(96, 165, 250, 0.36)'
+      },
+      surfaces: {
+        ground: '#0b1120',
+        section: '#0f172a',
+        card: '#1e293b',
+        overlay: '#243247',
+        hover: '#2c3b52',
+        active: '#334155',
+        border: '#334155',
+        divider: '#1e293b'
+      },
+      text: {
+        primary: '#f8fafc',
+        secondary: '#cbd5e1',
+        muted: '#94a3b8',
+        disabled: '#64748b'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(96, 165, 250, 0.35)',
+        ringDanger: '0 0 0 3px rgba(248, 113, 113, 0.35)'
+      }
+    }
+  }
+});
+
+/**
+ * Warm Sand — Calm editorial warm stone & terracotta surfaces.
+ */
+export const warmSandTheme: GpThemeDefinition = extendTheme({
+  id: 'sand',
+  name: 'Warm Sand (Editorial)',
+  description: 'Calm editorial palette pairing warm stone neutrals with rich terracotta accents.',
+  light: {
+    semantic: {
+      primary: {
+        main: '#c2410c',
+        text: '#ffffff',
+        hover: '#9a3412',
+        active: '#7c2d12',
+        light: '#fff7ed',
+        border: '#fed7aa'
+      },
+      surfaces: {
+        ground: '#faf8f5',
+        section: '#f3efe8',
+        card: '#ffffff',
+        overlay: '#ffffff',
+        hover: '#f5f0e6',
+        active: '#eae2d3',
+        border: '#e5ddd0',
+        divider: '#efe9de'
+      },
+      text: {
+        primary: '#1c1917',
+        secondary: '#57534e',
+        muted: '#78716c',
+        disabled: '#a8a29e'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(194, 65, 12, 0.25)',
+        ringDanger: '0 0 0 3px rgba(220, 38, 38, 0.25)'
+      }
+    }
+  },
+  dark: {
+    semantic: {
+      primary: {
+        main: '#fb923c',
+        text: '#1c1917',
+        hover: '#fdba74',
+        active: '#fed7aa',
+        light: 'rgba(251, 146, 60, 0.16)',
+        border: 'rgba(251, 146, 60, 0.36)'
+      },
+      surfaces: {
+        ground: '#141210',
+        section: '#1c1917',
+        card: '#25211e',
+        overlay: '#2d2824',
+        hover: '#352f2a',
+        active: '#443c36',
+        border: '#3a332d',
+        divider: '#292524'
+      },
+      text: {
+        primary: '#fafaf9',
+        secondary: '#d6d3d1',
+        muted: '#a8a29e',
+        disabled: '#78716c'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(251, 146, 60, 0.35)',
+        ringDanger: '0 0 0 3px rgba(248, 113, 113, 0.35)'
+      }
+    }
+  }
+});
+
 export const builtInThemes: GpThemeDefinition[] = [
   defaultTheme,
+  obsidianTheme,
+  slateCorporateTheme,
+  warmSandTheme,
   oceanTheme,
   emeraldTheme,
   sunsetTheme,

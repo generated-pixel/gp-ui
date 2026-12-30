@@ -7,6 +7,8 @@ import {
   GpThemeDefinition,
   GpThemeOverride,
   GpThemeMode,
+  GpThemeDensity,
+  GpThemeCompileOptions,
   GpColorScheme,
   GpThemeMeta,
   GpThemeState,
@@ -15,6 +17,7 @@ import {
 import { builtInThemes, defaultTheme } from './tokens/presets';
 import { baseTheme } from './tokens/base-theme';
 import { extendTheme, themeToCss, flattenComponentTokens } from './tokens/compiler';
+import { createThemeFromSeed, GpSeedThemeOptions } from './tokens/oklch';
 
 export * from './tokens/types';
 export * from './tokens/primitives';
@@ -22,11 +25,14 @@ export * from './tokens/base-theme';
 export * from './tokens/compiler';
 export * from './tokens/presets';
 export * from './tokens/contrast';
+export * from './tokens/oklch';
 export * from './tokens/export';
 
 export class GpThemeManager {
   private static currentTheme = 'default';
   private static currentMode: GpThemeMode = 'system';
+  private static currentDensity: GpThemeDensity = 'comfortable';
+  private static compileOptions: GpThemeCompileOptions | undefined;
   private static systemDarkQuery: MediaQueryList | null = null;
   private static initialized = false;
   private static listeners: Set<(state: GpThemeState) => void> = new Set();
@@ -61,7 +67,12 @@ export class GpThemeManager {
 
     if (GpThemeManager.initialized) {
       if (typeof document !== 'undefined' && !document.getElementById(`gp-theme-${defaultThemeName}`)) {
-        GpThemeManager.injectTheme(GpThemeManager.getThemeDefinition(defaultThemeName));
+        const savedDensity = localStorage.getItem('gp-theme-density') as GpThemeDensity | null;
+    if (savedDensity === 'compact' || savedDensity === 'comfortable' || savedDensity === 'spacious') {
+      GpThemeManager.currentDensity = savedDensity;
+    }
+
+    GpThemeManager.injectTheme(GpThemeManager.getThemeDefinition(defaultThemeName));
       }
       return GpThemeManager.getActiveMode();
     }
@@ -94,6 +105,11 @@ export class GpThemeManager {
       GpThemeManager.currentMode = 'light';
     } else {
       GpThemeManager.currentMode = defaultMode;
+    }
+
+    const savedDensity = localStorage.getItem('gp-theme-density') as GpThemeDensity | null;
+    if (savedDensity === 'compact' || savedDensity === 'comfortable' || savedDensity === 'spacious') {
+      GpThemeManager.currentDensity = savedDensity;
     }
 
     GpThemeManager.injectTheme(GpThemeManager.getThemeDefinition(defaultThemeName));
@@ -186,7 +202,21 @@ export class GpThemeManager {
       styleEl.setAttribute('data-gp-theme-id', themeDef.id);
       document.head.appendChild(styleEl);
     }
-    styleEl.textContent = themeToCss(themeDef);
+    styleEl.textContent = themeToCss(themeDef, GpThemeManager.compileOptions);
+  }
+
+  /**
+   * Configure CSS compilation options (e.g. `{ useLayer: true, layerName: 'gp-theme' }`).
+   */
+  public static setCompileOptions(options?: GpThemeCompileOptions): void {
+    GpThemeManager.compileOptions = options;
+    if (typeof document !== 'undefined') {
+      GpThemeManager.injectTheme(defaultTheme);
+      const active = GpThemeManager.getThemeDefinition(GpThemeManager.currentTheme);
+      if (active.id !== defaultTheme.id) {
+        GpThemeManager.injectTheme(active);
+      }
+    }
   }
 
   /**
@@ -302,6 +332,40 @@ export class GpThemeManager {
   }
 
   /**
+   * Sets the UI density scale ('compact', 'comfortable', or 'spacious').
+   */
+  public static setDensity(density: GpThemeDensity, persist = true): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    GpThemeManager.currentDensity = density;
+    if (persist && typeof localStorage !== 'undefined') {
+      localStorage.setItem('gp-theme-density', density);
+    }
+    GpThemeManager.applyDomTheme();
+  }
+
+  /**
+   * Returns the active UI density scale.
+   */
+  public static getDensity(): GpThemeDensity {
+    return GpThemeManager.currentDensity;
+  }
+
+  /**
+   * Generates a complete Light + Dark theme from a single brand seed color using OKLCH,
+   * registers it, and optionally activates it immediately.
+   */
+  public static createSeedTheme(options: GpSeedThemeOptions, activate = true): GpThemeDefinition {
+    const def = createThemeFromSeed(options);
+    GpThemeManager.registerTheme(def);
+    if (activate) {
+      GpThemeManager.setTheme(def.id);
+    }
+    return def;
+  }
+
+  /**
    * Returns current snapshot of theme state
    */
   public static getState(): GpThemeState {
@@ -310,7 +374,8 @@ export class GpThemeManager {
       theme: GpThemeManager.currentTheme,
       mode: GpThemeManager.currentMode,
       activeMode,
-      isDark: activeMode === 'dark'
+      isDark: activeMode === 'dark',
+      density: GpThemeManager.currentDensity
     };
   }
 
@@ -365,6 +430,7 @@ export class GpThemeManager {
     const root = document.documentElement;
     root.setAttribute('data-gp-theme', theme);
     root.setAttribute('data-gp-mode', effectiveMode);
+    root.setAttribute('data-gp-density', GpThemeManager.currentDensity);
 
     const classesToRemove: string[] = ['gp-light', 'gp-dark'];
     root.classList.forEach((cls) => {

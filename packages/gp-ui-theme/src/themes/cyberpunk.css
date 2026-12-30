@@ -1,17 +1,14 @@
 /**
- * gp-ui Cyberpunk Theme (Neon Amber, Electric Cyan & Deep Obsidian)
- * Includes both Light and Dark mode tokens
+ * gp-ui Theme: Cyberpunk (Neon Amber & Cyan)
+ * Generated from TypeScript / JSON Design Tokens
  */
 
-/* ==========================================================================
-   Light Mode (Cyberpunk Theme)
-   ========================================================================== */
-:root[data-gp-theme='cyberpunk'],
-[data-gp-theme='cyberpunk'],
-[data-gp-theme='cyberpunk'][data-gp-mode='light'],
+/* Light Mode */
+:root[data-gp-theme="cyberpunk"],
+[data-gp-theme="cyberpunk"],
+[data-gp-theme="cyberpunk"][data-gp-mode="light"],
 .gp-theme-cyberpunk,
 .gp-theme-cyberpunk.gp-light {
-  /* Primitive Color Palette - Neon Gold / Amber */
   --gp-primary-50: #fefce8;
   --gp-primary-100: #fef9c3;
   --gp-primary-200: #fef08a;
@@ -23,50 +20,39 @@
   --gp-primary-800: #854d0e;
   --gp-primary-900: #713f12;
   --gp-primary-950: #422006;
-
-  /* Semantic Theme Tokens */
   --gp-primary: #ca8a04;
   --gp-primary-text: #000000;
   --gp-primary-hover: #a16207;
   --gp-primary-active: #854d0e;
   --gp-primary-light: #fef9c3;
   --gp-primary-border: #facc15;
-
-  /* Status / Severity Colors */
-  --gp-secondary: #0891b2;
+  --gp-secondary: #64748b;
   --gp-secondary-text: #ffffff;
-  --gp-secondary-hover: #0e7490;
-  --gp-secondary-light: #ecfeff;
-
+  --gp-secondary-hover: #475569;
+  --gp-secondary-light: #f1f5f9;
   --gp-success: #10b981;
   --gp-success-text: #ffffff;
   --gp-success-hover: #059669;
   --gp-success-light: #ecfdf5;
   --gp-success-border: #a7f3d0;
-
-  --gp-info: #06b6d4;
-  --gp-info-text: #000000;
-  --gp-info-hover: #0891b2;
-  --gp-info-light: #ecfeff;
-  --gp-info-border: #67e8f9;
-
+  --gp-info: #0ea5e9;
+  --gp-info-text: #ffffff;
+  --gp-info-hover: #0284c7;
+  --gp-info-light: #f0f9ff;
+  --gp-info-border: #bae6fd;
   --gp-warning: #f59e0b;
   --gp-warning-text: #ffffff;
   --gp-warning-hover: #d97706;
   --gp-warning-light: #fffbeb;
   --gp-warning-border: #fde68a;
-
-  --gp-danger: #f43f5e;
+  --gp-danger: #ef4444;
   --gp-danger-text: #ffffff;
-  --gp-danger-hover: #e11d48;
-  --gp-danger-light: #fff1f2;
-  --gp-danger-border: #fecdd3;
-
+  --gp-danger-hover: #dc2626;
+  --gp-danger-light: #fef2f2;
+  --gp-danger-border: #fecaca;
   --gp-contrast: #0f172a;
   --gp-contrast-text: #facc15;
   --gp-contrast-hover: #1e293b;
-
-  /* Surfaces & Backgrounds */
   --gp-surface-ground: #f8fafc;
   --gp-surface-section: #f1f5f9;
   --gp-surface-card: #ffffff;
@@ -75,46 +61,100 @@
   --gp-surface-active: #fef08a;
   --gp-surface-border: #e2e8f0;
   --gp-surface-divider: #e2e8f0;
-
-  /* Typography & Text */
-  --gp-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --gp-surface-0: #f8fafc;
+  --gp-surface-1: #f1f5f9;
+  --gp-surface-2: #ffffff;
+  --gp-surface-3: #ffffff;
+  --gp-surface-4: #fef08a;
+  --gp-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
   --gp-text-color: #0f172a;
   --gp-text-color-secondary: #475569;
   --gp-text-color-muted: #94a3b8;
   --gp-text-color-disabled: #cbd5e1;
-
-  /* Focus, Shadows & Elevation */
   --gp-focus-ring: 0 0 0 3px rgba(234, 179, 8, 0.4);
   --gp-focus-ring-danger: 0 0 0 3px rgba(244, 63, 94, 0.4);
-  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
-  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-
-  /* Radius (Cyberpunk Angular look) */
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --gp-border-radius-sm: 2px;
   --gp-border-radius: 4px;
   --gp-border-radius-md: 6px;
   --gp-border-radius-lg: 8px;
   --gp-border-radius-full: 9999px;
-
-  /* Component specific tokens */
-  --gp-input-bg: #ffffff;
-  --gp-input-border: #cbd5e1;
-  --gp-input-border-hover: #facc15;
-  --gp-input-border-focus: var(--gp-primary);
-
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(255, 255, 255, 0.75);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.5);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px #fef9c3;
+  --gp-glow-secondary: 0 0 20px #f1f5f9;
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
   --gp-mask-bg: rgba(15, 23, 42, 0.5);
+  --gp-scrollbar-thumb: rgba(100, 116, 139, 0.32);
+  --gp-scrollbar-thumb-hover: rgba(100, 116, 139, 0.55);
+  --gp-scrollbar-track: transparent;
+  --gp-scrollbar-size: 8px;
+  --gp-scrollbar-radius: 4px;
+  --gp-label-color: #0f172a;
+  --gp-label-color-secondary: #475569;
+  --gp-label-color-muted: #94a3b8;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #ef4444;
+  --gp-label-optional-color: #94a3b8;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #ca8a04;
+  --gp-float-label-active-bg: #ffffff;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #475569;
+  --gp-inset-label-active-color: #ca8a04;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #ffffff;
+  --gp-form-field-border: #e2e8f0;
+  --gp-form-field-border-focus: #ca8a04;
+  --gp-form-field-radius: 4px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
 }
 
-/* ==========================================================================
-   Dark Mode (Cyberpunk Theme)
-   ========================================================================== */
-:root[data-gp-theme='cyberpunk'][data-gp-mode='dark'],
-[data-gp-theme='cyberpunk'][data-gp-mode='dark'],
+/* Dark Mode */
+:root[data-gp-theme="cyberpunk"][data-gp-mode="dark"],
+[data-gp-theme="cyberpunk"][data-gp-mode="dark"],
 .gp-theme-cyberpunk.gp-dark,
-[data-gp-theme='cyberpunk'].gp-dark {
-  /* Primitive Color Palette - High Voltage Neon in Obsidian */
+[data-gp-theme="cyberpunk"].gp-dark {
   --gp-primary-50: #422006;
   --gp-primary-100: #713f12;
   --gp-primary-200: #854d0e;
@@ -126,50 +166,39 @@
   --gp-primary-800: #fef08a;
   --gp-primary-900: #fef9c3;
   --gp-primary-950: #fefce8;
-
-  /* Semantic Theme Tokens */
   --gp-primary: #facc15;
   --gp-primary-text: #050505;
   --gp-primary-hover: #fde047;
   --gp-primary-active: #fef08a;
   --gp-primary-light: rgba(250, 204, 21, 0.2);
   --gp-primary-border: rgba(250, 204, 21, 0.5);
-
-  /* Status / Severity Colors */
   --gp-secondary: #00f0ff;
   --gp-secondary-text: #050505;
   --gp-secondary-hover: #70f7ff;
   --gp-secondary-light: rgba(0, 240, 255, 0.2);
-
-  --gp-success: #00ff66;
-  --gp-success-text: #000000;
-  --gp-success-hover: #5cff9a;
-  --gp-success-light: rgba(0, 255, 102, 0.2);
-  --gp-success-border: rgba(0, 255, 102, 0.4);
-
-  --gp-info: #00f0ff;
-  --gp-info-text: #000000;
-  --gp-info-hover: #70f7ff;
-  --gp-info-light: rgba(0, 240, 255, 0.2);
-  --gp-info-border: rgba(0, 240, 255, 0.4);
-
-  --gp-warning: #ff8800;
-  --gp-warning-text: #000000;
-  --gp-warning-hover: #ffaa40;
-  --gp-warning-light: rgba(255, 136, 0, 0.2);
-  --gp-warning-border: rgba(255, 136, 0, 0.4);
-
-  --gp-danger: #ff0055;
-  --gp-danger-text: #ffffff;
-  --gp-danger-hover: #ff4d88;
-  --gp-danger-light: rgba(255, 0, 85, 0.2);
-  --gp-danger-border: rgba(255, 0, 85, 0.4);
-
+  --gp-success: #34d399;
+  --gp-success-text: #022c22;
+  --gp-success-hover: #6ee7b7;
+  --gp-success-light: rgba(16, 185, 129, 0.15);
+  --gp-success-border: rgba(16, 185, 129, 0.35);
+  --gp-info: #38bdf8;
+  --gp-info-text: #082f49;
+  --gp-info-hover: #7dd3fc;
+  --gp-info-light: rgba(14, 165, 233, 0.15);
+  --gp-info-border: rgba(14, 165, 233, 0.35);
+  --gp-warning: #fbbf24;
+  --gp-warning-text: #451a03;
+  --gp-warning-hover: #fcd34d;
+  --gp-warning-light: rgba(245, 158, 11, 0.15);
+  --gp-warning-border: rgba(245, 158, 11, 0.35);
+  --gp-danger: #f87171;
+  --gp-danger-text: #450a0a;
+  --gp-danger-hover: #fca5a5;
+  --gp-danger-light: rgba(239, 68, 68, 0.15);
+  --gp-danger-border: rgba(239, 68, 68, 0.35);
   --gp-contrast: #00f0ff;
   --gp-contrast-text: #050505;
   --gp-contrast-hover: #ffffff;
-
-  /* Surfaces & Backgrounds */
   --gp-surface-ground: #07070a;
   --gp-surface-section: #0e0e14;
   --gp-surface-card: #151520;
@@ -178,77 +207,238 @@
   --gp-surface-active: #2f2f47;
   --gp-surface-border: #28283c;
   --gp-surface-divider: #28283c;
-
-  /* Typography & Text */
-  --gp-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --gp-surface-0: #07070a;
+  --gp-surface-1: #0e0e14;
+  --gp-surface-2: #151520;
+  --gp-surface-3: #151520;
+  --gp-surface-4: #2f2f47;
+  --gp-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
   --gp-text-color: #fefce8;
   --gp-text-color-secondary: #00f0ff;
   --gp-text-color-muted: #ca8a04;
   --gp-text-color-disabled: #475569;
-
-  /* Focus, Shadows & Elevation */
   --gp-focus-ring: 0 0 0 3px rgba(250, 204, 21, 0.4);
   --gp-focus-ring-danger: 0 0 0 3px rgba(255, 0, 85, 0.4);
-  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.8);
-  --gp-shadow-md: 0 4px 10px -1px rgba(250, 204, 21, 0.15), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  --gp-shadow-lg: 0 10px 20px -3px rgba(0, 240, 255, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.5);
-  --gp-shadow-xl: 0 20px 30px -5px rgba(250, 204, 21, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.6);
-
-  /* Radius (Cyberpunk Angular look) */
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
   --gp-border-radius-sm: 2px;
   --gp-border-radius: 4px;
   --gp-border-radius-md: 6px;
   --gp-border-radius-lg: 8px;
   --gp-border-radius-full: 9999px;
-
-  /* Component specific tokens */
-  --gp-input-bg: #0e0e14;
-  --gp-input-border: #28283c;
-  --gp-input-border-hover: #00f0ff;
-  --gp-input-border-focus: var(--gp-primary);
-
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(30, 41, 59, 0.72);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.12);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px rgba(250, 204, 21, 0.2);
+  --gp-glow-secondary: 0 0 20px rgba(0, 240, 255, 0.2);
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
   --gp-mask-bg: rgba(5, 5, 8, 0.85);
+  --gp-scrollbar-thumb: #facc15;
+  --gp-scrollbar-thumb-hover: #00f0ff;
+  --gp-scrollbar-track: rgba(5, 5, 8, 0.5);
+  --gp-scrollbar-size: 6px;
+  --gp-scrollbar-radius: 0px;
+  --gp-label-color: #fefce8;
+  --gp-label-color-secondary: #00f0ff;
+  --gp-label-color-muted: #ca8a04;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #f87171;
+  --gp-label-optional-color: #ca8a04;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #facc15;
+  --gp-float-label-active-bg: #151520;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #00f0ff;
+  --gp-inset-label-active-color: #facc15;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #151520;
+  --gp-form-field-border: #28283c;
+  --gp-form-field-border-focus: #facc15;
+  --gp-form-field-radius: 4px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
 }
 
-/* System dark mode for cyberpunk */
+/* System Dark Mode Preference */
 @media (prefers-color-scheme: dark) {
-  :root[data-gp-theme='cyberpunk']:not([data-gp-mode='light']),
-  [data-gp-theme='cyberpunk']:not([data-gp-mode='light']),
+  :root[data-gp-theme="cyberpunk"]:not([data-gp-mode="light"]),
+  [data-gp-theme="cyberpunk"]:not([data-gp-mode="light"]),
   .gp-theme-cyberpunk:not(.gp-light) {
-    --gp-primary-50: #422006;
-    --gp-primary-100: #713f12;
-    --gp-primary-200: #854d0e;
-    --gp-primary-300: #a16207;
-    --gp-primary-400: #ca8a04;
-    --gp-primary-500: #eab308;
-    --gp-primary-600: #facc15;
-    --gp-primary-700: #fde047;
-    --gp-primary-800: #fef08a;
-    --gp-primary-900: #fef9c3;
-    --gp-primary-950: #fefce8;
-
-    --gp-primary: #facc15;
-    --gp-primary-text: #050505;
-    --gp-primary-hover: #fde047;
-    --gp-primary-active: #fef08a;
-    --gp-primary-light: rgba(250, 204, 21, 0.2);
-    --gp-primary-border: rgba(250, 204, 21, 0.5);
-
-    --gp-surface-ground: #07070a;
-    --gp-surface-section: #0e0e14;
-    --gp-surface-card: #151520;
-    --gp-surface-overlay: #151520;
-    --gp-surface-hover: #222233;
-    --gp-surface-active: #2f2f47;
-    --gp-surface-border: #28283c;
-    --gp-surface-divider: #28283c;
-
-    --gp-text-color: #fefce8;
-    --gp-text-color-secondary: #00f0ff;
-    --gp-text-color-muted: #ca8a04;
-    --gp-text-color-disabled: #475569;
-
-    --gp-input-bg: #0e0e14;
-    --gp-input-border: #28283c;
+  --gp-primary-50: #422006;
+  --gp-primary-100: #713f12;
+  --gp-primary-200: #854d0e;
+  --gp-primary-300: #a16207;
+  --gp-primary-400: #ca8a04;
+  --gp-primary-500: #eab308;
+  --gp-primary-600: #facc15;
+  --gp-primary-700: #fde047;
+  --gp-primary-800: #fef08a;
+  --gp-primary-900: #fef9c3;
+  --gp-primary-950: #fefce8;
+  --gp-primary: #facc15;
+  --gp-primary-text: #050505;
+  --gp-primary-hover: #fde047;
+  --gp-primary-active: #fef08a;
+  --gp-primary-light: rgba(250, 204, 21, 0.2);
+  --gp-primary-border: rgba(250, 204, 21, 0.5);
+  --gp-secondary: #00f0ff;
+  --gp-secondary-text: #050505;
+  --gp-secondary-hover: #70f7ff;
+  --gp-secondary-light: rgba(0, 240, 255, 0.2);
+  --gp-success: #34d399;
+  --gp-success-text: #022c22;
+  --gp-success-hover: #6ee7b7;
+  --gp-success-light: rgba(16, 185, 129, 0.15);
+  --gp-success-border: rgba(16, 185, 129, 0.35);
+  --gp-info: #38bdf8;
+  --gp-info-text: #082f49;
+  --gp-info-hover: #7dd3fc;
+  --gp-info-light: rgba(14, 165, 233, 0.15);
+  --gp-info-border: rgba(14, 165, 233, 0.35);
+  --gp-warning: #fbbf24;
+  --gp-warning-text: #451a03;
+  --gp-warning-hover: #fcd34d;
+  --gp-warning-light: rgba(245, 158, 11, 0.15);
+  --gp-warning-border: rgba(245, 158, 11, 0.35);
+  --gp-danger: #f87171;
+  --gp-danger-text: #450a0a;
+  --gp-danger-hover: #fca5a5;
+  --gp-danger-light: rgba(239, 68, 68, 0.15);
+  --gp-danger-border: rgba(239, 68, 68, 0.35);
+  --gp-contrast: #00f0ff;
+  --gp-contrast-text: #050505;
+  --gp-contrast-hover: #ffffff;
+  --gp-surface-ground: #07070a;
+  --gp-surface-section: #0e0e14;
+  --gp-surface-card: #151520;
+  --gp-surface-overlay: #151520;
+  --gp-surface-hover: #222233;
+  --gp-surface-active: #2f2f47;
+  --gp-surface-border: #28283c;
+  --gp-surface-divider: #28283c;
+  --gp-surface-0: #07070a;
+  --gp-surface-1: #0e0e14;
+  --gp-surface-2: #151520;
+  --gp-surface-3: #151520;
+  --gp-surface-4: #2f2f47;
+  --gp-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --gp-font-size-xs: 0.75rem;
+  --gp-font-size-sm: 0.875rem;
+  --gp-font-size-base: 1rem;
+  --gp-font-size-lg: 1.125rem;
+  --gp-font-size-xl: 1.25rem;
+  --gp-font-size-2xl: 1.5rem;
+  --gp-font-size-3xl: 1.875rem;
+  --gp-text-color: #fefce8;
+  --gp-text-color-secondary: #00f0ff;
+  --gp-text-color-muted: #ca8a04;
+  --gp-text-color-disabled: #475569;
+  --gp-focus-ring: 0 0 0 3px rgba(250, 204, 21, 0.4);
+  --gp-focus-ring-danger: 0 0 0 3px rgba(255, 0, 85, 0.4);
+  --gp-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --gp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --gp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --gp-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --gp-border-radius-sm: 2px;
+  --gp-border-radius: 4px;
+  --gp-border-radius-md: 6px;
+  --gp-border-radius-lg: 8px;
+  --gp-border-radius-full: 9999px;
+  --gp-transition-duration: 150ms;
+  --gp-transition-timing: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --gp-duration-instant: 75ms;
+  --gp-duration-fast: 100ms;
+  --gp-duration-normal: 150ms;
+  --gp-duration-slow: 300ms;
+  --gp-ease-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --gp-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --gp-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+  --gp-surface-glass: rgba(30, 41, 59, 0.72);
+  --gp-surface-glass-border: rgba(255, 255, 255, 0.12);
+  --gp-blur-sm: 4px;
+  --gp-blur-md: 12px;
+  --gp-blur-lg: 24px;
+  --gp-glow-primary: 0 0 20px rgba(250, 204, 21, 0.2);
+  --gp-glow-secondary: 0 0 20px rgba(0, 240, 255, 0.2);
+  --gp-fluid-font-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --gp-fluid-font-sm: clamp(0.8rem, 0.75rem + 0.35vw, 0.875rem);
+  --gp-fluid-font-base: clamp(0.95rem, 0.9rem + 0.4vw, 1.05rem);
+  --gp-fluid-font-lg: clamp(1.1rem, 1.0rem + 0.6vw, 1.25rem);
+  --gp-fluid-font-xl: clamp(1.25rem, 1.15rem + 0.8vw, 1.5rem);
+  --gp-fluid-font-2xl: clamp(1.5rem, 1.3rem + 1.2vw, 2rem);
+  --gp-fluid-font-3xl: clamp(1.85rem, 1.5rem + 1.8vw, 2.75rem);
+  --gp-fluid-space-sm: clamp(0.5rem, 0.4rem + 0.3vw, 0.75rem);
+  --gp-fluid-space-md: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  --gp-fluid-space-lg: clamp(1.5rem, 1.25rem + 1.0vw, 2.25rem);
+  --gp-fluid-space-xl: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
+  --gp-mask-bg: rgba(5, 5, 8, 0.85);
+  --gp-scrollbar-thumb: #facc15;
+  --gp-scrollbar-thumb-hover: #00f0ff;
+  --gp-scrollbar-track: rgba(5, 5, 8, 0.5);
+  --gp-scrollbar-size: 6px;
+  --gp-scrollbar-radius: 0px;
+  --gp-label-color: #fefce8;
+  --gp-label-color-secondary: #00f0ff;
+  --gp-label-color-muted: #ca8a04;
+  --gp-label-font-weight: 600;
+  --gp-label-font-size-sm: 0.75rem;
+  --gp-label-font-size-md: 0.875rem;
+  --gp-label-font-size-lg: 1rem;
+  --gp-label-required-color: #f87171;
+  --gp-label-optional-color: #ca8a04;
+  --gp-label-gap: 0.35rem;
+  --gp-float-label-active-color: #facc15;
+  --gp-float-label-active-bg: #151520;
+  --gp-float-label-scale: 0.85;
+  --gp-float-label-transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), font-size 150ms cubic-bezier(0.4, 0, 0.2, 1), top 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease;
+  --gp-inset-label-color: #00f0ff;
+  --gp-inset-label-active-color: #facc15;
+  --gp-inset-label-font-size: 0.7rem;
+  --gp-inset-label-padding-top: 1.35rem;
+  --gp-inset-label-letter-spacing: 0.04em;
+  --gp-form-field-bg: #151520;
+  --gp-form-field-border: #28283c;
+  --gp-form-field-border-focus: #facc15;
+  --gp-form-field-radius: 4px;
+  --gp-form-field-min-height: 46px;
+  --gp-form-field-margin-bottom: 1rem;
   }
 }

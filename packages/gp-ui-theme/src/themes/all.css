@@ -1,8 +1,11 @@
 /**
  * gp-ui All Themes Aggregator
- * Imports all built-in themes with their light and dark modes
+ * Auto-generated from TypeScript Design Tokens (14 built-in themes)
  */
 @import './default.css';
+@import './obsidian.css';
+@import './slate.css';
+@import './sand.css';
 @import './ocean.css';
 @import './emerald.css';
 @import './sunset.css';

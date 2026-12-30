@@ -16,8 +16,10 @@ export class GpColumn extends GpBase {
   public filterable = input<boolean>(false);
   public filterMatchMode = input<string>('contains');
   public width = input<string>('');
-  public frozen = input<boolean>(false);
+  public frozen = input<boolean | 'left' | 'right'>(false);
   public align = input<'left' | 'center' | 'right'>('left');
+  public hideable = input<boolean>(true);
+  public hidden = input<boolean>(false);
 
   public headerTemplate = contentChild<TemplateRef<any>>('header');
   public bodyTemplate = contentChild<TemplateRef<any>>('body');

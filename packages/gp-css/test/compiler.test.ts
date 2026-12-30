@@ -122,4 +122,33 @@ console.log('Running expanded gp-css test suite...');
   console.log('✓ Directives & Keyframes test passed');
 }
 
+// Test 6: v1.2 Variants (dark/rtl/density/@container), Theme Token Sync & @layer
+{
+  const gen = new GpCssGenerator({ tokens: defaultTokens });
+
+  const darkRule = gen.generateRule('dark:bg-surface-2');
+  assert.ok(darkRule && darkRule.selector.includes(':is(.dark, .gp-dark, [data-gp-mode="dark"])'), 'dark: matches gp-ui-theme dark selectors');
+  assert.ok(darkRule && darkRule.cssText.includes('var(--gp-surface-2'), 'surface-2 elevation token resolved');
+
+  const rtlRule = gen.generateRule('rtl:text-right');
+  assert.ok(rtlRule && rtlRule.selector.includes('[dir="rtl"]'), 'rtl: variant resolved');
+
+  const compactRule = gen.generateRule('compact:p-2');
+  assert.ok(compactRule && compactRule.selector.includes('[data-gp-density="compact"]'), 'compact: density variant resolved');
+
+  const mutedRule = gen.generateRule('text-muted');
+  assert.ok(mutedRule && mutedRule.cssText.includes('--gp-text-color-muted'), 'text-muted synced with gp-ui-theme');
+
+  const compiled = compile({
+    content: ['<div class="@md:grid-cols-2 dark:bg-surface-1 h-control-md duration-instant"></div>'],
+    useLayer: true
+  });
+  assert.ok(compiled.css.includes('@layer gp-theme, gp-base, gp-components, gp-utilities;'), '@layer declaration emitted');
+  assert.ok(compiled.css.includes('@layer gp-utilities'), '@layer gp-utilities emitted');
+  assert.ok(compiled.css.includes('@container (min-width: 720px)'), '@md: container query emitted');
+  assert.ok(compiled.css.includes('--gp-control-height-md'), 'density control height token resolved');
+  assert.ok(compiled.css.includes('--gp-duration-instant'), 'v1.2 motion duration token resolved');
+  console.log('✓ v1.2 Variants, Token Sync & @layer test passed');
+}
+
 console.log('All expanded gp-css tests passed successfully!');

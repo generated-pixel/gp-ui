@@ -1,0 +1,22 @@
+.gp-stack {
+  display: flex;
+  box-sizing: border-box;
+
+  &.gp-stack--inline {
+    display: inline-flex;
+  }
+
+  &.gp-stack--wrap {
+    flex-wrap: wrap;
+  }
+
+  &.gp-stack--divided:not(.gp-stack--horizontal) > * + * {
+    border-top: 1px solid var(--gp-surface-divider, #e2e8f0);
+    padding-top: var(--gp-stack-divider-pad, 0.75rem);
+  }
+
+  &.gp-stack--divided.gp-stack--horizontal > * + * {
+    border-left: 1px solid var(--gp-surface-divider, #e2e8f0);
+    padding-left: var(--gp-stack-divider-pad, 0.75rem);
+  }
+}

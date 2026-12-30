@@ -49,6 +49,11 @@ export const defaultTokens: GpThemeTokens = {
     contrast: 'var(--gp-contrast, #0f172a)',
     'contrast-text': 'var(--gp-contrast-text, #ffffff)',
 
+    'surface-0': 'var(--gp-surface-0, var(--gp-surface-ground, #f8fafc))',
+    'surface-1': 'var(--gp-surface-1, var(--gp-surface-section, #f1f5f9))',
+    'surface-2': 'var(--gp-surface-2, var(--gp-surface-card, #ffffff))',
+    'surface-3': 'var(--gp-surface-3, var(--gp-surface-overlay, #ffffff))',
+    'surface-4': 'var(--gp-surface-4, var(--gp-surface-active, #e2e8f0))',
     'surface-ground': 'var(--gp-surface-ground, #f8fafc)',
     'surface-section': 'var(--gp-surface-section, #f1f5f9)',
     'surface-card': 'var(--gp-surface-card, #ffffff)',
@@ -62,8 +67,10 @@ export const defaultTokens: GpThemeTokens = {
     'sidebar-border': 'var(--gp-sidebar-border-color, var(--gp-surface-border, rgba(148, 163, 184, 0.15)))',
     'text-primary': 'var(--gp-text-color, #1e293b)',
     'text-secondary': 'var(--gp-text-color-secondary, #64748b)',
-    'text-muted': 'var(--gp-text-muted, #94a3b8)',
-    'text-disabled': 'var(--gp-text-disabled, #cbd5e1)',
+    'text-muted': 'var(--gp-text-color-muted, var(--gp-text-muted, #94a3b8))',
+    'text-disabled': 'var(--gp-text-color-disabled, var(--gp-text-disabled, #cbd5e1))',
+    muted: 'var(--gp-text-color-muted, var(--gp-text-muted, #94a3b8))',
+    disabled: 'var(--gp-text-color-disabled, var(--gp-text-disabled, #cbd5e1))',
 
     // Generated Pixel Design Tokens
     'bg-top': 'var(--gp-surface-ground, var(--bg-top, #04070f))',
@@ -174,6 +181,9 @@ export const defaultTokens: GpThemeTokens = {
     '48': 'var(--gp-space-48, 12rem)',
     '56': 'var(--gp-space-56, 14rem)',
     '64': 'var(--gp-space-64, 16rem)',
+    'control-sm': 'var(--gp-control-height-sm, 2rem)',
+    'control-md': 'var(--gp-control-height-md, 2.5rem)',
+    'control-lg': 'var(--gp-control-height-lg, 3rem)',
     full: '100%',
     auto: 'auto'
   },
@@ -229,9 +239,11 @@ export const defaultTokens: GpThemeTokens = {
   },
 
   transitionDuration: {
-    fast: '100ms',
-    DEFAULT: '150ms',
-    slow: '300ms'
+    instant: 'var(--gp-duration-instant, 75ms)',
+    fast: 'var(--gp-duration-fast, 150ms)',
+    DEFAULT: 'var(--gp-duration-normal, 250ms)',
+    normal: 'var(--gp-duration-normal, 250ms)',
+    slow: 'var(--gp-duration-slow, 400ms)'
   },
 
   zIndex: {

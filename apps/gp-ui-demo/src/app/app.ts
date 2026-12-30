@@ -78,44 +78,13 @@ export class App {
 
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
+    { name: "What's New (v1.2)", route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
     {
       name: 'Business Rules Engine',
       route: '/rules',
       category: 'General',
       icon: 'sliders',
       badge: 'New'
-    },
-    { name: 'Analytics Overview', route: '/analytics', category: 'Analytics', icon: 'sparkles', badge: 'New' },
-    { name: 'Schema Catalogue', route: '/analytics/schema-catalogue', category: 'Analytics', icon: 'sitemap' },
-    {
-      name: 'Dataset Field Selector',
-      route: '/analytics/dataset-field-selector',
-      category: 'Analytics',
-      icon: 'list-check'
-    },
-    { name: 'Dataset Preview', route: '/analytics/dataset-preview', category: 'Analytics', icon: 'table' },
-    { name: 'Dataset Builder', route: '/analytics/dataset-builder', category: 'Analytics', icon: 'edit' },
-    { name: 'KPI Card', route: '/analytics/kpi-card', category: 'Analytics', icon: 'meter' },
-    { name: 'Analytical Chart', route: '/analytics/analytical-chart', category: 'Analytics', icon: 'bar-chart-2' },
-    { name: 'Filter Bar', route: '/analytics/filter-bar', category: 'Analytics', icon: 'search' },
-    { name: 'Tabular Report', route: '/analytics/tabular-report', category: 'Analytics', icon: 'bars' },
-    { name: 'Pivot Grid', route: '/analytics/pivot-grid', category: 'Analytics', icon: 'grid' },
-    { name: 'Analytics Dashboard', route: '/analytics/dashboard', category: 'Analytics', icon: 'layout-grid' },
-    {
-      name: 'Dashboard Designer',
-      route: '/analytics/dashboard-designer',
-      category: 'Analytics',
-      icon: 'palette',
-      badge: 'New'
-    },
-    { name: 'Package Manager', route: '/analytics/package-manager', category: 'Analytics', icon: 'panel-right' },
-    { name: 'UI Blocks Gallery', route: '/blocks', category: 'General', icon: 'grid', badge: '60+ Blocks' },
-    {
-      name: 'JSON Schema Studio',
-      route: '/blocks-playground',
-      category: 'General',
-      icon: 'sparkles',
-      badge: 'Dynamic'
     },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'New' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
@@ -196,6 +165,7 @@ export class App {
     { name: 'Popover', route: '/component/popover', category: 'Overlays', icon: 'message-circle' },
     { name: 'Block UI', route: '/component/block-ui', category: 'Overlays', icon: 'lock', badge: 'New' },
     { name: 'Grid & Dashboard', route: '/grid', category: 'Panels', icon: 'layout-grid', badge: 'New' },
+    { name: 'Layout & Bento Grid', route: '/component/layout', category: 'Panels', icon: 'layout-grid', badge: 'v1.2' },
     { name: 'Card', route: '/component/card', category: 'Panels', icon: 'layer-group' },
     { name: 'Accordion', route: '/component/accordion', category: 'Panels', icon: 'chevron-down' },
     { name: 'Fieldset', route: '/component/fieldset', category: 'Panels', icon: 'window' },
@@ -216,7 +186,13 @@ export class App {
     { name: 'Carousel', route: '/component/carousel', category: 'Display', icon: 'slides' },
     { name: 'Timeline', route: '/component/timeline', category: 'Display', icon: 'timeline' },
     { name: 'Meter Group', route: '/component/meter-group', category: 'Display', icon: 'meter' },
-    { name: 'Empty State', route: '/component/empty-state', category: 'Display', icon: 'sparkles' }
+    { name: 'Empty State', route: '/component/empty-state', category: 'Display', icon: 'sparkles' },
+    { name: 'OTP Input', route: '/component/otp-input', category: 'Forms', icon: 'lock', badge: 'v1.2' },
+    { name: 'Segmented Control', route: '/component/segmented-control', category: 'Forms', icon: 'sliders', badge: 'v1.2' },
+    { name: 'Kbd Shortcut', route: '/component/kbd', category: 'Display', icon: 'code', badge: 'v1.2' },
+    { name: 'Copy Button', route: '/component/copy-button', category: 'Display', icon: 'copy', badge: 'v1.2' },
+    { name: 'Code Block', route: '/component/code-block', category: 'Display', icon: 'code', badge: 'v1.2' },
+    { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' }
   ];
 
   constructor() {
@@ -243,13 +219,9 @@ export class App {
           title: 'Getting Started — gp-ui Angular UI Documentation',
           desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.'
         },
-        '/blocks': {
-          title: 'Pre-built Blocks & Page Templates — gp-ui',
-          desc: 'Production-ready dashboard layouts, multi-column workspace templates, headers, and full-page blocks built with gp-ui.'
-        },
-        '/blocks-playground': {
-          title: 'Interactive Blocks Playground — gp-ui',
-          desc: 'Customize, edit, and preview enterprise page templates and application layout blocks in real time.'
+        '/whats-new': {
+          title: "What's New in v1.2 — gp-ui Angular UI Suite",
+          desc: 'Interactive showcase of gp-ui v1.2: OKLCH seed theming, density scales, responsive layout & bento grids, new form/display components, and table upgrades.'
         },
         '/theming': {
           title: 'Theme Studio & Design Tokens — gp-ui',

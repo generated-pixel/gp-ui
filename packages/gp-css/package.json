@@ -1,6 +1,6 @@
 {
   "name": "@generatedpixel/gp-css",
-  "version": "1.0.4",
+  "version": "1.2.0",
   "description": "Utility-first CSS engine designed for Generated Pixel design system with native gp-ui and gp-theme integration",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -30,6 +30,6 @@
     "directory": "packages/gp-css"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^6.0.3"
   }
 }

@@ -61,6 +61,8 @@
     border: 1px solid var(--gp-surface-border);
     border-radius: var(--gp-border-radius-md, 8px);
     background: var(--gp-surface-card);
+    overflow-x: auto;
+    max-width: 100%;
   }
 
   &__icon-header {
@@ -128,5 +130,20 @@
     color: var(--gp-text-color-muted, #94a3b8);
     font-size: 0.9rem;
     padding: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    &__title {
+      font-size: 1.5rem;
+    }
+
+    &__demo-box {
+      padding: 0.875rem;
+    }
+
+    &__icon-search {
+      width: 100%;
+      min-width: 0;
+    }
   }
 }

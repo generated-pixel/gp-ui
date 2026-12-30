@@ -10,6 +10,7 @@ export * from './lib/models/grid-events.model';
 
 // Grid Layout & Collision Engine
 export * from './lib/engine/grid-engine';
+export * from './lib/engine/grid-history';
 
 // Base Classes
 export * from './lib/base/gp-grid-widget.base';

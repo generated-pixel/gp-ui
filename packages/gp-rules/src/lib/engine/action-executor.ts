@@ -5,6 +5,7 @@
 
 import { GpRuleAction, GpTransformType } from '../types/action.types';
 import { GpRuleContext } from '../types/context.types';
+import { GpExpressionEvaluator } from './expression-parser';
 
 export class GpActionExecutor {
   /**
@@ -316,20 +317,13 @@ export class GpActionExecutor {
   }
 
   /**
-   * Safely calculates mathematical, string, and logical formulas replacing context state variables.
-   * Built-in helper functions: SUM, AVG, MIN, MAX, ROUND, ABS, CEIL, FLOOR, IF, CONCAT, UPPER, LOWER, TRIM, DATE_DIFF
+   * Safely calculates mathematical, string, and logical formulas replacing context state variables
+   * using the CSP-safe AST evaluator (no `eval` or `new Function`).
+   * Built-in helper functions: SUM, AVG, MIN, MAX, ROUND, ABS, CEIL, FLOOR, IF, CONCAT, UPPER, LOWER, TRIM, DATE_DIFF, COALESCE, LEN
    * Example: 'SUM(price, tax) * (1 - discount / 100)' or 'IF(quantity > 10, price * 0.9, price)'
    */
   public static evaluateFormula(formula: string, context: GpRuleContext): any {
     try {
-      const blocked =
-        /\b(?:window|document|globalThis|Function|constructor|__proto__|prototype|eval|import|require|process)\b/;
-      if (blocked.test(formula)) {
-        console.warn(`[GpActionExecutor] Blocked potentially unsafe formula "${formula}"`);
-        return 0;
-      }
-
-      // Helper functions injected into formula execution scope
       const helpers = {
         SUM: (...args: any[]) => args.reduce((a, b) => Number(a || 0) + Number(b || 0), 0),
         AVG: (...args: any[]) => (args.length === 0 ? 0 : helpers.SUM(...args) / args.length),
@@ -347,6 +341,8 @@ export class GpActionExecutor {
         UPPER: (s: any) => String(s || '').toUpperCase(),
         LOWER: (s: any) => String(s || '').toLowerCase(),
         TRIM: (s: any) => String(s || '').trim(),
+        COALESCE: (...args: any[]) => args.find((a) => a !== null && a !== undefined && a !== ''),
+        LEN: (v: any) => (typeof v === 'string' || Array.isArray(v) ? v.length : 0),
         DATE_DIFF: (d1: any, d2: any, unit: 'days' | 'hours' | 'minutes' = 'days') => {
           const t1 = new Date(d1).getTime();
           const t2 = new Date(d2).getTime();
@@ -361,20 +357,17 @@ export class GpActionExecutor {
         }
       };
 
-      const keys = Object.keys(context.state).filter((k) => !k.startsWith('_'));
-      const helperKeys = Object.keys(helpers);
-      const allKeys = [...helperKeys, ...keys];
-
-      const stateValues = keys.map((k) => {
+      const variables: Record<string, any> = {};
+      for (const k of Object.keys(context.state)) {
+        if (k.startsWith('_')) {
+          continue;
+        }
         const val = context.state[k];
-        return typeof val === 'number' ? val : !isNaN(Number(val)) && val !== '' && val !== null ? Number(val) : val;
-      });
-      const helperValues = helperKeys.map((k) => (helpers as any)[k]);
-      const allValues = [...helperValues, ...stateValues];
+        variables[k] =
+          typeof val === 'number' ? val : !isNaN(Number(val)) && val !== '' && val !== null ? Number(val) : val;
+      }
 
-      const sanitized = formula.replace(/[^a-zA-Z0-9_\s\.\+\-\*\/\%\(\)\?\:\>\<\=\!\&\|\'\"\,]/g, '');
-      const fn = new Function(...allKeys, `"use strict"; return (${sanitized});`);
-      return fn(...allValues);
+      return GpExpressionEvaluator.evaluate(formula, variables, helpers);
     } catch (err) {
       console.warn(`[GpActionExecutor] Failed to calculate formula "${formula}":`, err);
       return 0;

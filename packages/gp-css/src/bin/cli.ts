@@ -1,4 +1,5 @@
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { watch as fsWatch } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compile } from '../compiler/index.js';
@@ -70,50 +71,93 @@ export default defineConfig({
     const config = await loadUserConfig();
     const contentPatterns = config?.content?.length ? config.content : ['./src', './public'];
     const searchDirs = [...new Set(contentPatterns.map(getContentRoot))];
-    const fileExts = ['.html', '.ts', '.tsx', '.js', '.jsx', '.vue', '.svelte', '.css'];
-    const filesToScan: string[] = [];
-
-    for (const dir of searchDirs) {
-      const found = await getFilesRecursively(path.resolve(process.cwd(), dir), fileExts);
-      filesToScan.push(...found);
-    }
-
-    const contents: string[] = [];
-    for (const file of filesToScan) {
-      try {
-        contents.push(await readFile(file, 'utf-8'));
-      } catch {
-        // Skip unreadable files
-      }
-    }
-
-    let inputCss = config?.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
-    if (config?.input || !config?.inputCss) {
-      const customCssPath = path.resolve(process.cwd(), config?.input || 'src/styles.css');
-      try {
-        inputCss = await readFile(customCssPath, 'utf-8');
-      } catch {
-        // Use configured or default directives.
-      }
-    }
-
-    const result = compile({
-      content: contents,
-      inputCss,
-      minify: args.includes('--minify') || config?.minify,
-      prefix: config?.prefix,
-      tokens: config?.tokens,
-      plugins: config?.plugins
-    });
-
+    const fileExts = ['.html', '.ts', '.tsx', '.js', '.jsx', '.vue', '.svelte', '.css', '.scss'];
     const outputPath = path.resolve(process.cwd(), config?.output || 'dist/gp-css.css');
-    const outDir = path.dirname(outputPath);
-    await mkdir(outDir, { recursive: true });
-    await writeFile(outputPath, result.css, 'utf-8');
 
-    console.log('✓ gp-css compiled successfully:');
-    console.log(`  Scanned: ${filesToScan.length} files`);
-    console.log(`  Rules generated: ${result.matchedRulesCount}`);
-    console.log(`  Output: ${path.relative(process.cwd(), outputPath)} (${Buffer.byteLength(result.css)} bytes)`);
+    const runBuild = async () => {
+      const filesToScan: string[] = [];
+
+      for (const dir of searchDirs) {
+        const found = await getFilesRecursively(path.resolve(process.cwd(), dir), fileExts);
+        filesToScan.push(...found);
+      }
+
+      const contents: string[] = [];
+      for (const file of filesToScan) {
+        if (path.resolve(file) === outputPath) {
+          continue;
+        }
+        try {
+          contents.push(await readFile(file, 'utf-8'));
+        } catch {
+          // Skip unreadable files
+        }
+      }
+
+      let inputCss = config?.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
+      if (config?.input || !config?.inputCss) {
+        const customCssPath = path.resolve(process.cwd(), config?.input || 'src/styles.css');
+        try {
+          inputCss = await readFile(customCssPath, 'utf-8');
+        } catch {
+          // Use configured or default directives.
+        }
+      }
+
+      const result = compile({
+        content: contents,
+        inputCss,
+        minify: args.includes('--minify') || config?.minify,
+        useLayer: args.includes('--layer') || config?.useLayer,
+        prefix: config?.prefix,
+        tokens: config?.tokens,
+        plugins: config?.plugins
+      });
+
+      const outDir = path.dirname(outputPath);
+      await mkdir(outDir, { recursive: true });
+      await writeFile(outputPath, result.css, 'utf-8');
+
+      console.log('✓ gp-css compiled successfully:');
+      console.log(`  Scanned: ${filesToScan.length} files`);
+      console.log(`  Rules generated: ${result.matchedRulesCount}`);
+      console.log(`  Output: ${path.relative(process.cwd(), outputPath)} (${Buffer.byteLength(result.css)} bytes)`);
+    };
+
+    await runBuild();
+
+    if (command === 'watch') {
+      console.log(`👀 Watching ${searchDirs.join(', ')} for changes...`);
+      let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+      const scheduleRebuild = (filename?: string | null) => {
+        if (filename && path.resolve(filename) === outputPath) {
+          return;
+        }
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
+        debounceTimer = setTimeout(() => {
+          void runBuild().catch((err) => console.error('✖ gp-css rebuild failed:', err));
+        }, 120);
+      };
+
+      for (const dir of searchDirs) {
+        const absDir = path.resolve(process.cwd(), dir);
+        try {
+          fsWatch(absDir, { recursive: true }, (_eventType, filename) => {
+            if (!filename) {
+              scheduleRebuild();
+              return;
+            }
+            const ext = path.extname(filename).toLowerCase();
+            if (fileExts.includes(ext)) {
+              scheduleRebuild(path.join(absDir, filename));
+            }
+          });
+        } catch {
+          // Ignore non-existent watch directories
+        }
+      }
+    }
   }
 }
