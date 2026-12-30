@@ -12,6 +12,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/v12-showcase/v12-showcase').then((m) => m.V12ShowcasePage)
   },
   {
+    path: 'whats-coming',
+    loadComponent: () => import('./pages/whats-coming/whats-coming').then((m) => m.WhatsComingPage)
+  },
+  {
     path: 'rules',
     loadComponent: () => import('./pages/rules-demo/rules-demo').then((m) => m.RulesDemo)
   },

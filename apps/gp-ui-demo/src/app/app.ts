@@ -79,6 +79,7 @@ export class App {
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
     { name: "What's New (v1.2)", route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
+    { name: "What's Coming (v1.3)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'Next' },
     {
       name: 'Business Rules Engine',
       route: '/rules',

@@ -1,0 +1,111 @@
+<div class="whats-coming-page">
+  <header class="wc-hero">
+    <div class="wc-hero__badges">
+      <gp-tag [value]="'Next Release: v' + release.version" severity="primary" [rounded]="true" />
+      <gp-tag [value]="'Branch: ' + release.branch" severity="info" [rounded]="true" />
+      <gp-tag [value]="counts().ready + ' Ready'" severity="success" [rounded]="true" />
+    </div>
+    <h1>{{ release.headline }}</h1>
+    <p class="wc-hero__subtitle">{{ release.codename }}</p>
+    <p class="wc-hero__desc">{{ release.description }}</p>
+
+    <div class="wc-stats">
+      <div class="wc-stat-card">
+        <span class="wc-stat-value">{{ counts().total }}</span>
+        <span class="wc-stat-label">Tracked Items</span>
+      </div>
+      <div class="wc-stat-card wc-stat-card--ready">
+        <span class="wc-stat-value">{{ counts().ready }}</span>
+        <span class="wc-stat-label">Ready in Branch</span>
+      </div>
+      <div class="wc-stat-card wc-stat-card--progress">
+        <span class="wc-stat-value">{{ counts().inProgress }}</span>
+        <span class="wc-stat-label">In Progress</span>
+      </div>
+      <div class="wc-stat-card wc-stat-card--planned">
+        <span class="wc-stat-value">{{ counts().planned }}</span>
+        <span class="wc-stat-label">Planned</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="wc-controls">
+    <gp-segmented-control
+      [options]="statusOptions"
+      [value]="statusFilter()"
+      (valueChange)="onStatusChange($event)"
+    />
+
+    <div class="wc-package-pills" role="group" aria-label="Filter by package">
+      @for (pkg of packageFilters; track pkg.value) {
+        <button
+          type="button"
+          class="wc-pill"
+          [class.wc-pill--active]="packageFilter() === pkg.value"
+          (click)="selectPackage(pkg.value)"
+        >
+          {{ pkg.label }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="wc-grid">
+    @for (item of filteredItems(); track item.id) {
+      <article class="wc-card">
+        <div class="wc-card__top">
+          <div class="wc-card__tags">
+            <gp-tag [value]="statusLabel(item.status)" [severity]="statusSeverity(item.status)" [rounded]="true" />
+            <code class="wc-card__pkg">{{ item.package }}</code>
+          </div>
+          @if (item.demoRoute) {
+            <gp-button
+              [label]="item.demoLabel || 'Try Demo'"
+              icon="arrow-right"
+              size="sm"
+              variant="outlined"
+              [routerLink]="item.demoRoute"
+            />
+          }
+        </div>
+
+        <h2 class="wc-card__title">{{ item.title }}</h2>
+        <p class="wc-card__summary">{{ item.summary }}</p>
+
+        <ul class="wc-card__highlights">
+          @for (point of item.highlights; track point) {
+            <li>
+              <gp-icon name="check" size="0.85em" class="wc-check-icon" />
+              <span>{{ point }}</span>
+            </li>
+          }
+        </ul>
+
+        @if (item.codeSnippet) {
+          <div class="wc-card__code">
+            <doc-code [code]="item.codeSnippet" [language]="item.codeLanguage || 'typescript'" />
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="wc-empty">
+        <gp-icon name="sparkles" size="1.5rem" />
+        <p>No upcoming items match the selected filters.</p>
+        <gp-button
+          label="Reset Filters"
+          size="sm"
+          variant="outlined"
+          (onClickEvent)="onStatusChange('all'); selectPackage('all')"
+        />
+      </div>
+    }
+  </section>
+
+  <footer class="wc-footer-note">
+    <gp-icon name="code" size="1rem" />
+    <span>
+      Developing on <code>{{ release.branch }}</code>? Add or update upcoming features in
+      <code>apps/gp-ui-demo/src/app/pages/whats-coming/whats-coming.data.ts</code>.
+    </span>
+  </footer>
+</div>
