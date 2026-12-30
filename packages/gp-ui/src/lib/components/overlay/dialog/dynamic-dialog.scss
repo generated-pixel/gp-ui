@@ -1,3 +1,5 @@
-.gp-dynamic-dialog {
-    display: block;
+@layer gp.components {
+  .gp-dynamic-dialog {
+      display: block;
+  }
 }

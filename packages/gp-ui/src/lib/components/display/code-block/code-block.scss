@@ -1,74 +1,76 @@
-.gp-code-block {
-  border: 1px solid var(--gp-surface-border, #e2e8f0);
-  border-radius: var(--gp-border-radius-md, 8px);
-  background: var(--gp-surface-1, #f8fafc);
-  overflow: hidden;
-
-  .gp-code-block-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--gp-surface-2, #ffffff);
-    border-bottom: 1px solid var(--gp-surface-divider, #e2e8f0);
-  }
-
-  .gp-code-block-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .gp-code-block-filename {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: var(--gp-font-size-xs, 0.75rem);
-    font-weight: 600;
-    color: var(--gp-text-color, #0f172a);
+@layer gp.components {
+  .gp-code-block {
+    border: 1px solid var(--gp-color-border, #e2e8f0);
+    border-radius: var(--gp-radius-md, 8px);
+    background: var(--gp-surface-1, #f8fafc);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 
-  .gp-code-block-lang {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.125rem 0.4rem;
-    border-radius: var(--gp-border-radius-sm, 4px);
-    background: var(--gp-primary-light, rgba(79, 70, 229, 0.1));
-    color: var(--gp-primary, #4f46e5);
-  }
+    .gp-code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--gp-surface-2, #ffffff);
+      border-bottom: 1px solid var(--gp-color-divider, #e2e8f0);
+    }
 
-  .gp-code-block-body {
-    display: flex;
-    overflow: auto;
-    padding: 0.875rem 1rem;
-  }
+    .gp-code-block-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
 
-  .gp-code-block-lines {
-    display: flex;
-    flex-direction: column;
-    padding-right: 1rem;
-    margin-right: 1rem;
-    border-right: 1px solid var(--gp-surface-divider, #e2e8f0);
-    text-align: right;
-    user-select: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: var(--gp-text-color-muted, #94a3b8);
-  }
+    .gp-code-block-filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: var(--gp-text-xs, 0.75rem);
+      font-weight: 600;
+      color: var(--gp-color-text, #0f172a);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-  .gp-code-block-pre {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: var(--gp-text-color, #0f172a);
-    white-space: pre;
-    tab-size: 2;
+    .gp-code-block-lang {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.125rem 0.4rem;
+      border-radius: var(--gp-radius-sm, 4px);
+      background: var(--gp-color-primary-subtle, rgba(79, 70, 229, 0.1));
+      color: var(--gp-color-primary, #4f46e5);
+    }
+
+    .gp-code-block-body {
+      display: flex;
+      overflow: auto;
+      padding: 0.875rem 1rem;
+    }
+
+    .gp-code-block-lines {
+      display: flex;
+      flex-direction: column;
+      padding-right: 1rem;
+      margin-right: 1rem;
+      border-right: 1px solid var(--gp-color-divider, #e2e8f0);
+      text-align: right;
+      user-select: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--gp-color-text-muted, #94a3b8);
+    }
+
+    .gp-code-block-pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--gp-color-text, #0f172a);
+      white-space: pre;
+      tab-size: 2;
+    }
   }
 }

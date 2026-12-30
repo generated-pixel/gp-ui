@@ -1,3 +1,5 @@
-:host {
-    display: none;
+@layer gp.components {
+  :host {
+      display: none;
+  }
 }

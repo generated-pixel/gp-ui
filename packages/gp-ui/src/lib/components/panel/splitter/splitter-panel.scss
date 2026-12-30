@@ -1,5 +1,7 @@
-.gp-splitter-panel {
-    flex: 1;
-    overflow: auto;
-    padding: 1rem;
+@layer gp.components {
+  .gp-splitter-panel {
+      flex: 1;
+      overflow: auto;
+      padding: 1rem;
+  }
 }

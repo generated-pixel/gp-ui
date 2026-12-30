@@ -1,17 +1,19 @@
-.gp-container {
-  display: block;
-  width: 100%;
-  max-width: var(--gp-container-max-width, 1280px);
-  margin-inline: auto;
-  padding-inline: var(--gp-container-padding-x, 1.25rem);
-  box-sizing: border-box;
+@layer gp.components {
+  .gp-container {
+    display: block;
+    width: 100%;
+    max-width: var(--gp-container-max-width, 1280px);
+    margin-inline: auto;
+    padding-inline: var(--gp-container-padding-x, 1.25rem);
+    box-sizing: border-box;
 
-  &.gp-container--cq {
-    container-type: inline-size;
-    container-name: gp-layout;
-  }
+    &.gp-container--cq {
+      container-type: inline-size;
+      container-name: gp-layout;
+    }
 
-  &.gp-container--fluid {
-    max-width: 100%;
+    &.gp-container--fluid {
+      max-width: 100%;
+    }
   }
 }

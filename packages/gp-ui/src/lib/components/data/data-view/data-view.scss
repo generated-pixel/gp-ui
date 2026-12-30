@@ -1,68 +1,70 @@
-.gp-data-view,
-.gp-dataview {
-    background: var(--gp-surface-card);
-    border: 1px solid var(--gp-surface-border);
-    border-radius: var(--gp-border-radius);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+@layer gp.components {
+  .gp-data-view,
+  .gp-dataview {
+      background: var(--gp-color-surface);
+      border: 1px solid var(--gp-color-border);
+      border-radius: var(--gp-radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
 
-    &__header,
-    &-header {
-        padding: 0.75rem 1rem;
-        border-bottom: 1px solid var(--gp-surface-border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
+      &__header,
+      &-header {
+          padding: 0.75rem 1rem;
+          border-bottom: 1px solid var(--gp-color-border);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+      }
 
-    &__layout-options,
-    &-layout-options {
-        display: inline-flex;
-        border: 1px solid var(--gp-surface-border);
-        border-radius: var(--gp-border-radius);
-        overflow: hidden;
-    }
+      &__layout-options,
+      &-layout-options {
+          display: inline-flex;
+          border: 1px solid var(--gp-color-border);
+          border-radius: var(--gp-radius-md);
+          overflow: hidden;
+      }
 
-    &__layout-btn,
-    &-layout-btn {
-        background: var(--gp-surface-card);
-        border: none;
-        padding: 0.4rem 0.65rem;
-        cursor: pointer;
-        color: var(--gp-text-color-secondary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all var(--gp-transition-duration);
+      &__layout-btn,
+      &-layout-btn {
+          background: var(--gp-color-surface);
+          border: none;
+          padding: 0.4rem 0.65rem;
+          cursor: pointer;
+          color: var(--gp-color-text-secondary);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: all var(--gp-duration-normal);
 
-        &:hover {
-            background: var(--gp-surface-hover);
-        }
+          &:hover {
+              background: var(--gp-color-surface-hover);
+          }
 
-        &--active,
-        &-active {
-            background: var(--gp-primary-light) !important;
-            color: var(--gp-primary) !important;
-        }
-    }
+          &--active,
+          &-active {
+              background: var(--gp-color-primary-subtle) !important;
+              color: var(--gp-color-primary) !important;
+          }
+      }
 
-    &__content,
-    &-content {
-        padding: 1rem;
-    }
+      &__content,
+      &-content {
+          padding: 1rem;
+      }
 
-    &__list-grid,
-    &-list-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
+      &__list-grid,
+      &-list-grid {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+      }
 
-    &__grid-grid,
-    &-grid-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-        gap: 1rem;
-    }
+      &__grid-grid,
+      &-grid-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+          gap: 1rem;
+      }
+  }
 }

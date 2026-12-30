@@ -1,81 +1,83 @@
-.gp-divider {
-    display: flex;
-    position: relative;
-    align-items: center;
-    justify-content: center;
+@layer gp.components {
+  .gp-divider {
+      display: flex;
+      position: relative;
+      align-items: center;
+      justify-content: center;
 
-    &--horizontal,
-    &-horizontal {
-        width: 100%;
-        margin: 1rem 0;
+      &--horizontal,
+      &-horizontal {
+          width: 100%;
+          margin: 1rem 0;
 
-        &::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            border-top: 1px solid var(--gp-surface-divider);
-        }
-    }
+          &::before {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 0;
+              width: 100%;
+              border-top: 1px solid var(--gp-color-divider);
+          }
+      }
 
-    &--vertical,
-    &-vertical {
-        min-height: 100%;
-        margin: 0 1rem;
+      &--vertical,
+      &-vertical {
+          min-height: 100%;
+          margin: 0 1rem;
 
-        &::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 0;
-            height: 100%;
-            border-left: 1px solid var(--gp-surface-divider);
-        }
-    }
+          &::before {
+              content: '';
+              position: absolute;
+              left: 50%;
+              top: 0;
+              height: 100%;
+              border-left: 1px solid var(--gp-color-divider);
+          }
+      }
 
-    &--dashed,
-    &-dashed {
-        &::before {
-            border-style: dashed !important;
-        }
-    }
+      &--dashed,
+      &-dashed {
+          &::before {
+              border-style: dashed !important;
+          }
+      }
 
-    &--dotted,
-    &-dotted {
-        &::before {
-            border-style: dotted !important;
-        }
-    }
+      &--dotted,
+      &-dotted {
+          &::before {
+              border-style: dotted !important;
+          }
+      }
 
-    &__content,
-    &-content {
-        position: relative;
-        z-index: 1;
-        padding: 0 0.5rem;
-        background: var(--gp-surface-ground);
-        color: var(--gp-text-color-secondary);
-        font-size: var(--gp-font-size-xs);
-        font-weight: 500;
-    }
+      &__content,
+      &-content {
+          position: relative;
+          z-index: 1;
+          padding: 0 0.5rem;
+          background: var(--gp-color-bg);
+          color: var(--gp-color-text-secondary);
+          font-size: var(--gp-text-xs);
+          font-weight: 500;
+      }
 
-    &--align-left,
-    &-align-left {
-        justify-content: flex-start;
+      &--align-left,
+      &-align-left {
+          justify-content: flex-start;
 
-        .gp-divider__content,
-        .gp-divider-content {
-            margin-left: 1rem;
-        }
-    }
+          .gp-divider__content,
+          .gp-divider-content {
+              margin-left: 1rem;
+          }
+      }
 
-    &--align-right,
-    &-align-right {
-        justify-content: flex-end;
+      &--align-right,
+      &-align-right {
+          justify-content: flex-end;
 
-        .gp-divider__content,
-        .gp-divider-content {
-            margin-right: 1rem;
-        }
-    }
+          .gp-divider__content,
+          .gp-divider-content {
+              margin-right: 1rem;
+          }
+      }
+  }
 }

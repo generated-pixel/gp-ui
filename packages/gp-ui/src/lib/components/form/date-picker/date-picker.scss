@@ -1,193 +1,195 @@
-.gp-datepicker {
-    display: inline-block;
-    position: relative;
-    width: 100%;
+@layer gp.components {
+  .gp-datepicker {
+      display: inline-block;
+      position: relative;
+      width: 100%;
 
-    .gp-input-wrapper {
-        display: inline-flex;
-        align-items: center;
-        position: relative;
-        width: 100%;
-    }
+      .gp-input-wrapper {
+          display: inline-flex;
+          align-items: center;
+          position: relative;
+          width: 100%;
+      }
 
-    .gp-inputtext {
-        width: 100%;
-        font-family: inherit;
-        font-size: var(--gp-font-size-sm);
-        color: var(--gp-text-color);
-        background: var(--gp-input-bg);
-        border: 1px solid var(--gp-input-border);
-        border-radius: var(--gp-border-radius);
-        padding: var(--gp-input-padding-y) var(--gp-input-padding-x);
-        height: var(--gp-input-height);
-        transition:
-            border-color var(--gp-transition-duration),
-            box-shadow var(--gp-transition-duration);
-        outline: none;
+      .gp-inputtext {
+          width: 100%;
+          font-family: inherit;
+          font-size: var(--gp-text-sm);
+          color: var(--gp-color-text);
+          background: var(--gp-input-bg);
+          border: 1px solid var(--gp-input-border);
+          border-radius: var(--gp-radius-md);
+          padding: var(--gp-input-padding-y) var(--gp-input-padding-x);
+          height: var(--gp-input-height);
+          transition:
+              border-color var(--gp-duration-normal),
+              box-shadow var(--gp-duration-normal);
+          outline: none;
 
-        &:hover:not(:disabled):not([readonly]) {
-            border-color: var(--gp-input-border-hover);
-        }
+          &:hover:not(:disabled):not([readonly]) {
+              border-color: var(--gp-input-border-hover);
+          }
 
-        &:focus-visible {
-            border-color: var(--gp-input-border-focus);
-            box-shadow: var(--gp-focus-ring);
-        }
-    }
+          &:focus-visible {
+              border-color: var(--gp-input-border-focus);
+              box-shadow: var(--gp-focus-ring);
+          }
+      }
 
-    &.gp-input-disabled .gp-inputtext {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: var(--gp-surface-ground);
-    }
+      &.gp-input-disabled .gp-inputtext {
+          opacity: 0.6;
+          cursor: not-allowed;
+          background: var(--gp-color-bg);
+      }
 
-    &.gp-input-invalid .gp-inputtext {
-        border-color: var(--gp-danger);
-    }
+      &.gp-input-invalid .gp-inputtext {
+          border-color: var(--gp-color-danger);
+      }
 
-    &-input {
-        padding-right: 2.5rem;
-        cursor: pointer;
-    }
+      &-input {
+          padding-right: 2.5rem;
+          cursor: pointer;
+      }
 
-    &-trigger {
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 2.25rem;
-        background: transparent;
-        border: none;
-        color: var(--gp-date-picker-trigger-color, var(--gp-text-color-muted));
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
+      &-trigger {
+          position: absolute;
+          right: 0;
+          top: 0;
+          bottom: 0;
+          width: 2.25rem;
+          background: transparent;
+          border: none;
+          color: var(--gp-date-picker-trigger-color, var(--gp-color-text-muted));
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+      }
 
-    &-panel {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        margin-top: 4px;
-        padding: 0.75rem;
-        background: var(--gp-date-picker-panel-background, var(--gp-surface-overlay));
-        border: 1px solid var(--gp-date-picker-panel-border-color, var(--gp-surface-border));
-        border-radius: var(--gp-border-radius);
-        box-shadow: var(--gp-date-picker-panel-shadow, var(--gp-shadow-lg));
-        z-index: 1050;
-        width: 18rem;
-        animation: gp-slide-down 0.15s ease-out;
-    }
+      &-panel {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          margin-top: 4px;
+          padding: 0.75rem;
+          background: var(--gp-date-picker-panel-background, var(--gp-color-surface-overlay));
+          border: 1px solid var(--gp-date-picker-panel-border-color, var(--gp-color-border));
+          border-radius: var(--gp-radius-md);
+          box-shadow: var(--gp-date-picker-panel-shadow, var(--gp-shadow-lg));
+          z-index: 1050;
+          width: 18rem;
+          animation: gp-slide-down 0.15s ease-out;
+      }
 
-    &-inline {
-        position: static;
-        box-shadow: none;
-        border: 1px solid var(--gp-surface-border);
-        width: 100%;
-    }
+      &-inline {
+          position: static;
+          box-shadow: none;
+          border: 1px solid var(--gp-color-border);
+          width: 100%;
+      }
 
-    &-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.5rem;
-    }
+      &-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 0.5rem;
+      }
 
-    &-nav-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: var(--gp-text-color-secondary);
-        border-radius: 50%;
-        width: 2rem;
-        height: 2rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: background var(--gp-transition-duration);
+      &-nav-btn {
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: var(--gp-color-text-secondary);
+          border-radius: 50%;
+          width: 2rem;
+          height: 2rem;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: background var(--gp-duration-normal);
 
-        &:hover {
-            background: var(--gp-date-picker-day-hover-background, var(--gp-surface-hover));
-            color: var(--gp-text-color);
-        }
-    }
+          &:hover {
+              background: var(--gp-date-picker-day-hover-background, var(--gp-color-surface-hover));
+              color: var(--gp-color-text);
+          }
+      }
 
-    &-title {
-        font-weight: 600;
-        font-size: var(--gp-font-size-sm);
-        display: flex;
-        gap: 0.35rem;
-    }
+      &-title {
+          font-weight: 600;
+          font-size: var(--gp-text-sm);
+          display: flex;
+          gap: 0.35rem;
+      }
 
-    &-calendar {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: center;
-    }
+      &-calendar {
+          width: 100%;
+          border-collapse: collapse;
+          text-align: center;
+      }
 
-    &-weekday {
-        font-size: var(--gp-font-size-xs);
-        color: var(--gp-text-color-muted);
-        font-weight: 600;
-        padding: 0.35rem 0;
-    }
+      &-weekday {
+          font-size: var(--gp-text-xs);
+          color: var(--gp-color-text-muted);
+          font-weight: 600;
+          padding: 0.35rem 0;
+      }
 
-    &-day-cell {
-        padding: 0.2rem;
-        cursor: pointer;
-        border-radius: var(--gp-border-radius);
-        font-size: var(--gp-font-size-sm);
-        transition: background var(--gp-transition-duration);
-        outline: none;
+      &-day-cell {
+          padding: 0.2rem;
+          cursor: pointer;
+          border-radius: var(--gp-radius-md);
+          font-size: var(--gp-text-sm);
+          transition: background var(--gp-duration-normal);
+          outline: none;
 
-        &:hover {
-            background: var(--gp-date-picker-day-hover-background, var(--gp-surface-hover));
-        }
-    }
+          &:hover {
+              background: var(--gp-date-picker-day-hover-background, var(--gp-color-surface-hover));
+          }
+      }
 
-    &-other-month {
-        color: var(--gp-text-color-disabled);
-    }
+      &-other-month {
+          color: var(--gp-color-text-disabled);
+      }
 
-    &-today {
-        border: 1px solid var(--gp-primary);
-    }
+      &-today {
+          border: 1px solid var(--gp-color-primary);
+      }
 
-    &-selected {
-        background: var(--gp-date-picker-selected-background, var(--gp-primary)) !important;
-        color: var(--gp-date-picker-selected-color, var(--gp-primary-text)) !important;
-        font-weight: 600;
-    }
+      &-selected {
+          background: var(--gp-date-picker-selected-background, var(--gp-color-primary)) !important;
+          color: var(--gp-date-picker-selected-color, var(--gp-color-primary-text)) !important;
+          font-weight: 600;
+      }
 
-    &-day-number {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.75rem;
-        height: 1.75rem;
-    }
+      &-day-number {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 1.75rem;
+          height: 1.75rem;
+      }
 
-    &-buttonbar {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 0.5rem;
-        padding-top: 0.5rem;
-        border-top: 1px solid var(--gp-surface-divider);
-    }
+      &-buttonbar {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 0.5rem;
+          padding-top: 0.5rem;
+          border-top: 1px solid var(--gp-color-divider);
+      }
 
-    &-bar-btn {
-        background: none;
-        border: none;
-        color: var(--gp-primary);
-        font-size: var(--gp-font-size-sm);
-        font-weight: 600;
-        cursor: pointer;
-        padding: 0.25rem 0.5rem;
-        border-radius: var(--gp-border-radius-sm);
+      &-bar-btn {
+          background: none;
+          border: none;
+          color: var(--gp-color-primary);
+          font-size: var(--gp-text-sm);
+          font-weight: 600;
+          cursor: pointer;
+          padding: 0.25rem 0.5rem;
+          border-radius: var(--gp-radius-sm);
 
-        &:hover {
-            background: var(--gp-primary-light);
-        }
-    }
+          &:hover {
+              background: var(--gp-color-primary-subtle);
+          }
+      }
+  }
 }

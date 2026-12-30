@@ -1,46 +1,48 @@
-.gp-fieldset {
-    border: 1px solid var(--gp-surface-border);
-    background: var(--gp-surface-card);
-    border-radius: var(--gp-border-radius-md);
-    padding: 0.5rem 1.25rem 1.25rem 1.25rem;
-    margin: 0;
-    width: 100%;
+@layer gp.components {
+  .gp-fieldset {
+      border: 1px solid var(--gp-color-border);
+      background: var(--gp-color-surface);
+      border-radius: var(--gp-radius-md);
+      padding: 0.5rem 1.25rem 1.25rem 1.25rem;
+      margin: 0;
+      width: 100%;
 
-    &__legend,
-    &-legend {
-        padding: 0.4rem 0.75rem;
-        border: 1px solid var(--gp-surface-border);
-        background: var(--gp-surface-section);
-        border-radius: var(--gp-border-radius);
-        font-weight: 600;
-        font-size: var(--gp-font-size-sm);
-        color: var(--gp-text-color);
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
+      &__legend,
+      &-legend {
+          padding: 0.4rem 0.75rem;
+          border: 1px solid var(--gp-color-border);
+          background: var(--gp-color-surface-raised);
+          border-radius: var(--gp-radius-md);
+          font-weight: 600;
+          font-size: var(--gp-text-sm);
+          color: var(--gp-color-text);
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
 
-    &--toggleable,
-    &-toggleable {
-        cursor: pointer;
-        user-select: none;
-        transition: background var(--gp-transition-duration);
+      &--toggleable,
+      &-toggleable {
+          cursor: pointer;
+          user-select: none;
+          transition: background var(--gp-duration-normal);
 
-        &:hover {
-            background: var(--gp-surface-hover);
-        }
-    }
+          &:hover {
+              background: var(--gp-color-surface-hover);
+          }
+      }
 
-    &__toggler,
-    &-toggler {
-        color: var(--gp-text-color-muted);
-    }
+      &__toggler,
+      &-toggler {
+          color: var(--gp-color-text-muted);
+      }
 
-    &__content,
-    &-content {
-        padding-top: 0.5rem;
-        color: var(--gp-text-color);
-        line-height: 1.5;
-        font-size: var(--gp-font-size-sm);
-    }
+      &__content,
+      &-content {
+          padding-top: 0.5rem;
+          color: var(--gp-color-text);
+          line-height: 1.5;
+          font-size: var(--gp-text-sm);
+      }
+  }
 }

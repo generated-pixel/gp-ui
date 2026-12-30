@@ -137,13 +137,13 @@ const headScript = getThemeBootstrapScript({
       id: 'component-layer-migration',
       title: 'Full Component Stylesheet Layer & Token Migration',
       package: 'gp-ui',
-      status: 'in-progress',
+      status: 'ready',
       summary:
-        'Gradually migrate all 90+ gp-ui component stylesheets to canonical v1.3.0 --gp-color-* tokens inside @layer gp.components.',
+        'Migrated all 108 component stylesheets across gp-ui, gp-grid, and gp-rules into @layer gp.components using canonical v1.3.0 tokens.',
       highlights: [
-        'Eliminate remaining legacy hardcoded hex fallbacks in component SCSS',
-        'Guarantee gp-css utilities always override component defaults cleanly without !important',
-        'Add interactive scoped sub-theme examples across component docs'
+        '108 stylesheets wrapped in @layer gp.components so gp-css utilities always override cleanly without !important',
+        '1,795 legacy CSS variable references upgraded to canonical --gp-color-*, --gp-radius-*, --gp-text-*, and --gp-duration-* tokens',
+        'Runtime GpThemeManager compiler synced to emit canonical v1.3.0 tokens alongside 1.2.0 aliases'
       ]
     },
     {

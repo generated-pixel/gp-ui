@@ -381,6 +381,71 @@ export function modeTokensToCssVars(
   vars['--gp-form-field-min-height'] = '46px';
   vars['--gp-form-field-margin-bottom'] = '1rem';
 
+  // 14b. v1.3.0 Canonical Token Namespace (keeps runtime GpThemeManager 100% aligned with CSS-first base.css)
+  vars['--gp-color-primary'] = sem.primary.main;
+  vars['--gp-color-primary-text'] = sem.primary.text;
+  vars['--gp-color-primary-hover'] = sem.primary.hover;
+  vars['--gp-color-primary-active'] = sem.primary.active;
+  vars['--gp-color-primary-subtle'] = sem.primary.light;
+  vars['--gp-color-primary-border'] = sem.primary.border || sem.primary.main;
+
+  vars['--gp-color-secondary'] = sem.secondary.main;
+  vars['--gp-color-secondary-text'] = sem.secondary.text;
+  vars['--gp-color-secondary-hover'] = sem.secondary.hover;
+  vars['--gp-color-secondary-active'] = sem.secondary.active;
+  vars['--gp-color-secondary-subtle'] = sem.secondary.light;
+
+  vars['--gp-color-contrast'] = sem.contrast.main;
+  vars['--gp-color-contrast-text'] = sem.contrast.text;
+
+  vars['--gp-color-bg'] = sem.surfaces.ground;
+  vars['--gp-color-surface'] = sem.surfaces.card;
+  vars['--gp-color-surface-raised'] = sem.surfaces.section;
+  vars['--gp-color-surface-overlay'] = sem.surfaces.overlay;
+  vars['--gp-color-surface-hover'] = sem.surfaces.hover;
+  vars['--gp-color-surface-active'] = sem.surfaces.active;
+  vars['--gp-color-border'] = sem.surfaces.border;
+  vars['--gp-color-divider'] = sem.surfaces.divider;
+
+  vars['--gp-color-text'] = sem.text.primary;
+  vars['--gp-color-text-secondary'] = sem.text.secondary;
+  vars['--gp-color-text-muted'] = sem.text.muted;
+  vars['--gp-color-text-disabled'] = sem.text.disabled;
+
+  vars['--gp-color-success'] = sem.success.main;
+  vars['--gp-color-success-text'] = sem.success.text;
+  vars['--gp-color-success-subtle'] = sem.success.light;
+  vars['--gp-color-warning'] = sem.warning.main;
+  vars['--gp-color-warning-text'] = sem.warning.text;
+  vars['--gp-color-warning-subtle'] = sem.warning.light;
+  vars['--gp-color-danger'] = sem.danger.main;
+  vars['--gp-color-danger-text'] = sem.danger.text;
+  vars['--gp-color-danger-subtle'] = sem.danger.light;
+  vars['--gp-color-info'] = sem.info.main;
+  vars['--gp-color-info-text'] = sem.info.text;
+  vars['--gp-color-info-subtle'] = sem.info.light;
+  vars['--gp-color-mask'] = sem.mask.bg;
+
+  vars['--gp-font-sans'] = prim.typography.fontFamily.sans;
+  vars['--gp-font-mono'] = prim.typography.fontFamily.mono;
+  vars['--gp-font-heading'] = prim.typography.fontFamily.heading;
+
+  vars['--gp-text-xs'] = prim.typography.fontSize.xs;
+  vars['--gp-text-sm'] = prim.typography.fontSize.sm;
+  vars['--gp-text-base'] = prim.typography.fontSize.base;
+  vars['--gp-text-lg'] = prim.typography.fontSize.lg;
+  vars['--gp-text-xl'] = prim.typography.fontSize.xl;
+  vars['--gp-text-2xl'] = prim.typography.fontSize['2xl'];
+  vars['--gp-text-3xl'] = prim.typography.fontSize['3xl'];
+  vars['--gp-text-4xl'] = prim.typography.fontSize['4xl'];
+
+  vars['--gp-radius-xs'] = prim.borderRadius.xs;
+  vars['--gp-radius-sm'] = prim.borderRadius.sm;
+  vars['--gp-radius-md'] = prim.borderRadius.base;
+  vars['--gp-radius-lg'] = prim.borderRadius.lg;
+  vars['--gp-radius-xl'] = prim.borderRadius.xl;
+  vars['--gp-radius-full'] = prim.borderRadius.full;
+
   // 15. Component Specific Tokens (Recursive Flattening & W3C Token Alias Resolution)
   if (includeComponentTokens) {
     const compVars = flattenComponentTokens(comp, '--gp', (val) => resolveTokenAlias(val, theme, mode));

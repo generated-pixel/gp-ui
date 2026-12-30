@@ -1,485 +1,487 @@
-:host,
-gp-button {
-    display: inline-flex;
-    vertical-align: middle;
-
-    + gp-button,
-    + :host,
-    + button {
-        margin-inline-start: var(--gp-button-gap, 0.5rem);
-    }
-}
-
-button {
-    + gp-button,
-    + :host {
-        margin-inline-start: var(--gp-button-gap, 0.5rem);
-    }
-}
-
-.gp-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    position: relative;
-    font-family: inherit;
-    font-weight: var(--gp-button-font-weight, 500);
-    font-size: var(--gp-font-size-sm);
-    line-height: 1.25;
-    height: var(--gp-button-height, 2.5rem);
-    padding: var(--gp-button-padding-y, 0.5rem) var(--gp-button-padding-x, 1rem);
-    gap: 0.5rem;
-    border-radius: var(--gp-button-border-radius, var(--gp-border-radius));
-    border: 1px solid transparent;
-    cursor: pointer;
-    user-select: none;
-    transition: all var(--gp-transition-duration) var(--gp-transition-timing);
-    outline: none;
-    text-decoration: none;
-    white-space: nowrap;
-
-    + .gp-button {
-        margin-inline-start: var(--gp-button-gap, 0.5rem);
-    }
-
-    &:focus-visible {
-        box-shadow: var(--gp-focus-ring);
-    }
-
-    &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-
-    /* Sizes */
-    &--sm,
-    &-sm {
-        height: var(--gp-button-height-sm, 2rem);
-        padding: 0.35rem 0.65rem;
-        font-size: var(--gp-font-size-xs);
-        gap: 0.35rem;
-    }
-
-    &--md,
-    &-md {
-        height: var(--gp-button-height, 2.5rem);
-        padding: 0.5rem 1rem;
-        font-size: var(--gp-font-size-sm);
-    }
-
-    &--lg,
-    &-lg {
-        height: var(--gp-button-height-lg, 3rem);
-        padding: 0.75rem 1.5rem;
-        font-size: var(--gp-font-size-base);
-        gap: 0.65rem;
-    }
-
-    /* Variants & Severities */
-    /* Filled */
-    &--filled,
-    &-filled {
-        &.gp-button--primary,
-        &.gp-button-primary {
-            background: var(--gp-primary);
-            color: var(--gp-primary-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-primary-hover);
-            }
-        }
-
-        &.gp-button--secondary,
-        &.gp-button-secondary {
-            background: var(--gp-secondary);
-            color: var(--gp-secondary-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-secondary-hover);
-            }
-        }
-
-        &.gp-button--success,
-        &.gp-button-success {
-            background: var(--gp-success);
-            color: var(--gp-success-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-success-hover);
-            }
-        }
-
-        &.gp-button--info,
-        &.gp-button-info {
-            background: var(--gp-info);
-            color: var(--gp-info-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-info-hover);
-            }
-        }
-
-        &.gp-button--warning,
-        &.gp-button-warning {
-            background: var(--gp-warning);
-            color: var(--gp-warning-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-warning-hover);
-            }
-        }
-
-        &.gp-button--danger,
-        &.gp-button-danger {
-            background: var(--gp-danger);
-            color: var(--gp-danger-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-danger-hover);
-            }
-        }
-
-        &.gp-button--contrast,
-        &.gp-button-contrast {
-            background: var(--gp-contrast);
-            color: var(--gp-contrast-text);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-contrast-hover);
-            }
-        }
-    }
-
-    /* Outlined */
-    &--outlined,
-    &-outlined {
-        background: transparent;
-
-        &.gp-button--primary,
-        &.gp-button-primary {
-            border-color: var(--gp-primary);
-            color: var(--gp-primary);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-primary-light);
-            }
-        }
-
-        &.gp-button--secondary,
-        &.gp-button-secondary {
-            border-color: var(--gp-secondary);
-            color: var(--gp-secondary);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-secondary-light);
-            }
-        }
-
-        &.gp-button--success,
-        &.gp-button-success {
-            border-color: var(--gp-success);
-            color: var(--gp-success);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-success-light);
-            }
-        }
-
-        &.gp-button--info,
-        &.gp-button-info {
-            border-color: var(--gp-info);
-            color: var(--gp-info);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-info-light);
-            }
-        }
-
-        &.gp-button--warning,
-        &.gp-button-warning {
-            border-color: var(--gp-warning);
-            color: var(--gp-warning);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-warning-light);
-            }
-        }
-
-        &.gp-button--danger,
-        &.gp-button-danger {
-            border-color: var(--gp-danger);
-            color: var(--gp-danger);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-danger-light);
-            }
-        }
-
-        &.gp-button--contrast,
-        &.gp-button-contrast {
-            border-color: var(--gp-contrast);
-            color: var(--gp-contrast);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-contrast-light);
-            }
-        }
-    }
-
-    /* Text */
-    &--text,
-    &-text {
-        background: transparent;
-
-        &.gp-button--primary,
-        &.gp-button-primary {
-            color: var(--gp-primary);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-primary-light);
-            }
-        }
-
-        &.gp-button--secondary,
-        &.gp-button-secondary {
-            color: var(--gp-secondary);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-secondary-light);
-            }
-        }
-
-        &.gp-button--success,
-        &.gp-button-success {
-            color: var(--gp-success);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-success-light);
-            }
-        }
-
-        &.gp-button--info,
-        &.gp-button-info {
-            color: var(--gp-info);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-info-light);
-            }
-        }
-
-        &.gp-button--warning,
-        &.gp-button-warning {
-            color: var(--gp-warning);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-warning-light);
-            }
-        }
-
-        &.gp-button--danger,
-        &.gp-button-danger {
-            color: var(--gp-danger);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-danger-light);
-            }
-        }
-
-        &.gp-button--contrast,
-        &.gp-button-contrast {
-            color: var(--gp-contrast);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-contrast-light);
-            }
-        }
-    }
-
-    /* Tonal */
-    &--tonal,
-    &-tonal {
-        &.gp-button--primary,
-        &.gp-button-primary {
-            background: var(--gp-primary-light);
-            color: var(--gp-primary);
-
-            &:hover:not(:disabled) {
-                background: var(--gp-primary-200);
-            }
-        }
-    }
-
-    /* Link */
-    &--link,
-    &-link {
-        background: transparent;
-        border-color: transparent;
-        padding: 0;
-
-        &.gp-button--primary,
-        &.gp-button-primary {
-            color: var(--gp-primary);
-
-            &:hover:not(:disabled) {
-                text-decoration: underline;
-                color: var(--gp-primary-hover);
-            }
-        }
-
-        &.gp-button--secondary,
-        &.gp-button-secondary {
-            color: var(--gp-secondary);
-
-            &:hover:not(:disabled) {
-                text-decoration: underline;
-            }
-        }
-    }
-
-    /* Rounded & Icons */
-    &--rounded,
-    &-rounded {
-        border-radius: var(--gp-border-radius-full);
-    }
-
-    &--icon-only,
-    &-icon-only {
-        width: var(--gp-button-height);
-        height: var(--gp-button-height);
-        padding: 0;
-        border-radius: var(--gp-border-radius);
-
-        &.gp-button--rounded,
-        &.gp-button-rounded {
-            border-radius: 50%;
-        }
-
-        &.gp-button--sm,
-        &.gp-button-sm {
-            width: 2rem;
-            height: 2rem;
-        }
-
-        &.gp-button--lg,
-        &.gp-button-lg {
-            width: 3rem;
-            height: 3rem;
-        }
-    }
-
-    /* Elevated / Raised */
-    &--elevated,
-    &-elevated,
-    &--raised,
-    &-raised {
-        box-shadow: var(--gp-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-
-        &:hover:not(:disabled) {
-            box-shadow: var(--gp-shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
-            transform: translateY(-1px);
-        }
-
-        &:active:not(:disabled) {
-            box-shadow: var(--gp-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
-            transform: translateY(0);
-        }
-    }
-
-    /* Fluid */
-    &--fluid,
-    &-fluid {
-        width: 100%;
-    }
-
-    /* Icons */
-    &__icon,
-    &-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
-        font-size: 1.1em;
-        flex-shrink: 0;
-
-        &--left,
-        &-left {
-            margin-right: 0.25rem;
-        }
-
-        &--right,
-        &-right {
-            margin-left: 0.25rem;
-        }
-    }
-
-    /* Badge */
-    &__badge,
-    &-badge {
-        margin-left: 0.5rem;
-        padding: 0.15rem 0.4rem;
-        font-size: var(--gp-font-size-xs);
-        font-weight: 700;
-        line-height: 1;
-        border-radius: var(--gp-border-radius-full);
-
-        &--primary,
-        &-primary {
-            background: var(--gp-primary);
-            color: var(--gp-primary-text);
-        }
-
-        &--secondary,
-        &-secondary {
-            background: var(--gp-secondary);
-            color: var(--gp-secondary-text);
-        }
-
-        &--success,
-        &-success {
-            background: var(--gp-success);
-            color: var(--gp-success-text);
-        }
-
-        &--warning,
-        &-warning {
-            background: var(--gp-warning);
-            color: var(--gp-warning-text);
-        }
-
-        &--info,
-        &-info {
-            background: var(--gp-info);
-            color: var(--gp-info-text);
-        }
-
-        &--danger,
-        &-danger {
-            background: var(--gp-danger);
-            color: var(--gp-danger-text);
-        }
-
-        &--contrast,
-        &-contrast {
-            background: var(--gp-contrast);
-            color: var(--gp-contrast-text);
-        }
-    }
-
-    gp-tag,
-    .gp-tag {
-        display: inline-flex;
-        vertical-align: middle;
-    }
-
-    /* Button Label */
-    &__label,
-    &-label {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        flex: 0 1 auto;
-    }
+@layer gp.components {
+  :host,
+  gp-button {
+      display: inline-flex;
+      vertical-align: middle;
+
+      + gp-button,
+      + :host,
+      + button {
+          margin-inline-start: var(--gp-button-gap, 0.5rem);
+      }
+  }
+
+  button {
+      + gp-button,
+      + :host {
+          margin-inline-start: var(--gp-button-gap, 0.5rem);
+      }
+  }
+
+  .gp-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      font-family: inherit;
+      font-weight: var(--gp-button-font-weight, 500);
+      font-size: var(--gp-text-sm);
+      line-height: 1.25;
+      height: var(--gp-button-height, 2.5rem);
+      padding: var(--gp-button-padding-y, 0.5rem) var(--gp-button-padding-x, 1rem);
+      gap: 0.5rem;
+      border-radius: var(--gp-button-border-radius, var(--gp-radius-md));
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--gp-duration-normal) var(--gp-ease-standard);
+      outline: none;
+      text-decoration: none;
+      white-space: nowrap;
+
+      + .gp-button {
+          margin-inline-start: var(--gp-button-gap, 0.5rem);
+      }
+
+      &:focus-visible {
+          box-shadow: var(--gp-focus-ring);
+      }
+
+      &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          pointer-events: none;
+      }
+
+      /* Sizes */
+      &--sm,
+      &-sm {
+          height: var(--gp-button-height-sm, 2rem);
+          padding: 0.35rem 0.65rem;
+          font-size: var(--gp-text-xs);
+          gap: 0.35rem;
+      }
+
+      &--md,
+      &-md {
+          height: var(--gp-button-height, 2.5rem);
+          padding: 0.5rem 1rem;
+          font-size: var(--gp-text-sm);
+      }
+
+      &--lg,
+      &-lg {
+          height: var(--gp-button-height-lg, 3rem);
+          padding: 0.75rem 1.5rem;
+          font-size: var(--gp-text-base);
+          gap: 0.65rem;
+      }
+
+      /* Variants & Severities */
+      /* Filled */
+      &--filled,
+      &-filled {
+          &.gp-button--primary,
+          &.gp-button-primary {
+              background: var(--gp-color-primary);
+              color: var(--gp-color-primary-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-primary-hover);
+              }
+          }
+
+          &.gp-button--secondary,
+          &.gp-button-secondary {
+              background: var(--gp-color-secondary);
+              color: var(--gp-color-secondary-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-secondary-hover);
+              }
+          }
+
+          &.gp-button--success,
+          &.gp-button-success {
+              background: var(--gp-color-success);
+              color: var(--gp-color-success-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-success-hover);
+              }
+          }
+
+          &.gp-button--info,
+          &.gp-button-info {
+              background: var(--gp-color-info);
+              color: var(--gp-color-info-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-info-hover);
+              }
+          }
+
+          &.gp-button--warning,
+          &.gp-button-warning {
+              background: var(--gp-color-warning);
+              color: var(--gp-color-warning-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-warning-hover);
+              }
+          }
+
+          &.gp-button--danger,
+          &.gp-button-danger {
+              background: var(--gp-color-danger);
+              color: var(--gp-color-danger-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-danger-hover);
+              }
+          }
+
+          &.gp-button--contrast,
+          &.gp-button-contrast {
+              background: var(--gp-color-contrast);
+              color: var(--gp-color-contrast-text);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-contrast-hover);
+              }
+          }
+      }
+
+      /* Outlined */
+      &--outlined,
+      &-outlined {
+          background: transparent;
+
+          &.gp-button--primary,
+          &.gp-button-primary {
+              border-color: var(--gp-color-primary);
+              color: var(--gp-color-primary);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-primary-subtle);
+              }
+          }
+
+          &.gp-button--secondary,
+          &.gp-button-secondary {
+              border-color: var(--gp-color-secondary);
+              color: var(--gp-color-secondary);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-secondary-subtle);
+              }
+          }
+
+          &.gp-button--success,
+          &.gp-button-success {
+              border-color: var(--gp-color-success);
+              color: var(--gp-color-success);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-success-subtle);
+              }
+          }
+
+          &.gp-button--info,
+          &.gp-button-info {
+              border-color: var(--gp-color-info);
+              color: var(--gp-color-info);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-info-subtle);
+              }
+          }
+
+          &.gp-button--warning,
+          &.gp-button-warning {
+              border-color: var(--gp-color-warning);
+              color: var(--gp-color-warning);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-warning-subtle);
+              }
+          }
+
+          &.gp-button--danger,
+          &.gp-button-danger {
+              border-color: var(--gp-color-danger);
+              color: var(--gp-color-danger);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-danger-subtle);
+              }
+          }
+
+          &.gp-button--contrast,
+          &.gp-button-contrast {
+              border-color: var(--gp-color-contrast);
+              color: var(--gp-color-contrast);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-contrast-light);
+              }
+          }
+      }
+
+      /* Text */
+      &--text,
+      &-text {
+          background: transparent;
+
+          &.gp-button--primary,
+          &.gp-button-primary {
+              color: var(--gp-color-primary);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-primary-subtle);
+              }
+          }
+
+          &.gp-button--secondary,
+          &.gp-button-secondary {
+              color: var(--gp-color-secondary);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-secondary-subtle);
+              }
+          }
+
+          &.gp-button--success,
+          &.gp-button-success {
+              color: var(--gp-color-success);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-success-subtle);
+              }
+          }
+
+          &.gp-button--info,
+          &.gp-button-info {
+              color: var(--gp-color-info);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-info-subtle);
+              }
+          }
+
+          &.gp-button--warning,
+          &.gp-button-warning {
+              color: var(--gp-color-warning);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-warning-subtle);
+              }
+          }
+
+          &.gp-button--danger,
+          &.gp-button-danger {
+              color: var(--gp-color-danger);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-color-danger-subtle);
+              }
+          }
+
+          &.gp-button--contrast,
+          &.gp-button-contrast {
+              color: var(--gp-color-contrast);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-contrast-light);
+              }
+          }
+      }
+
+      /* Tonal */
+      &--tonal,
+      &-tonal {
+          &.gp-button--primary,
+          &.gp-button-primary {
+              background: var(--gp-color-primary-subtle);
+              color: var(--gp-color-primary);
+
+              &:hover:not(:disabled) {
+                  background: var(--gp-primary-200);
+              }
+          }
+      }
+
+      /* Link */
+      &--link,
+      &-link {
+          background: transparent;
+          border-color: transparent;
+          padding: 0;
+
+          &.gp-button--primary,
+          &.gp-button-primary {
+              color: var(--gp-color-primary);
+
+              &:hover:not(:disabled) {
+                  text-decoration: underline;
+                  color: var(--gp-color-primary-hover);
+              }
+          }
+
+          &.gp-button--secondary,
+          &.gp-button-secondary {
+              color: var(--gp-color-secondary);
+
+              &:hover:not(:disabled) {
+                  text-decoration: underline;
+              }
+          }
+      }
+
+      /* Rounded & Icons */
+      &--rounded,
+      &-rounded {
+          border-radius: var(--gp-radius-full);
+      }
+
+      &--icon-only,
+      &-icon-only {
+          width: var(--gp-button-height);
+          height: var(--gp-button-height);
+          padding: 0;
+          border-radius: var(--gp-radius-md);
+
+          &.gp-button--rounded,
+          &.gp-button-rounded {
+              border-radius: 50%;
+          }
+
+          &.gp-button--sm,
+          &.gp-button-sm {
+              width: 2rem;
+              height: 2rem;
+          }
+
+          &.gp-button--lg,
+          &.gp-button-lg {
+              width: 3rem;
+              height: 3rem;
+          }
+      }
+
+      /* Elevated / Raised */
+      &--elevated,
+      &-elevated,
+      &--raised,
+      &-raised {
+          box-shadow: var(--gp-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+
+          &:hover:not(:disabled) {
+              box-shadow: var(--gp-shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
+              transform: translateY(-1px);
+          }
+
+          &:active:not(:disabled) {
+              box-shadow: var(--gp-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+              transform: translateY(0);
+          }
+      }
+
+      /* Fluid */
+      &--fluid,
+      &-fluid {
+          width: 100%;
+      }
+
+      /* Icons */
+      &__icon,
+      &-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 1;
+          font-size: 1.1em;
+          flex-shrink: 0;
+
+          &--left,
+          &-left {
+              margin-right: 0.25rem;
+          }
+
+          &--right,
+          &-right {
+              margin-left: 0.25rem;
+          }
+      }
+
+      /* Badge */
+      &__badge,
+      &-badge {
+          margin-left: 0.5rem;
+          padding: 0.15rem 0.4rem;
+          font-size: var(--gp-text-xs);
+          font-weight: 700;
+          line-height: 1;
+          border-radius: var(--gp-radius-full);
+
+          &--primary,
+          &-primary {
+              background: var(--gp-color-primary);
+              color: var(--gp-color-primary-text);
+          }
+
+          &--secondary,
+          &-secondary {
+              background: var(--gp-color-secondary);
+              color: var(--gp-color-secondary-text);
+          }
+
+          &--success,
+          &-success {
+              background: var(--gp-color-success);
+              color: var(--gp-color-success-text);
+          }
+
+          &--warning,
+          &-warning {
+              background: var(--gp-color-warning);
+              color: var(--gp-color-warning-text);
+          }
+
+          &--info,
+          &-info {
+              background: var(--gp-color-info);
+              color: var(--gp-color-info-text);
+          }
+
+          &--danger,
+          &-danger {
+              background: var(--gp-color-danger);
+              color: var(--gp-color-danger-text);
+          }
+
+          &--contrast,
+          &-contrast {
+              background: var(--gp-color-contrast);
+              color: var(--gp-color-contrast-text);
+          }
+      }
+
+      gp-tag,
+      .gp-tag {
+          display: inline-flex;
+          vertical-align: middle;
+      }
+
+      /* Button Label */
+      &__label,
+      &-label {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          flex: 0 1 auto;
+      }
+  }
 }
