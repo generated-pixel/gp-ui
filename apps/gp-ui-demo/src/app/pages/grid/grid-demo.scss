@@ -178,27 +178,34 @@
 .add-widget-dropdown {
   position: relative;
   display: inline-block;
+}
 
-  &:hover .dropdown-menu {
-    display: flex;
-  }
+.add-widget-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
 }
 
 .dropdown-menu {
-  display: none;
+  display: flex;
   position: absolute;
-  top: 100%;
+  top: calc(100% + 0.35rem);
   left: 0;
   z-index: 120;
-  min-width: 15rem;
+  min-width: 15.5rem;
+  max-width: calc(100vw - 2rem);
   padding: 0.4rem;
-  margin-top: 0.25rem;
   background: var(--gp-surface-card, #0f172a);
   border: 1px solid var(--gp-surface-border, rgba(148, 163, 184, 0.2));
   border-radius: var(--gp-border-radius-md, 8px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
   flex-direction: column;
   gap: 0.2rem;
+
+  gp-button {
+    margin-inline-start: 0 !important;
+    width: 100%;
+  }
 
   button {
     display: flex;

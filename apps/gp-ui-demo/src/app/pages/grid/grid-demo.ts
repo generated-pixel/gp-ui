@@ -39,6 +39,7 @@ export class GridDemo {
   public animateTransitions = signal<boolean>(true);
   public isReadonly = signal<boolean>(false);
   public activeTab = signal<'demo' | 'api'>('demo');
+  public addMenuOpen = signal<boolean>(false);
   public showInspector = signal<boolean>(false);
   public lastEventLog = signal<string>('Grid initialized with signals. Drag widgets to test realignment.');
 
@@ -173,7 +174,17 @@ export class GridDemo {
     this.logEvent('All widgets cleared. Grid is now empty.');
   }
 
+  public toggleAddMenu(event?: Event): void {
+    event?.stopPropagation();
+    this.addMenuOpen.update((v) => !v);
+  }
+
+  public closeAddMenu(): void {
+    this.addMenuOpen.set(false);
+  }
+
   public addWidget(type: WidgetPayload['type']): void {
+    this.addMenuOpen.set(false);
     const id = `w-${type}-${Date.now().toString().slice(-4)}`;
 
     let itemConfig: Partial<GpGridItem<WidgetPayload>> = {

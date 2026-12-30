@@ -39,9 +39,18 @@
     <section class="studio-toolbar">
       <div class="toolbar-group">
         <!-- Add Widget Dropdown -->
-        <div class="add-widget-dropdown">
-          <gp-button label="Add Widget" icon="plus" styleClass="btn-primary add-btn" />
-          <div class="dropdown-menu">
+        <div class="add-widget-dropdown" [class.add-widget-dropdown--open]="addMenuOpen()" (keydown.escape)="closeAddMenu()">
+          <gp-button
+            label="Add Widget"
+            icon="plus"
+            styleClass="btn-primary add-btn"
+            [attr.aria-expanded]="addMenuOpen()"
+            aria-haspopup="menu"
+            (onClickEvent)="toggleAddMenu($event)"
+          />
+          @if (addMenuOpen()) {
+          <div class="add-widget-backdrop" (click)="closeAddMenu()"></div>
+          <div class="dropdown-menu" role="menu">
             <gp-button
               label="Revenue KPI Card (4x2)"
               icon="star"
@@ -85,6 +94,7 @@
               (onClickEvent)="addWidget('notes')"
             />
           </div>
+          }
         </div>
 
         <!-- Preset & Reset Actions -->
