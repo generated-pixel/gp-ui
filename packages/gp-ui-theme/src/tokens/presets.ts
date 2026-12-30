@@ -990,8 +990,9 @@ export const highContrastLightTheme: GpThemeDefinition = extendTheme({
 
 export const prideTheme: GpThemeDefinition = extendTheme({
   id: 'pride',
-  name: 'Pride (Rainbow & Progress)',
-  description: 'Vibrant and celebratory Pride palette with dynamic rainbow spectrum accents and royal violet tones.',
+  name: 'Pride (LGBTQ+)',
+  description:
+    'Radiant LGBTQ+ and Transgender Pride palette used across Generated Pixel sites — electric orchid, trans blue, and trans pink.',
   primitives: {
     borderRadius: {
       base: '8px',
@@ -1004,65 +1005,71 @@ export const prideTheme: GpThemeDefinition = extendTheme({
   light: {
     semantic: {
       primaryScale: {
-        50: '#fdf4ff',
-        100: '#fae8ff',
-        200: '#f5d0fe',
-        300: '#f0abfc',
-        400: '#e879f9',
-        500: '#d946ef',
-        600: '#c026d3',
-        700: '#a21caf',
-        800: '#86198f',
-        900: '#701a75',
-        950: '#4a044e'
+        50: '#faf5ff',
+        100: '#f3e8ff',
+        200: '#e9d5ff',
+        300: '#d8b4fe',
+        400: '#c084fc',
+        500: '#a855f7',
+        600: '#9333ea',
+        700: '#7e22ce',
+        800: '#6b21a8',
+        900: '#581c87',
+        950: '#22103a'
       },
       primary: {
-        main: '#c026d3',
+        main: '#9333ea',
         text: '#ffffff',
-        hover: '#a21caf',
-        active: '#86198f',
-        light: '#fdf4ff',
-        border: '#f5d0fe'
+        hover: '#7e22ce',
+        active: '#6b21a8',
+        light: '#f3e8ff',
+        border: '#ec4899'
       },
       secondary: {
-        main: '#06b6d4',
-        text: '#ffffff',
-        hover: '#0891b2',
-        active: '#0e7490',
-        light: '#ecfeff'
+        main: '#5bcefa',
+        text: '#140d24',
+        hover: '#38bdf8',
+        active: '#0284c7',
+        light: '#e0f7ff'
       },
       contrast: {
-        main: '#4a044e',
+        main: '#22103a',
         text: '#ffffff',
-        hover: '#701a75'
+        hover: '#523873'
       },
       surfaces: {
-        ground: '#fdfaff',
-        section: '#faeffe',
+        ground: '#fff8fc',
+        section: '#fdf2ff',
         card: '#ffffff',
         overlay: '#ffffff',
-        hover: '#fdf4ff',
-        active: '#f5d0fe',
-        border: '#f0abfc',
-        divider: '#fae8ff'
+        hover: '#fdf2ff',
+        active: '#fce7f3',
+        border: '#e2c5f0',
+        divider: '#f3e0fb'
       },
       text: {
-        primary: '#4a044e',
-        secondary: '#86198f',
-        muted: '#c026d3',
-        disabled: '#cbd5e1'
+        primary: '#22103a',
+        secondary: '#523873',
+        muted: '#78589e',
+        disabled: '#b59fd1'
+      },
+      shadows: {
+        sm: '3px 3px 0 rgba(91, 206, 250, 0.55)',
+        md: '5px 5px 0 rgba(244, 114, 182, 0.5)',
+        lg: '7px 7px 0 rgba(168, 85, 247, 0.45)',
+        xl: '10px 10px 0 rgba(147, 51, 234, 0.35)'
       },
       focus: {
-        ring: '0 0 0 3px rgba(217, 70, 239, 0.35)',
+        ring: '0 0 0 3px rgba(147, 51, 234, 0.35)',
         ringDanger: '0 0 0 3px rgba(239, 68, 68, 0.35)'
       },
       mask: {
-        bg: 'rgba(74, 4, 78, 0.45)'
+        bg: 'rgba(34, 16, 58, 0.45)'
       },
       scrollbar: {
-        thumb: '#c026d3',
-        thumbHover: '#a21caf',
-        track: '#faeffe',
+        thumb: '#9333ea',
+        thumbHover: '#7e22ce',
+        track: '#fdf2ff',
         size: '8px',
         radius: '9999px'
       }
@@ -1071,65 +1078,224 @@ export const prideTheme: GpThemeDefinition = extendTheme({
   dark: {
     semantic: {
       primaryScale: {
-        50: '#4a044e',
-        100: '#701a75',
-        200: '#86198f',
-        300: '#a21caf',
-        400: '#c026d3',
-        500: '#d946ef',
-        600: '#e879f9',
-        700: '#f0abfc',
-        800: '#f5d0fe',
-        900: '#fae8ff',
-        950: '#fdf4ff'
+        50: '#140d24',
+        100: '#1e1436',
+        200: '#291b4a',
+        300: '#3c256b',
+        400: '#581c87',
+        500: '#a855f7',
+        600: '#c084fc',
+        700: '#5bcefa',
+        800: '#f5a9b8',
+        900: '#f2d9ff',
+        950: '#ffffff'
       },
       primary: {
-        main: '#f0abfc',
-        text: '#4a044e',
-        hover: '#f5d0fe',
-        active: '#fae8ff',
-        light: 'rgba(217, 70, 239, 0.22)',
-        border: 'rgba(217, 70, 239, 0.45)'
+        main: '#5bcefa',
+        text: '#140d24',
+        hover: '#f5a9b8',
+        active: '#ffffff',
+        light: '#2f1a4d',
+        border: '#f5a9b8'
       },
       secondary: {
-        main: '#22d3ee',
-        text: '#083344',
-        hover: '#67e8f9',
-        active: '#a5f3fc',
-        light: 'rgba(6, 182, 212, 0.2)'
+        main: '#f5a9b8',
+        text: '#140d24',
+        hover: '#f9c2ce',
+        active: '#fce7f3',
+        light: 'rgba(245, 169, 184, 0.2)'
       },
       contrast: {
-        main: '#fdf4ff',
-        text: '#4a044e',
-        hover: '#ffffff'
+        main: '#ffffff',
+        text: '#140d24',
+        hover: '#f2d9ff'
       },
       surfaces: {
-        ground: '#130724',
-        section: '#1f0d3a',
-        card: '#29124d',
-        overlay: '#29124d',
-        hover: '#3b1a6e',
-        active: '#4f2393',
-        border: '#451f7d',
-        divider: '#451f7d'
+        ground: '#140d24',
+        section: '#1e1436',
+        card: '#1e1436',
+        overlay: '#291b4a',
+        hover: '#291b4a',
+        active: '#3b2469',
+        border: 'rgba(245, 169, 184, 0.45)',
+        divider: 'rgba(245, 169, 184, 0.25)'
       },
       text: {
-        primary: '#fdf4ff',
-        secondary: '#f5d0fe',
-        muted: '#e879f9',
-        disabled: '#64748b'
+        primary: '#ffffff',
+        secondary: '#f2d9ff',
+        muted: '#7dd3fc',
+        disabled: '#786299'
+      },
+      shadows: {
+        sm: '3px 3px 0 rgba(91, 206, 250, 0.55)',
+        md: '5px 5px 0 rgba(244, 114, 182, 0.55)',
+        lg: '7px 7px 0 rgba(192, 132, 252, 0.55)',
+        xl: '10px 10px 0 rgba(192, 132, 252, 0.45)'
       },
       focus: {
-        ring: '0 0 0 3px rgba(240, 171, 252, 0.4)',
+        ring: '0 0 0 3px rgba(91, 206, 250, 0.45)',
         ringDanger: '0 0 0 3px rgba(251, 113, 133, 0.4)'
       },
       mask: {
-        bg: 'rgba(19, 7, 36, 0.85)'
+        bg: 'rgba(20, 13, 36, 0.85)'
       },
       scrollbar: {
-        thumb: '#f0abfc',
-        thumbHover: '#e879f9',
-        track: '#1f0d3a',
+        thumb: '#5bcefa',
+        thumbHover: '#f5a9b8',
+        track: '#1e1436',
+        size: '8px',
+        radius: '9999px'
+      }
+    }
+  }
+});
+
+/**
+ * Prism — Signature Generated Pixel Pride-spectrum theme with amber gold & teal accents.
+ */
+export const prismTheme: GpThemeDefinition = extendTheme({
+  id: 'prism',
+  name: 'Prism (GP Spectrum)',
+  description:
+    'Signature Generated Pixel Pride-spectrum glassmorphism palette with midnight slate, warm amber gold, and luminous teal.',
+  primitives: {
+    borderRadius: {
+      base: '8px',
+      sm: '4px',
+      md: '10px',
+      lg: '14px',
+      full: '9999px'
+    }
+  },
+  light: {
+    semantic: {
+      primaryScale: {
+        50: '#fffbeb',
+        100: '#fef3c7',
+        200: '#fde68a',
+        300: '#fcd34d',
+        400: '#fbbf24',
+        500: '#f59e0b',
+        600: '#d97706',
+        700: '#c27803',
+        800: '#a16207',
+        900: '#78350f',
+        950: '#451a03'
+      },
+      primary: {
+        main: '#c27803',
+        text: '#ffffff',
+        hover: '#a16207',
+        active: '#854d0e',
+        light: '#fef3c7',
+        border: '#fcd34d'
+      },
+      secondary: {
+        main: '#0d9488',
+        text: '#ffffff',
+        hover: '#0f766e',
+        active: '#115e59',
+        light: '#ccfbf1'
+      },
+      contrast: {
+        main: '#111428',
+        text: '#ffffff',
+        hover: '#1e293b'
+      },
+      surfaces: {
+        ground: '#f6f7fb',
+        section: '#eef1fa',
+        card: '#ffffff',
+        overlay: '#ffffff',
+        hover: '#eef1fa',
+        active: '#e2e8f0',
+        border: 'rgba(15, 23, 42, 0.12)',
+        divider: 'rgba(15, 23, 42, 0.08)'
+      },
+      text: {
+        primary: '#111428',
+        secondary: '#334155',
+        muted: '#64748b',
+        disabled: '#94a3b8'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(194, 120, 3, 0.3)',
+        ringDanger: '0 0 0 3px rgba(239, 68, 68, 0.3)'
+      },
+      mask: {
+        bg: 'rgba(17, 20, 40, 0.45)'
+      },
+      scrollbar: {
+        thumb: '#c27803',
+        thumbHover: '#a16207',
+        track: '#eef1fa',
+        size: '8px',
+        radius: '9999px'
+      }
+    }
+  },
+  dark: {
+    semantic: {
+      primaryScale: {
+        50: '#070913',
+        100: '#0d1124',
+        200: '#11162e',
+        300: '#161c3a',
+        400: '#78350f',
+        500: '#d97706',
+        600: '#f5b74f',
+        700: '#ffd175',
+        800: '#fde68a',
+        900: '#fef3c7',
+        950: '#fffbeb'
+      },
+      primary: {
+        main: '#f5b74f',
+        text: '#070913',
+        hover: '#ffd175',
+        active: '#fde68a',
+        light: 'rgba(245, 183, 79, 0.18)',
+        border: 'rgba(245, 183, 79, 0.42)'
+      },
+      secondary: {
+        main: '#2dd4bf',
+        text: '#070913',
+        hover: '#5eead4',
+        active: '#99f6e4',
+        light: 'rgba(45, 212, 191, 0.18)'
+      },
+      contrast: {
+        main: '#f8f8fc',
+        text: '#070913',
+        hover: '#ffffff'
+      },
+      surfaces: {
+        ground: '#070913',
+        section: '#0d1124',
+        card: '#11162e',
+        overlay: '#161c3a',
+        hover: '#1b2247',
+        active: '#242d5c',
+        border: 'rgba(255, 255, 255, 0.12)',
+        divider: 'rgba(255, 255, 255, 0.08)'
+      },
+      text: {
+        primary: '#f8f8fc',
+        secondary: '#cbd5e1',
+        muted: '#94a3b8',
+        disabled: '#64748b'
+      },
+      focus: {
+        ring: '0 0 0 3px rgba(245, 183, 79, 0.35)',
+        ringDanger: '0 0 0 3px rgba(248, 113, 113, 0.35)'
+      },
+      mask: {
+        bg: 'rgba(7, 9, 19, 0.85)'
+      },
+      scrollbar: {
+        thumb: '#f5b74f',
+        thumbHover: '#ffd175',
+        track: '#0d1124',
         size: '8px',
         radius: '9999px'
       }
@@ -1370,6 +1536,8 @@ export const warmSandTheme: GpThemeDefinition = extendTheme({
 
 export const builtInThemes: GpThemeDefinition[] = [
   defaultTheme,
+  prismTheme,
+  prideTheme,
   obsidianTheme,
   slateCorporateTheme,
   warmSandTheme,
@@ -1380,7 +1548,6 @@ export const builtInThemes: GpThemeDefinition[] = [
   roseTheme,
   nordTheme,
   cyberpunkTheme,
-  prideTheme,
   highContrastDarkTheme,
   highContrastLightTheme
 ];

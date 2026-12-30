@@ -1,8 +1,10 @@
 /**
  * gp-ui All Themes Aggregator
- * Auto-generated from TypeScript Design Tokens (14 built-in themes)
+ * Auto-generated from TypeScript Design Tokens (15 built-in themes)
  */
 @import './default.css';
+@import './prism.css';
+@import './pride.css';
 @import './obsidian.css';
 @import './slate.css';
 @import './sand.css';
@@ -13,6 +15,5 @@
 @import './rose.css';
 @import './nord.css';
 @import './cyberpunk.css';
-@import './pride.css';
 @import './high-contrast-dark.css';
 @import './high-contrast-light.css';

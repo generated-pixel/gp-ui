@@ -108,26 +108,36 @@
   text-transform: uppercase;
 }
 
-.pride-flag-small {
+.pride-flag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover {
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  &.pride-flag-btn--active {
+    border-color: #5bcefa;
+    box-shadow: 0 0 0 2px rgba(245, 169, 184, 0.65);
+  }
+}
+
+.pride-flag-svg {
   width: 2rem;
-  height: 1.35rem;
+  height: auto;
+  display: block;
   border-radius: 3px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  background: linear-gradient(
-    180deg,
-    #e40303 0%,
-    #e40303 16.666%,
-    #ff8c00 16.666%,
-    #ff8c00 33.333%,
-    #ffed00 33.333%,
-    #ffed00 50%,
-    #008026 50%,
-    #008026 66.666%,
-    #004dff 66.666%,
-    #004dff 83.333%,
-    #750787 83.333%,
-    #750787 100%
-  );
 }
 
 .donation-badge {
@@ -646,9 +656,12 @@
     height: 2rem;
   }
 
-  .brand-mark__tag,
-  .pride-flag-small {
+  .brand-mark__tag {
     display: none;
+  }
+
+  .pride-flag-svg {
+    width: 1.65rem;
   }
 
   .brand-mark__name {

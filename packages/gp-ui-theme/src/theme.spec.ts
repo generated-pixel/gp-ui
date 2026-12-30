@@ -13,6 +13,8 @@ import {
   roseTheme,
   nordTheme,
   cyberpunkTheme,
+  prideTheme,
+  prismTheme,
   defaultPrimitives
 } from './index';
 
@@ -341,11 +343,17 @@ describe('TypeScript & JSON Theme Architecture', () => {
       GpThemeManager.setDensity('comfortable', false);
     });
 
-    it('should include the new obsidian, slate, and sand enterprise presets', () => {
+    it('should include the new obsidian, slate, sand, pride, and prism presets', () => {
       const ids = GpThemeManager.BUILT_IN_THEMES.map((t) => t.id);
       expect(ids).toContain('obsidian');
       expect(ids).toContain('slate');
       expect(ids).toContain('sand');
+      expect(ids).toContain('pride');
+      expect(ids).toContain('prism');
+      expect(prideTheme.light.semantic.primary.main).toBe('#9333ea');
+      expect(prideTheme.dark.semantic.primary.main).toBe('#5bcefa');
+      expect(prismTheme.light.semantic.primary.main).toBe('#c27803');
+      expect(prismTheme.dark.semantic.primary.main).toBe('#f5b74f');
     });
   });
 });
