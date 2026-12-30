@@ -19,7 +19,10 @@ import {
   exportToW3C,
   exportToUtilityConfig,
   exportToCssVariables,
-  evaluateContrast
+  evaluateContrast,
+  coreDeltaThemes,
+  deltaThemeToCss,
+  deltaThemeFromLegacy
 } from 'gp-ui-theme';
 import { GpIcon } from 'gp-ui-icons';
 import { DocCode } from '../../shared/doc-code';
@@ -57,6 +60,34 @@ export class ThemingPage implements OnInit, OnDestroy {
   protected primaryColor = signal<string>('#6366f1');
   protected borderRadius = signal<number>(6);
   protected themes = signal<GpThemeMeta[]>(GpThemeManager.getAvailableThemes());
+  protected readonly coreThemes = GpThemeManager.CORE_THEMES;
+
+  protected readonly activeDeltaCss = computed(() => {
+    const id = this.activeThemeId();
+    const coreMatch = coreDeltaThemes.find((t) => t.id === id);
+    if (coreMatch) {
+      return deltaThemeToCss(coreMatch);
+    }
+    const legacy = GpThemeManager.getThemeDefinition(id);
+    return deltaThemeToCss(deltaThemeFromLegacy(legacy, 'extended'));
+  });
+
+  protected readonly activeDeltaKb = computed(() => (this.activeDeltaCss().length / 1024).toFixed(2));
+
+  readonly deltaArchitectureCode = `/* Zero-JS CSS-first setup (~1 KB per theme, native light-dark() & @layer) */
+@import '@generatedpixel/gp-ui-theme/base.css';
+@import '@generatedpixel/gp-ui-theme/themes/pride.css';
+@import '@generatedpixel/gp-ui-theme/themes/prism.css';
+/* Optional 1.2.0 variable alias layer (remove in 2.0.0) */
+@import '@generatedpixel/gp-ui-theme/compat.css';`;
+
+  readonly ssrBootstrapCode = `import { getThemeBootstrapScript } from '@generatedpixel/gp-ui-theme';
+
+// Inject inside <head> for zero-FOUC theme/mode/density hydration
+const inlineScript = getThemeBootstrapScript({
+  defaultTheme: 'prism',
+  defaultMode: 'system'
+});`;
 
   newThemeName = 'Neon Lime';
   newThemePrimary = '#84cc16';

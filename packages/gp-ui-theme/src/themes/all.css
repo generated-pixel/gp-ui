@@ -1,11 +1,12 @@
 /**
- * gp-ui All Themes Aggregator
- * Auto-generated from TypeScript Design Tokens (15 built-in themes)
+ * gp-ui All Themes Aggregator (16 built-in delta themes)
+ * Auto-generated delta CSS from TypeScript tokens.
  */
 @import './default.css';
 @import './prism.css';
 @import './pride.css';
 @import './obsidian.css';
+@import './high-contrast.css';
 @import './slate.css';
 @import './sand.css';
 @import './ocean.css';

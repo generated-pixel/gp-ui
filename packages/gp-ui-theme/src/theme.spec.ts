@@ -15,6 +15,12 @@ import {
   cyberpunkTheme,
   prideTheme,
   prismTheme,
+  coreDeltaThemes,
+  prideDeltaTheme,
+  deltaThemeToCss,
+  createDeltaSeedTheme,
+  getThemeBootstrapScript,
+  GP_CANONICAL_TOKENS,
   defaultPrimitives
 } from './index';
 
@@ -354,6 +360,46 @@ describe('TypeScript & JSON Theme Architecture', () => {
       expect(prideTheme.dark.semantic.primary.main).toBe('#5bcefa');
       expect(prismTheme.light.semantic.primary.main).toBe('#c27803');
       expect(prismTheme.dark.semantic.primary.main).toBe('#f5b74f');
+    });
+
+    it('should compile compact v1.3.0 delta themes with light-dark() and @layer gp.theme', () => {
+      expect(coreDeltaThemes.map((t) => t.id)).toEqual([
+        'default',
+        'prism',
+        'pride',
+        'obsidian',
+        'high-contrast'
+      ]);
+
+      const prideCss = deltaThemeToCss(prideDeltaTheme);
+      expect(prideCss).toContain('@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;');
+      expect(prideCss).toContain('@layer gp.theme {');
+      expect(prideCss).toContain('light-dark(#9333ea, #5bcefa)');
+      expect(prideCss.length).toBeLessThan(2500);
+
+      const seedDelta = createDeltaSeedTheme({
+        id: 'delta-cobalt',
+        name: 'Delta Cobalt',
+        seedColor: '#2563eb'
+      });
+      const seedCss = deltaThemeToCss(seedDelta);
+      expect(seedCss).toContain("[data-gp-theme='delta-cobalt']");
+      expect(seedCss.length).toBeLessThan(2000);
+
+      GpThemeManager.applyDeltaTheme(seedDelta, false);
+      expect(GpThemeManager.getThemeName()).toBe('delta-cobalt');
+      expect(document.getElementById('gp-theme-delta-delta-cobalt')).not.toBeNull();
+    });
+
+    it('should generate a zero-FOUC SSR bootstrap script and expose canonical token manifest', () => {
+      const script = getThemeBootstrapScript({ defaultTheme: 'prism', defaultMode: 'dark' });
+      expect(script).toContain('gp-theme-name');
+      expect(script).toContain('"prism"');
+      expect(script).toContain('data-gp-theme');
+      expect(script).toContain('data-gp-mode');
+
+      expect(GP_CANONICAL_TOKENS.layers).toContain('gp.tokens');
+      expect(GP_CANONICAL_TOKENS.colors['primary']).toBe('var(--gp-color-primary)');
     });
   });
 });

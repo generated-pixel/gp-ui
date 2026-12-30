@@ -4,6 +4,25 @@
   "description": "Design Token Driven Theming System for gp-ui",
   "main": "src/index.js",
   "style": "src/index.css",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./base.css": "./src/base.css",
+    "./compat.css": "./src/compat.css",
+    "./index.css": "./src/index.css",
+    "./themes/*": "./src/themes/*",
+    "./css/*": "./src/themes/*",
+    "./tokens": {
+      "types": "./src/tokens/index.ts",
+      "default": "./src/tokens/index.ts"
+    },
+    "./schema": {
+      "types": "./src/tokens/schema.ts",
+      "default": "./src/tokens/schema.ts"
+    }
+  },
   "keywords": [
     "design-tokens",
     "theme",

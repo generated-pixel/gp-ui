@@ -9,7 +9,7 @@ const distDir = path.join(rootDir, 'dist/packages/gp-ui-theme');
 const distThemesDir = path.join(distDir, 'src/themes');
 const tempGenDir = path.join(rootDir, 'dist/.theme-gen');
 
-console.log('🎨 Compiling gp-ui-theme package and generating theme stylesheets from TypeScript tokens...');
+console.log('🎨 Compiling gp-ui-theme v1.3.0 package and generating delta theme stylesheets...');
 
 if (!fs.existsSync(srcThemesDir)) {
   fs.mkdirSync(srcThemesDir, { recursive: true });
@@ -18,13 +18,15 @@ if (!fs.existsSync(distThemesDir)) {
   fs.mkdirSync(distThemesDir, { recursive: true });
 }
 
-// Step 1: Compile token modules to CommonJS in a temporary folder so static CSS stays 100% in sync with TS tokens
+// Step 1: Compile token modules to CommonJS in a temporary folder so static CSS & manifest stay 100% in sync with TS tokens
 try {
   fs.rmSync(tempGenDir, { recursive: true, force: true });
   const program = ts.createProgram(
     [
+      path.join(srcDir, 'tokens/schema.ts'),
       path.join(srcDir, 'tokens/presets.ts'),
-      path.join(srcDir, 'tokens/compiler.ts')
+      path.join(srcDir, 'tokens/core-themes.ts'),
+      path.join(srcDir, 'tokens/delta-compiler.ts')
     ],
     {
       module: ts.ModuleKind.CommonJS,
@@ -37,20 +39,53 @@ try {
   );
   program.emit();
 
+  const { GP_CANONICAL_TOKENS } = require(path.join(tempGenDir, 'schema.js'));
   const { builtInThemes } = require(path.join(tempGenDir, 'presets.js'));
-  const { themeToCss } = require(path.join(tempGenDir, 'compiler.js'));
+  const { coreDeltaThemes } = require(path.join(tempGenDir, 'core-themes.js'));
+  const { deltaThemeToCss, deltaThemeFromLegacy } = require(path.join(tempGenDir, 'delta-compiler.js'));
 
-  const imports = [];
-  for (const theme of builtInThemes) {
-    const css = themeToCss(theme, { includeComponentTokens: false });
-    const cssFile = `${theme.id}.css`;
+  const coreMap = new Map(coreDeltaThemes.map((t) => [t.id, t]));
+  const writtenIds = new Set();
+  const coreImports = [];
+  const allImports = [];
+
+  // 1a. Emit curated core delta themes (~1-2 KB each)
+  for (const delta of coreDeltaThemes) {
+    const css = deltaThemeToCss(delta);
+    const cssFile = `${delta.id}.css`;
     fs.writeFileSync(path.join(srcThemesDir, cssFile), css, 'utf8');
-    imports.push(`@import './${cssFile}';`);
+    writtenIds.add(delta.id);
+    coreImports.push(`@import './${cssFile}';`);
+    allImports.push(`@import './${cssFile}';`);
   }
 
-  const allCss = `/**\n * gp-ui All Themes Aggregator\n * Auto-generated from TypeScript Design Tokens (${builtInThemes.length} built-in themes)\n */\n${imports.join('\n')}\n`;
+  // 1b. Emit extended presets as compact delta CSS (~1 KB each)
+  for (const legacy of builtInThemes) {
+    if (writtenIds.has(legacy.id)) {
+      continue;
+    }
+    const delta = coreMap.get(legacy.id) || deltaThemeFromLegacy(legacy, 'extended');
+    const css = deltaThemeToCss(delta);
+    const cssFile = `${delta.id}.css`;
+    fs.writeFileSync(path.join(srcThemesDir, cssFile), css, 'utf8');
+    writtenIds.add(delta.id);
+    allImports.push(`@import './${cssFile}';`);
+  }
+
+  const coreCss = `/**\n * gp-ui Core Themes Aggregator (${coreDeltaThemes.length} curated core themes)\n * Auto-generated delta CSS from TypeScript tokens.\n */\n${coreImports.join('\n')}\n`;
+  fs.writeFileSync(path.join(srcThemesDir, 'core.css'), coreCss, 'utf8');
+
+  const allCss = `/**\n * gp-ui All Themes Aggregator (${writtenIds.size} built-in delta themes)\n * Auto-generated delta CSS from TypeScript tokens.\n */\n${allImports.join('\n')}\n`;
   fs.writeFileSync(path.join(srcThemesDir, 'all.css'), allCss, 'utf8');
-  console.log(`  ✓ Generated ${builtInThemes.length} theme CSS files + all.css from TS tokens.`);
+
+  // 1c. Emit canonical token manifest JSON for @generatedpixel/gp-css & external tooling
+  fs.writeFileSync(
+    path.join(srcDir, 'tokens-manifest.json'),
+    JSON.stringify(GP_CANONICAL_TOKENS, null, 2) + '\n',
+    'utf8'
+  );
+
+  console.log(`  ✓ Generated ${writtenIds.size} delta theme CSS files (~1-2 KB each), core.css, all.css & tokens-manifest.json.`);
 } finally {
   fs.rmSync(tempGenDir, { recursive: true, force: true });
 }

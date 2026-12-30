@@ -1,95 +1,149 @@
 /**
- * gp-ui Global Styles, Reset, Utilities & Keyframes
+ * @generatedpixel/gp-ui-theme v1.3.0 — Entry Stylesheet
+ * Imports CSS-first base tokens (`base.css`), 1.2.0 backwards-compatibility aliases (`compat.css`),
+ * and shared helper animations/utilities under the unified `@layer` cascade.
  */
+@import './base.css';
+@import './compat.css';
 @import './themes/default.css';
 
-/* Box Sizing & Typography */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@layer gp.components {
+  /* Sibling gap between adjacent buttons (kept in gp.components so utilities can override) */
+  button + button,
+  gp-button + gp-button,
+  gp-button + button,
+  button + gp-button,
+  .gp-button + .gp-button {
+    margin-inline-start: var(--gp-button-gap, 0.5rem);
+  }
+
+  .gp-button-group > button + button,
+  .gp-button-group > gp-button + gp-button,
+  .gp-button-group > gp-button + button,
+  .gp-button-group > button + gp-button,
+  .gp-button-group > .gp-button + .gp-button {
+    margin-inline-start: -1px;
+  }
+
+  /* Ripple Effect */
+  .gp-ink {
+    display: block;
+    position: absolute;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 100%;
+    transform: scale(0);
+    pointer-events: none;
+  }
+
+  .gp-ink-active {
+    animation: gp-ripple 0.55s linear;
+  }
+
+  /* Tooltip */
+  .gp-tooltip {
+    position: absolute;
+    padding: 0.375rem 0.75rem;
+    background-color: var(--gp-color-contrast);
+    color: var(--gp-color-contrast-text);
+    font-size: var(--gp-text-xs);
+    font-weight: 500;
+    border-radius: var(--gp-radius-md);
+    box-shadow: var(--gp-shadow-md);
+    pointer-events: none;
+    animation: gp-fade-in var(--gp-duration-fast) ease-out;
+    white-space: nowrap;
+  }
+
+  /* Scrollbar Theming */
+  :root,
+  * {
+    scrollbar-color: var(--gp-scrollbar-thumb) var(--gp-scrollbar-track);
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    width: var(--gp-scrollbar-size);
+    height: var(--gp-scrollbar-size);
+  }
+
+  ::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-track {
+    background: var(--gp-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--gp-scrollbar-thumb);
+    border-radius: var(--gp-scrollbar-radius);
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--gp-scrollbar-thumb-hover);
+  }
 }
 
-body {
-  margin: 0;
-  font-family: var(
-    --gp-font-family,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif
-  );
-  font-size: var(--gp-font-size-base, 1rem);
-  color: var(--gp-text-color, #1e293b);
-  background-color: var(--gp-surface-ground, #f8fafc);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition:
-    background-color var(--gp-transition-duration, 150ms) ease,
-    color var(--gp-transition-duration, 150ms) ease;
-}
+@layer gp.utilities {
+  .gp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
 
-/* Base Form Control & Link Reset */
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-}
+  .gp-unselectable {
+    user-select: none;
+    -webkit-user-select: none;
+  }
 
-button {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-  text-align: center;
-}
+  .gp-flex {
+    display: flex;
+  }
 
-/* Sibling gap between adjacent buttons by default */
-button + button,
-gp-button + gp-button,
-gp-button + button,
-button + gp-button,
-.gp-button + .gp-button {
-  margin-inline-start: var(--gp-button-gap, 0.5rem);
-}
+  .gp-flex-column {
+    display: flex;
+    flex-direction: column;
+  }
 
-.gp-button-group > button + button,
-.gp-button-group > gp-button + gp-button,
-.gp-button-group > gp-button + button,
-.gp-button-group > button + gp-button,
-.gp-button-group > .gp-button + .gp-button {
-  margin-inline-start: -1px;
-}
+  .gp-items-center {
+    align-items: center;
+  }
 
-a,
-a:visited {
-  color: var(--gp-primary, #38bdf8);
-  text-decoration: none;
-}
+  .gp-justify-between {
+    justify-content: space-between;
+  }
 
-a:hover,
-a:focus-visible {
-  color: var(--gp-primary-hover, #0284c7);
-}
+  .gp-gap-2 {
+    gap: var(--gp-space-2);
+  }
 
-/* Ripple Effect Styles */
-.gp-ink {
-  display: block;
-  position: absolute;
-  background: rgba(255, 255, 255, 0.45);
-  border-radius: 100%;
-  transform: scale(0);
-  pointer-events: none;
-}
+  .gp-gap-4 {
+    gap: var(--gp-space-4);
+  }
 
-.gp-ink-active {
-  animation: gp-ripple 0.55s linear;
+  .gp-w-full {
+    width: 100%;
+  }
+
+  [dir='rtl'] {
+    direction: rtl;
+    text-align: right;
+  }
+
+  .gp-scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .gp-scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes gp-ripple {
@@ -99,22 +153,6 @@ a:focus-visible {
   }
 }
 
-/* Tooltip Styles */
-.gp-tooltip {
-  position: absolute;
-  padding: 0.375rem 0.75rem;
-  background-color: var(--gp-contrast, #0f172a);
-  color: var(--gp-contrast-text, #ffffff);
-  font-size: var(--gp-font-size-xs, 0.75rem);
-  font-weight: 500;
-  border-radius: var(--gp-border-radius, 6px);
-  box-shadow: var(--gp-shadow-md);
-  pointer-events: none;
-  animation: gp-fade-in 0.15s ease-out;
-  white-space: nowrap;
-}
-
-/* Animations */
 @keyframes gp-fade-in {
   from {
     opacity: 0;
@@ -170,95 +208,4 @@ a:focus-visible {
   100% {
     background-position: 200% 0;
   }
-}
-
-/* Utility classes */
-.gp-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-.gp-unselectable {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.gp-flex {
-  display: flex;
-}
-
-.gp-flex-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.gp-items-center {
-  align-items: center;
-}
-
-.gp-justify-between {
-  justify-content: space-between;
-}
-
-.gp-gap-2 {
-  gap: 0.5rem;
-}
-
-.gp-gap-4 {
-  gap: 1rem;
-}
-
-.gp-w-full {
-  width: 100%;
-}
-
-/* RTL Support */
-[dir='rtl'] {
-  direction: rtl;
-  text-align: right;
-}
-
-/* Scrollbar Theming Engine */
-:root,
-* {
-  scrollbar-color: var(--gp-scrollbar-thumb, rgba(100, 116, 139, 0.32)) var(--gp-scrollbar-track, transparent);
-  scrollbar-width: thin;
-}
-
-::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  width: var(--gp-scrollbar-size, 8px);
-  height: var(--gp-scrollbar-size, 8px);
-}
-
-::-webkit-scrollbar-track,
-*::-webkit-scrollbar-track {
-  background: var(--gp-scrollbar-track, transparent);
-}
-
-::-webkit-scrollbar-thumb,
-*::-webkit-scrollbar-thumb {
-  background-color: var(--gp-scrollbar-thumb, rgba(100, 116, 139, 0.32));
-  border-radius: var(--gp-scrollbar-radius, 4px);
-}
-
-::-webkit-scrollbar-thumb:hover,
-*::-webkit-scrollbar-thumb:hover {
-  background-color: var(--gp-scrollbar-thumb-hover, rgba(100, 116, 139, 0.55));
-}
-
-/* Scrollbar Utility Classes */
-.gp-scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.gp-scrollbar-none::-webkit-scrollbar {
-  display: none;
 }

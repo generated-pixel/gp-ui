@@ -1,0 +1,214 @@
+/**
+ * @generatedpixel/gp-ui-theme v1.3.0 — CSS-First Base Token Engine
+ * Uses native CSS `@layer`, `light-dark()`, `oklch()`, and `color-mix()` for zero-JS theming
+ * and scoped sub-theming across light & dark color schemes.
+ */
+@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+
+@layer gp.tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* --- 1. Core Theme Seed Tokens (override these in delta themes) --- */
+    --gp-color-primary: light-dark(#4f46e5, #818cf8);
+    --gp-color-primary-text: light-dark(#ffffff, #0f172a);
+    --gp-color-secondary: light-dark(#0ea5e9, #38bdf8);
+    --gp-color-secondary-text: light-dark(#ffffff, #082f49);
+
+    --gp-color-bg: light-dark(#f8fafc, #0b0f19);
+    --gp-color-surface: light-dark(#ffffff, #151c2c);
+    --gp-color-surface-raised: light-dark(#f1f5f9, #111827);
+    --gp-color-surface-overlay: light-dark(#ffffff, #1e293b);
+
+    --gp-color-text: light-dark(#1e293b, #f8fafc);
+    --gp-color-text-secondary: light-dark(#475569, #cbd5e1);
+    --gp-color-text-muted: light-dark(#64748b, #94a3b8);
+    --gp-color-text-disabled: light-dark(#94a3b8, #64748b);
+
+    --gp-color-border: light-dark(#e2e8f0, #2a3548);
+    --gp-color-divider: light-dark(#e2e8f0, #1f2937);
+
+    --gp-color-contrast: light-dark(#0f172a, #f8fafc);
+    --gp-color-contrast-text: light-dark(#ffffff, #0f172a);
+
+    /* Semantic Status Colors */
+    --gp-color-success: light-dark(#16a34a, #4ade80);
+    --gp-color-success-text: light-dark(#ffffff, #052e16);
+    --gp-color-warning: light-dark(#d97706, #fbbf24);
+    --gp-color-warning-text: light-dark(#ffffff, #451a03);
+    --gp-color-danger: light-dark(#dc2626, #f87171);
+    --gp-color-danger-text: light-dark(#ffffff, #450a0a);
+    --gp-color-info: light-dark(#0284c7, #38bdf8);
+    --gp-color-info-text: light-dark(#ffffff, #082f49);
+
+    /* --- 2. CSS-Native Derived States (automatically react to any theme or scoped override) --- */
+    --gp-color-primary-hover: color-mix(in oklch, var(--gp-color-primary) 88%, var(--gp-color-text));
+    --gp-color-primary-active: color-mix(in oklch, var(--gp-color-primary) 78%, var(--gp-color-text));
+    --gp-color-primary-subtle: color-mix(in oklch, var(--gp-color-primary) 13%, transparent);
+    --gp-color-primary-border: color-mix(in oklch, var(--gp-color-primary) 38%, transparent);
+
+    --gp-color-secondary-hover: color-mix(in oklch, var(--gp-color-secondary) 88%, var(--gp-color-text));
+    --gp-color-secondary-active: color-mix(in oklch, var(--gp-color-secondary) 78%, var(--gp-color-text));
+    --gp-color-secondary-subtle: color-mix(in oklch, var(--gp-color-secondary) 14%, transparent);
+
+    --gp-color-surface-hover: color-mix(in oklch, var(--gp-color-text) 5%, var(--gp-color-surface));
+    --gp-color-surface-active: color-mix(in oklch, var(--gp-color-text) 10%, var(--gp-color-surface));
+
+    --gp-color-success-subtle: color-mix(in oklch, var(--gp-color-success) 14%, transparent);
+    --gp-color-warning-subtle: color-mix(in oklch, var(--gp-color-warning) 16%, transparent);
+    --gp-color-danger-subtle: color-mix(in oklch, var(--gp-color-danger) 14%, transparent);
+    --gp-color-info-subtle: color-mix(in oklch, var(--gp-color-info) 14%, transparent);
+
+    --gp-color-mask: light-dark(rgba(15, 23, 42, 0.45), rgba(2, 6, 23, 0.72));
+
+    /* Surface Elevation Tiers */
+    --gp-surface-0: var(--gp-color-bg);
+    --gp-surface-1: var(--gp-color-surface-raised);
+    --gp-surface-2: var(--gp-color-surface);
+    --gp-surface-3: var(--gp-color-surface-overlay);
+    --gp-surface-4: var(--gp-color-surface-hover);
+
+    /* --- 3. Typography, Spacing, Radii, Shadows, Motion & Z-Index --- */
+    --gp-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --gp-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --gp-font-heading: var(--gp-font-sans);
+
+    --gp-text-xs: 0.75rem;
+    --gp-text-sm: 0.875rem;
+    --gp-text-base: 1rem;
+    --gp-text-lg: 1.125rem;
+    --gp-text-xl: 1.25rem;
+    --gp-text-2xl: 1.5rem;
+    --gp-text-3xl: 1.875rem;
+    --gp-text-4xl: 2.25rem;
+
+    --gp-space-1: 0.25rem;
+    --gp-space-2: 0.5rem;
+    --gp-space-3: 0.75rem;
+    --gp-space-4: 1rem;
+    --gp-space-5: 1.25rem;
+    --gp-space-6: 1.5rem;
+    --gp-space-8: 2rem;
+    --gp-space-10: 2.5rem;
+    --gp-space-12: 3rem;
+
+    --gp-radius-xs: 2px;
+    --gp-radius-sm: 4px;
+    --gp-radius-md: 6px;
+    --gp-radius-lg: 10px;
+    --gp-radius-xl: 14px;
+    --gp-radius-full: 9999px;
+
+    --gp-shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35));
+    --gp-shadow-md: light-dark(0 4px 12px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(0, 0, 0, 0.45));
+    --gp-shadow-lg: light-dark(0 12px 28px rgba(15, 23, 42, 0.12), 0 16px 36px rgba(0, 0, 0, 0.55));
+    --gp-shadow-xl: light-dark(0 20px 44px rgba(15, 23, 42, 0.16), 0 24px 52px rgba(0, 0, 0, 0.65));
+
+    --gp-focus-ring: 0 0 0 3px color-mix(in oklch, var(--gp-color-primary) 35%, transparent);
+    --gp-focus-ring-danger: 0 0 0 3px color-mix(in oklch, var(--gp-color-danger) 35%, transparent);
+
+    --gp-duration-instant: 75ms;
+    --gp-duration-fast: 120ms;
+    --gp-duration-normal: 180ms;
+    --gp-duration-slow: 300ms;
+    --gp-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --gp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --gp-z-dropdown: 1000;
+    --gp-z-sticky: 1020;
+    --gp-z-overlay: 1030;
+    --gp-z-modal: 1050;
+    --gp-z-popover: 1060;
+    --gp-z-toast: 1080;
+    --gp-z-tooltip: 1100;
+
+    /* Density Scale */
+    --gp-density-scale: 1;
+    --gp-control-height-sm: calc(2rem * var(--gp-density-scale));
+    --gp-control-height-md: calc(2.5rem * var(--gp-density-scale));
+    --gp-control-height-lg: calc(3rem * var(--gp-density-scale));
+    --gp-control-padding-x: calc(0.875rem * var(--gp-density-scale));
+    --gp-control-padding-y: calc(0.5rem * var(--gp-density-scale));
+
+    /* Scrollbar */
+    --gp-scrollbar-thumb: color-mix(in oklch, var(--gp-color-text) 24%, transparent);
+    --gp-scrollbar-thumb-hover: color-mix(in oklch, var(--gp-color-text) 40%, transparent);
+    --gp-scrollbar-track: transparent;
+    --gp-scrollbar-size: 8px;
+    --gp-scrollbar-radius: 9999px;
+  }
+
+  /* Native scoped light/dark switching anywhere in the DOM */
+  :root[data-gp-mode='light'],
+  [data-gp-mode='light'],
+  .gp-light {
+    color-scheme: light;
+  }
+
+  :root[data-gp-mode='dark'],
+  [data-gp-mode='dark'],
+  .gp-dark {
+    color-scheme: dark;
+  }
+
+  /* Density Modifiers (work globally on :root or scoped on any container) */
+  [data-gp-density='compact'] {
+    --gp-density-scale: 0.85;
+  }
+
+  [data-gp-density='comfortable'] {
+    --gp-density-scale: 1;
+  }
+
+  [data-gp-density='spacious'] {
+    --gp-density-scale: 1.15;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --gp-duration-instant: 0.01ms;
+      --gp-duration-fast: 0.01ms;
+      --gp-duration-normal: 0.01ms;
+      --gp-duration-slow: 0.01ms;
+    }
+  }
+}
+
+@layer gp.reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--gp-font-sans);
+    font-size: var(--gp-text-base);
+    color: var(--gp-color-text);
+    background-color: var(--gp-color-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+
+  a,
+  a:visited {
+    color: var(--gp-color-primary);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--gp-color-primary-hover);
+  }
+}

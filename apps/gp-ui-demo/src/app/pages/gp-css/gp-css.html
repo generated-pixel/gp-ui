@@ -15,6 +15,17 @@
   </section>
 
   <section class="gp-css-page__section">
+    <h2 class="gp-css-page__section-title">CSS-First <code>@theme</code> &amp; Build Plugins (v1.3.0)</h2>
+    <p class="gp-css-page__section-desc">
+      Define custom design tokens directly in CSS with <code>@theme</code> to automatically register utilities
+      (<code>bg-brand</code>, <code>p-card</code>, <code>rounded-pill</code>) and emit CSS variables into
+      <code>@layer gp.tokens</code>. Integrate natively with Angular, Vite, or PostCSS using the zero-dependency plugins.
+    </p>
+    <doc-code [code]="cssFirstThemeCode" language="css" />
+    <doc-code [code]="pluginsCode" language="typescript" />
+  </section>
+
+  <section class="gp-css-page__section">
     <h2 class="gp-css-page__section-title">Directives</h2>
     <p class="gp-css-page__section-desc">
       Directives inject theme variables, base styles, component helpers, and the utilities discovered from application
@@ -87,7 +98,9 @@
     <doc-code [code]="variantsCode" language="html" />
     <div class="gp-css-page__variant-list">
       <code>sm:</code><code>md:</code><code>lg:</code><code>xl:</code><code>2xl:</code> <code>hover:</code
-      ><code>focus:</code><code>active:</code><code>disabled:</code><code>group-hover:</code><code>dark:</code>
+      ><code>focus:</code><code>active:</code><code>disabled:</code><code>group-hover:</code><code>dark:</code
+      ><code>rtl:</code><code>compact:</code><code>spacious:</code><code>starting:</code><code>@md:</code
+      ><code>bg-primary/20</code><code>ps-4</code><code>me-2</code>
     </div>
   </section>
 

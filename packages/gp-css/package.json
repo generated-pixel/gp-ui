@@ -5,6 +5,20 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./postcss": {
+      "types": "./dist/plugins/postcss.d.ts",
+      "default": "./dist/plugins/postcss.js"
+    },
+    "./vite": {
+      "types": "./dist/plugins/vite.d.ts",
+      "default": "./dist/plugins/vite.js"
+    }
+  },
   "bin": {
     "gp-css": "./bin/gp-css.js"
   },

@@ -3,6 +3,7 @@ import type { ScanOptions } from './scanner.js';
 import { GpCssGenerator } from './generator.js';
 import type { GeneratorOptions, GeneratedRule } from './generator.js';
 import { processDirectives } from './directives.js';
+import { extractThemeDirective } from './theme-directive.js';
 import { defaultTokens } from '../tokens/default-tokens.js';
 import type { GpThemeTokens } from '../tokens/default-tokens.js';
 import { GpCssPlugin } from './plugins.js';
@@ -25,7 +26,10 @@ export interface CompileResult {
 }
 
 export function compile(config: CompileConfig = {}): CompileResult {
-  const tokens = config.tokens || defaultTokens;
+  const baseTokens = config.tokens || defaultTokens;
+  const rawInputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
+  const themeExtraction = extractThemeDirective(rawInputCss, baseTokens, Boolean(config.useLayer));
+  const tokens = themeExtraction.tokens;
   const generator = new GpCssGenerator({ tokens, prefix: config.prefix });
   const candidates = new Set<string>();
 
@@ -96,9 +100,8 @@ export function compile(config: CompileConfig = {}): CompileResult {
     utilitiesCss += `\n@container ${containerQuery} {\n` + rules.map((r) => `  ${r.cssText}`).join('\n') + '\n}';
   }
 
-  const inputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
   const { css: finalCss, hasUtilitiesDirective } = processDirectives(
-    inputCss,
+    themeExtraction.css,
     generator,
     utilitiesCss,
     tokens,

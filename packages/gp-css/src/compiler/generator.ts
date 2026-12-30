@@ -51,6 +51,7 @@ export class GpCssGenerator {
 
     let mediaQuery: string | undefined = undefined;
     let containerQuery: string | undefined = undefined;
+    let startingStyle = false;
     const pseudoClasses: string[] = [];
     const selectorPrefixes: string[] = [];
 
@@ -96,6 +97,8 @@ export class GpCssGenerator {
         selectorPrefixes.push('[data-gp-density="compact"]');
       } else if (mod === 'spacious') {
         selectorPrefixes.push('[data-gp-density="spacious"]');
+      } else if (mod === 'starting') {
+        startingStyle = true;
       }
     }
 
@@ -107,7 +110,8 @@ export class GpCssGenerator {
       selector += pseudoClasses.join('');
     }
 
-    const cssText = `${selector} { ${baseCss} }`;
+    const rawRule = `${selector} { ${baseCss} }`;
+    const cssText = startingStyle ? `@starting-style { ${rawRule} }` : rawRule;
 
     return {
       className: candidate,
@@ -348,6 +352,8 @@ export class GpCssGenerator {
       pr: ['padding-right'],
       pb: ['padding-bottom'],
       pl: ['padding-left'],
+      ps: ['padding-inline-start'],
+      pe: ['padding-inline-end'],
       m: ['margin'],
       mx: ['margin-left', 'margin-right'],
       my: ['margin-top', 'margin-bottom'],
@@ -355,6 +361,8 @@ export class GpCssGenerator {
       mr: ['margin-right'],
       mb: ['margin-bottom'],
       ml: ['margin-left'],
+      ms: ['margin-inline-start'],
+      me: ['margin-inline-end'],
       gap: ['gap'],
       'gap-x': ['column-gap'],
       'gap-y': ['row-gap']
@@ -634,6 +642,19 @@ export class GpCssGenerator {
     if (tokenDict[key]) {
       const tokenVal = tokenDict[key];
       return isValidCssValue(tokenVal) ? tokenVal : null;
+    }
+
+    // Native CSS color-mix() opacity modifier support (e.g. bg-primary/20, border-danger/40)
+    if (tokenDict === this.tokens.colors && key.includes('/')) {
+      const slashIdx = key.lastIndexOf('/');
+      const baseColorKey = key.slice(0, slashIdx);
+      const opacityPart = key.slice(slashIdx + 1);
+      if (/^(100|[1-9]?[0-9])$/.test(opacityPart) && tokenDict[baseColorKey]) {
+        const baseColor = tokenDict[baseColorKey];
+        if (isValidCssValue(baseColor)) {
+          return `color-mix(in oklch, ${baseColor} ${opacityPart}%, transparent)`;
+        }
+      }
     }
 
     if (key.startsWith('[') && key.endsWith(']')) {

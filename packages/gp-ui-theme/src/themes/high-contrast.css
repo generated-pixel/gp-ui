@@ -1,0 +1,21 @@
+/* @generatedpixel/gp-ui-theme — High Contrast (WCAG AAA) (high-contrast) [delta CSS] */
+@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.theme {
+  [data-gp-theme='high-contrast'] {
+    --gp-color-primary: light-dark(#0000cc, #ffff00);
+    --gp-color-primary-text: light-dark(#ffffff, #000000);
+    --gp-color-secondary: light-dark(#005a32, #00ffff);
+    --gp-color-secondary-text: light-dark(#ffffff, #000000);
+    --gp-color-bg: light-dark(#ffffff, #000000);
+    --gp-color-surface: light-dark(#ffffff, #0a0a0a);
+    --gp-color-surface-raised: light-dark(#f5f5f5, #141414);
+    --gp-color-surface-overlay: light-dark(#ffffff, #1a1a1a);
+    --gp-color-text: light-dark(#000000, #ffffff);
+    --gp-color-text-secondary: light-dark(#1a1a1a, #f0f0f0);
+    --gp-color-text-muted: light-dark(#333333, #d4d4d4);
+    --gp-color-border: light-dark(#000000, #ffffff);
+    --gp-color-contrast: light-dark(#000000, #ffffff);
+    --gp-color-contrast-text: light-dark(#ffffff, #000000);
+    --gp-focus-ring: light-dark(0 0 0 3px #0000cc, 0 0 0 3px #ffff00);
+  }
+}

@@ -12,6 +12,32 @@ import { DocCode } from '../../shared/doc-code';
 export class GpCssPage {
   readonly installCode = 'npm install --save-dev @generatedpixel/gp-css';
 
+  readonly cssFirstThemeCode = `/* src/styles.css — CSS-first @theme config (v1.3.0) */
+@import '@generatedpixel/gp-ui-theme/base.css';
+
+@theme {
+  --color-brand: oklch(0.62 0.22 295);
+  --spacing-card: 1.75rem;
+  --radius-pill: 9999px;
+}
+
+@gp-css utilities;`;
+
+  readonly pluginsCode = `// postcss.config.mjs (Angular / Webpack / PostCSS)
+import gpCssPostcssPlugin from '@generatedpixel/gp-css/postcss';
+
+export default {
+  plugins: [gpCssPostcssPlugin({ contentDirs: ['src'], useLayer: true })]
+};
+
+// vite.config.ts (Vite)
+import { defineConfig } from 'vite';
+import gpCssVitePlugin from '@generatedpixel/gp-css/vite';
+
+export default defineConfig({
+  plugins: [gpCssVitePlugin({ contentDirs: ['src'], useLayer: true })]
+});`;
+
   readonly directivesCode = `/* src/styles.css */
 @gp-css theme;
 @gp-css base;

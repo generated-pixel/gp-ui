@@ -1,0 +1,83 @@
+/**
+ * @generatedpixel/gp-ui-theme v1.3.0 — Backwards Compatibility Alias Layer
+ * Maps deprecated 1.2.0 `--gp-*` CSS variables to the canonical 1.3.0 token namespace.
+ * Scheduled for removal in 2.0.0.
+ */
+@layer gp.compat {
+  :root,
+  [data-gp-theme] {
+    /* Primary & Secondary */
+    --gp-primary: var(--gp-color-primary);
+    --gp-primary-text: var(--gp-color-primary-text);
+    --gp-primary-hover: var(--gp-color-primary-hover);
+    --gp-primary-active: var(--gp-color-primary-active);
+    --gp-primary-light: var(--gp-color-primary-subtle);
+    --gp-primary-border: var(--gp-color-primary-border);
+
+    --gp-secondary: var(--gp-color-secondary);
+    --gp-secondary-text: var(--gp-color-secondary-text);
+    --gp-secondary-hover: var(--gp-color-secondary-hover);
+    --gp-secondary-active: var(--gp-color-secondary-active);
+    --gp-secondary-light: var(--gp-color-secondary-subtle);
+
+    --gp-contrast: var(--gp-color-contrast);
+    --gp-contrast-text: var(--gp-color-contrast-text);
+
+    /* Surfaces */
+    --gp-surface-ground: var(--gp-color-bg);
+    --gp-surface-section: var(--gp-color-surface-raised);
+    --gp-surface-card: var(--gp-color-surface);
+    --gp-surface-overlay: var(--gp-color-surface-overlay);
+    --gp-surface-hover: var(--gp-color-surface-hover);
+    --gp-surface-active: var(--gp-color-surface-active);
+    --gp-surface-border: var(--gp-color-border);
+    --gp-surface-divider: var(--gp-color-divider);
+
+    /* Text */
+    --gp-text-color: var(--gp-color-text);
+    --gp-text-color-secondary: var(--gp-color-text-secondary);
+    --gp-text-color-muted: var(--gp-color-text-muted);
+    --gp-text-color-disabled: var(--gp-color-text-disabled);
+
+    /* Status */
+    --gp-success: var(--gp-color-success);
+    --gp-success-text: var(--gp-color-success-text);
+    --gp-success-light: var(--gp-color-success-subtle);
+    --gp-warning: var(--gp-color-warning);
+    --gp-warning-text: var(--gp-color-warning-text);
+    --gp-warning-light: var(--gp-color-warning-subtle);
+    --gp-danger: var(--gp-color-danger);
+    --gp-danger-text: var(--gp-color-danger-text);
+    --gp-danger-light: var(--gp-color-danger-subtle);
+    --gp-info: var(--gp-color-info);
+    --gp-info-text: var(--gp-color-info-text);
+    --gp-info-light: var(--gp-color-info-subtle);
+
+    /* Mask, Typography, Radii, Motion */
+    --gp-mask-bg: var(--gp-color-mask);
+    --gp-font-family: var(--gp-font-sans);
+    --gp-font-size-xs: var(--gp-text-xs);
+    --gp-font-size-sm: var(--gp-text-sm);
+    --gp-font-size-base: var(--gp-text-base);
+    --gp-font-size-lg: var(--gp-text-lg);
+    --gp-font-size-xl: var(--gp-text-xl);
+    --gp-border-radius: var(--gp-radius-md);
+    --gp-border-radius-sm: var(--gp-radius-sm);
+    --gp-border-radius-md: var(--gp-radius-md);
+    --gp-border-radius-lg: var(--gp-radius-lg);
+    --gp-border-radius-full: var(--gp-radius-full);
+    --gp-transition-duration: var(--gp-duration-normal);
+
+    /* Common Component Defaults */
+    --gp-button-height: var(--gp-control-height-md);
+    --gp-button-padding-x: var(--gp-control-padding-x);
+    --gp-button-padding-y: var(--gp-control-padding-y);
+    --gp-input-bg: var(--gp-color-surface);
+    --gp-input-border: var(--gp-color-border);
+    --gp-input-border-hover: color-mix(in oklch, var(--gp-color-text) 28%, transparent);
+    --gp-input-border-focus: var(--gp-color-primary);
+    --gp-input-height: var(--gp-control-height-md);
+    --gp-input-padding-x: var(--gp-control-padding-x);
+    --gp-input-padding-y: var(--gp-control-padding-y);
+  }
+}

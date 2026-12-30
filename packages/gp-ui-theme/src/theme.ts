@@ -15,18 +15,25 @@ import {
   GpThemeTokens
 } from './tokens/types';
 import { builtInThemes, defaultTheme } from './tokens/presets';
+import { coreDeltaThemes } from './tokens/core-themes';
+import { deltaThemeToCss } from './tokens/delta-compiler';
+import { GpDeltaThemeDefinition } from './tokens/schema';
 import { baseTheme } from './tokens/base-theme';
 import { extendTheme, themeToCss, flattenComponentTokens } from './tokens/compiler';
 import { createThemeFromSeed, GpSeedThemeOptions } from './tokens/oklch';
 
 export * from './tokens/types';
+export * from './tokens/schema';
 export * from './tokens/primitives';
 export * from './tokens/base-theme';
 export * from './tokens/compiler';
+export * from './tokens/delta-compiler';
+export * from './tokens/core-themes';
 export * from './tokens/presets';
 export * from './tokens/contrast';
 export * from './tokens/oklch';
 export * from './tokens/export';
+export * from './tokens/ssr';
 
 export class GpThemeManager {
   private static currentTheme = 'default';
@@ -37,6 +44,19 @@ export class GpThemeManager {
   private static initialized = false;
   private static listeners: Set<(state: GpThemeState) => void> = new Set();
   private static registeredDefinitions: Map<string, GpThemeDefinition> = new Map();
+
+  /**
+   * Curated v1.3.0 core themes (compact delta format)
+   */
+  public static readonly CORE_THEMES: GpThemeMeta[] = coreDeltaThemes.map((t) => ({
+    id: t.id,
+    name: t.name,
+    description: t.description,
+    primaryColor: t.palette.primary.light,
+    accentColor: t.palette.primary.dark,
+    lightSurface: t.palette.bg.light,
+    darkSurface: t.palette.bg.dark
+  }));
 
   /**
    * Built-in themes mapped to metadata
@@ -231,6 +251,60 @@ export class GpThemeManager {
     const activeTheme = GpThemeManager.getThemeDefinition(GpThemeManager.currentTheme);
     if (activeTheme.id !== defaultTheme.id) {
       GpThemeManager.injectTheme(activeTheme);
+    }
+  }
+
+  /**
+   * Injects and activates a compact v1.3.0 `GpDeltaThemeDefinition` (~1–2 KB CSS).
+   * Supports optional View Transitions API smooth switching with `prefers-reduced-motion` guard.
+   */
+  public static applyDeltaTheme(
+    delta: GpDeltaThemeDefinition,
+    persist = true,
+    useViewTransition = false
+  ): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    let styleEl = document.getElementById(`gp-theme-delta-${delta.id}`) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = `gp-theme-delta-${delta.id}`;
+      styleEl.setAttribute('data-gp-theme-delta', delta.id);
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = deltaThemeToCss(delta, { inlineCompatAliases: true });
+
+    const commit = () => {
+      GpThemeManager.currentTheme = delta.id;
+      if (persist && typeof localStorage !== 'undefined') {
+        localStorage.setItem('gp-theme-name', delta.id);
+      }
+      document.documentElement.setAttribute('data-gp-theme', delta.id);
+      const state = GpThemeManager.getState();
+      GpThemeManager.listeners.forEach((listener) => {
+        try {
+          listener(state);
+        } catch (err) {
+          console.error('Error in theme listener:', err);
+        }
+      });
+    };
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const docWithTransition = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+
+    if (useViewTransition && !prefersReducedMotion && typeof docWithTransition.startViewTransition === 'function') {
+      docWithTransition.startViewTransition(commit);
+    } else {
+      commit();
     }
   }
 
