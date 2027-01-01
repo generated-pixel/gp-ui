@@ -3,9 +3,11 @@ import {
   GpAnalyticsCatalog,
   GpAnalyticsDesigner,
   GpAnalyticsFilter,
+  GpAnalyticsSerializer,
   GpAnalyticsWidget,
   GpAnalyticsWidgetDefinition,
-  GpDashboardDesigner
+  GpDashboardDesigner,
+  GpSavedDatasetDefinition
 } from '@generatedpixel/gp-analytics';
 import { GpBadge, GpButton } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
@@ -47,13 +49,23 @@ import { DocCode } from '../../shared/doc-code';
           [variant]="activeTab() === 'standalone' ? 'filled' : 'outlined'"
           (onClickEvent)="activeTab.set('standalone')"
         />
+        <gp-button
+          label="4. JSON Schema & Save/Load"
+          [severity]="activeTab() === 'json' ? 'primary' : 'secondary'"
+          [variant]="activeTab() === 'json' ? 'filled' : 'outlined'"
+          (onClickEvent)="openJsonTab()"
+        />
       </div>
     </div>
 
     <!-- MODE A: QUERY & WIDGET DESIGNER -->
     @if (activeTab() === 'designer') {
       <div class="doc-section">
-        <gp-analytics-designer [catalog]="catalog" (widgetCreated)="onWidgetCreated($event)" />
+        <gp-analytics-designer
+          [catalog]="catalog()"
+          (widgetCreated)="onWidgetCreated($event)"
+          (datasetSaved)="onDatasetSaved($event)"
+        />
       </div>
     }
 
@@ -62,7 +74,7 @@ import { DocCode } from '../../shared/doc-code';
       <div class="doc-section">
         <gp-dashboard-designer
           title="Executive BI & Operations Dashboard"
-          [catalog]="catalog"
+          [catalog]="catalog()"
           [(widgetDefinitions)]="dashboardWidgets"
           [(filters)]="filters"
           [(designMode)]="designMode"
@@ -85,23 +97,55 @@ import { DocCode } from '../../shared/doc-code';
         </p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem">
-          <gp-analytics-widget [widget]="standaloneKpi" [catalog]="catalog" />
-          <gp-analytics-widget [widget]="standaloneChart" [catalog]="catalog" />
-          <gp-analytics-widget [widget]="standaloneDonut" [catalog]="catalog" />
+          <gp-analytics-widget [widget]="standaloneKpi" [catalog]="catalog()" />
+          <gp-analytics-widget [widget]="standaloneChart" [catalog]="catalog()" />
+          <gp-analytics-widget [widget]="standaloneDonut" [catalog]="catalog()" />
         </div>
 
         <doc-code [code]="standaloneSnippet" language="html" />
       </div>
     }
+
+    <!-- MODE D: JSON SCHEMA & SAVE/LOAD -->
+    @if (activeTab() === 'json') {
+      <div class="doc-section">
+        <h2 class="doc-section-title">JSON Save &amp; Load — Catalog Schema, Joins, Datasets, Widgets &amp; Dashboards</h2>
+        <p class="doc-section-desc">
+          Export or edit-and-reload the versioned <code>1.4.0</code> JSON for your Table/Field/Group/Join Catalog,
+          Saved Datasets ({{ savedDatasets().length }}), Standalone Widgets, or full Workspace Bundle.
+        </p>
+
+        <div class="doc-demo-box">
+          <gp-button label="Load Catalog Schema JSON" size="sm" variant="outlined" (onClickEvent)="showCatalogJson(false)" />
+          <gp-button label="Load Catalog + Rows JSON" size="sm" variant="outlined" (onClickEvent)="showCatalogJson(true)" />
+          <gp-button label="Load Full Workspace JSON" size="sm" variant="outlined" (onClickEvent)="showWorkspaceJson()" />
+          <gp-button label="Apply / Import JSON" size="sm" severity="primary" (onClickEvent)="applyJsonEditor()" />
+        </div>
+
+        @if (jsonStatus()) {
+          <p style="margin: 0 0 0.75rem; font-size: 0.85rem; font-weight: 600">{{ jsonStatus() }}</p>
+        }
+
+        <textarea
+          aria-label="Analytics JSON editor"
+          style="width: 100%; min-height: 360px; font-family: var(--gp-font-mono, monospace); font-size: 0.8rem; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--gp-input-border, #64748b); background: var(--gp-color-surface, #0f172a); color: var(--gp-color-text, #f8fafc)"
+          [value]="jsonEditorText()"
+          (input)="jsonEditorText.set($any($event.target).value)"
+        ></textarea>
+      </div>
+    }
   `
 })
 export class AnalyticsDemoPage {
-  protected readonly activeTab = signal<'designer' | 'dashboard' | 'standalone'>('designer');
+  protected readonly activeTab = signal<'designer' | 'dashboard' | 'standalone' | 'json'>('designer');
   protected readonly filters = signal<GpAnalyticsFilter[]>([]);
   protected readonly designMode = signal<boolean>(false);
   protected readonly lastExport = signal<string>('');
+  protected readonly savedDatasets = signal<GpSavedDatasetDefinition[]>([]);
+  protected readonly jsonEditorText = signal<string>('');
+  protected readonly jsonStatus = signal<string>('');
 
-  protected readonly catalog: GpAnalyticsCatalog = {
+  protected readonly catalog = signal<GpAnalyticsCatalog>({
     id: 'enterprise-bi',
     name: 'Enterprise BI Catalog',
     groups: [
@@ -213,7 +257,7 @@ export class AnalyticsDemoPage {
         joinType: 'left'
       }
     ]
-  };
+  });
 
   protected readonly dashboardWidgets = signal<GpAnalyticsWidgetDefinition[]>([
     {
@@ -317,5 +361,78 @@ export class AnalyticsDemoPage {
     this.dashboardWidgets.update((list) => [...list, widget]);
     this.activeTab.set('dashboard');
     this.designMode.set(true);
+  }
+
+  protected onDatasetSaved(dataset: GpSavedDatasetDefinition): void {
+    this.savedDatasets.update((list) => [...list, dataset]);
+    this.jsonStatus.set(`Saved dataset "${dataset.name}" (${this.savedDatasets().length} saved).`);
+  }
+
+  protected openJsonTab(): void {
+    this.activeTab.set('json');
+    if (!this.jsonEditorText()) {
+      this.showCatalogJson(false);
+    }
+  }
+
+  protected showCatalogJson(includeRows: boolean): void {
+    this.jsonEditorText.set(GpAnalyticsSerializer.exportCatalogJson(this.catalog(), { includeRows }));
+    this.jsonStatus.set(includeRows ? 'Showing full Catalog + Rows JSON.' : 'Showing Catalog Schema (Tables, Fields, Groups & Links) JSON.');
+  }
+
+  protected showWorkspaceJson(): void {
+    this.jsonEditorText.set(
+      GpAnalyticsSerializer.exportWorkspaceJson({
+        catalog: this.catalog(),
+        datasets: this.savedDatasets(),
+        widgets: this.dashboardWidgets(),
+        dashboards: [
+          {
+            id: 'exec-dashboard',
+            name: 'Executive BI & Operations Dashboard',
+            catalogId: this.catalog().id,
+            widgets: this.dashboardWidgets(),
+            filters: this.filters()
+          }
+        ]
+      })
+    );
+    this.jsonStatus.set('Showing full Workspace Bundle JSON (Catalog + Datasets + Widgets + Dashboards).');
+  }
+
+  protected applyJsonEditor(): void {
+    try {
+      const raw = this.jsonEditorText();
+      const parsed = JSON.parse(raw);
+      if (parsed?.kind === 'gp-analytics-workspace') {
+        const ws = GpAnalyticsSerializer.importWorkspaceJson(raw);
+        this.catalog.set(ws.catalog);
+        this.savedDatasets.set(ws.datasets);
+        if (ws.dashboards[0]?.widgets) {
+          this.dashboardWidgets.set(ws.dashboards[0].widgets);
+        }
+        this.jsonStatus.set(`✅ Imported Workspace JSON (${ws.datasets.length} datasets, ${ws.widgets.length} widgets).`);
+      } else if (parsed?.kind === 'gp-analytics-catalog') {
+        const { catalog } = GpAnalyticsSerializer.importCatalogJson(raw);
+        this.catalog.set(catalog);
+        this.jsonStatus.set(`✅ Imported & validated Catalog JSON "${catalog.name}".`);
+      } else if (parsed?.kind === 'gp-analytics-dashboard') {
+        const dash = GpAnalyticsSerializer.importDashboardJson(raw);
+        this.dashboardWidgets.set(dash.widgets);
+        this.jsonStatus.set(`✅ Imported Dashboard JSON "${dash.name}" (${dash.widgets.length} widgets).`);
+      } else if (parsed?.kind === 'gp-analytics-dataset') {
+        const ds = GpAnalyticsSerializer.importDatasetJson(raw);
+        this.savedDatasets.update((list) => [...list, ds]);
+        this.jsonStatus.set(`✅ Imported Dataset JSON "${ds.name}".`);
+      } else if (parsed?.kind === 'gp-analytics-widget') {
+        const w = GpAnalyticsSerializer.importWidgetJson(raw);
+        this.dashboardWidgets.update((list) => [...list, w]);
+        this.jsonStatus.set(`✅ Imported Widget JSON "${w.title}" and added to dashboard.`);
+      } else {
+        this.jsonStatus.set('Unrecognized JSON envelope kind.');
+      }
+    } catch (err: any) {
+      this.jsonStatus.set(`❌ Validation error: ${err?.message || err}`);
+    }
   }
 }
