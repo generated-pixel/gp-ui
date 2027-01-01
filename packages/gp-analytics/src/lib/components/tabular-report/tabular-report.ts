@@ -116,14 +116,24 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
   `,
   styles: `
     @layer gp.components {
+      gp-tabular-report {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
       .gp-tabular-report {
         border: 1px solid var(--gp-color-border, #e2e8f0);
         border-radius: var(--gp-radius-lg, 10px);
         background: var(--gp-color-surface, #ffffff);
         overflow: hidden;
+        flex: 1 1 auto;
         height: 100%;
         display: flex;
         flex-direction: column;
+        min-height: 0;
       }
       .gp-tabular-report--embedded {
         border: none;

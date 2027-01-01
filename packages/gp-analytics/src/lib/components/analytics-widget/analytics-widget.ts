@@ -61,10 +61,21 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
   `,
   styles: `
     @layer gp.components {
-      .gp-analytics-widget {
-        display: block;
+      gp-analytics-widget {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
         width: 100%;
         height: 100%;
+        min-height: 0;
+      }
+      .gp-analytics-widget {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
       }
       .gp-analytics-widget__empty {
         padding: 1.25rem;

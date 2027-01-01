@@ -153,6 +153,14 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
   `,
   styles: `
     @layer gp.components {
+      gp-analytical-chart {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
       .gp-analytical-chart {
         border: 1px solid var(--gp-color-border, #e2e8f0);
         border-radius: var(--gp-radius-lg, 10px);
@@ -160,7 +168,9 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         padding: 1rem;
         display: flex;
         flex-direction: column;
+        flex: 1 1 auto;
         gap: 0.75rem;
+        width: 100%;
         height: 100%;
         min-height: 0;
         box-sizing: border-box;
@@ -192,23 +202,24 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         flex-direction: column;
         justify-content: center;
-        flex: 1;
+        flex: 1 1 auto;
       }
       .gp-analytical-chart__kpi-value {
-        font-size: clamp(1.4rem, 2.5vw, 2rem);
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
         font-weight: 800;
         line-height: 1.1;
       }
       .gp-analytical-chart__kpi-label {
         margin-top: 0.35rem;
-        font-size: 0.82rem;
+        font-size: 0.85rem;
         color: var(--gp-color-text-muted, #526071);
       }
       .gp-analytical-chart__vbars {
         display: flex;
-        align-items: flex-end;
-        gap: 0.6rem;
-        flex: 1;
+        align-items: stretch;
+        gap: 0.75rem;
+        flex: 1 1 auto;
+        height: 100%;
         min-height: 120px;
       }
       .gp-analytical-chart__vbar-col {
@@ -221,7 +232,7 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.3rem;
+        gap: 0.35rem;
         padding: 0.15rem;
         border-radius: 6px;
 
@@ -230,9 +241,9 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         }
       }
       .gp-analytical-chart__vbar-track {
-        flex: 1;
+        flex: 1 1 auto;
         width: 100%;
-        max-width: 44px;
+        max-width: 72px;
         background: var(--gp-color-surface-raised, #f1f5f9);
         border-radius: 6px;
         display: flex;
@@ -252,6 +263,8 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
       .gp-analytical-chart__hbars {
         display: flex;
         flex-direction: column;
+        justify-content: space-evenly;
+        flex: 1 1 auto;
         gap: 0.5rem;
       }
       .gp-analytical-chart__hbar-row {
@@ -294,13 +307,15 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 1rem;
-        flex: 1;
+        gap: 1.5rem;
+        flex: 1 1 auto;
+        height: 100%;
         min-height: 0;
       }
       .gp-analytical-chart__donut-svg {
-        width: min(124px, 100%);
-        height: min(124px, 100%);
+        height: min(100%, 200px);
+        width: auto;
+        aspect-ratio: 1;
         flex-shrink: 0;
       }
       .gp-analytical-chart__donut-seg {
