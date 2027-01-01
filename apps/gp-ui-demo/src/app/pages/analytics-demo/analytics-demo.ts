@@ -7,7 +7,8 @@ import {
   GpAnalyticsWidget,
   GpAnalyticsWidgetDefinition,
   GpDashboardDesigner,
-  GpSavedDatasetDefinition
+  GpSavedDatasetDefinition,
+  generateAnalyticsId
 } from '@generatedpixel/gp-analytics';
 import { GpBadge, GpButton } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
@@ -145,166 +146,180 @@ export class AnalyticsDemoPage {
   protected readonly jsonEditorText = signal<string>('');
   protected readonly jsonStatus = signal<string>('');
 
-  protected readonly catalog = signal<GpAnalyticsCatalog>({
-    id: 'enterprise-bi',
-    name: 'Enterprise BI Catalog',
-    groups: [
-      {
-        id: 'sales-finance',
-        name: 'Sales & Finance',
-        tables: [
-          {
-            id: 'orders',
-            name: 'Orders',
-            description: 'Global product sales orders with revenue, cost, and calculated profit.',
-            fields: [
-              { field: 'region', label: 'Region', dataType: 'string' },
-              { field: 'product', label: 'Product', dataType: 'string' },
-              { field: 'customerId', label: 'Customer ID', dataType: 'string' },
-              { field: 'quarter', label: 'Quarter', dataType: 'string' },
-              { field: 'orderDate', label: 'Order Date', dataType: 'date' },
-              { field: 'revenue', label: 'Revenue', dataType: 'currency', defaultAggregation: 'sum' },
-              { field: 'cost', label: 'Cost', dataType: 'currency', defaultAggregation: 'sum' },
-              {
-                field: 'profit',
-                label: 'Net Profit',
-                dataType: 'currency',
-                formula: 'revenue - cost',
-                defaultAggregation: 'sum'
-              },
-              { field: 'units', label: 'Units Sold', dataType: 'number', defaultAggregation: 'sum' }
-            ],
-            rows: [
-              { region: 'North America', product: 'gp-ui Enterprise', customerId: 'cust-1', quarter: 'Q1', orderDate: '2026-01-15', revenue: 48000, cost: 14000, units: 120 },
-              { region: 'North America', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q1', orderDate: '2026-02-10', revenue: 31000, cost: 10500, units: 85 },
-              { region: 'North America', product: 'gp-analytics BI', customerId: 'cust-1', quarter: 'Q2', orderDate: '2026-04-22', revenue: 54000, cost: 16200, units: 110 },
-              { region: 'Europe', product: 'gp-ui Enterprise', customerId: 'cust-3', quarter: 'Q1', orderDate: '2026-01-28', revenue: 41000, cost: 13200, units: 98 },
-              { region: 'Europe', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q2', orderDate: '2026-05-04', revenue: 28500, cost: 9100, units: 72 },
-              { region: 'Europe', product: 'gp-analytics BI', customerId: 'cust-3', quarter: 'Q2', orderDate: '2026-06-11', revenue: 46000, cost: 14800, units: 94 },
-              { region: 'APAC', product: 'gp-ui Enterprise', customerId: 'cust-4', quarter: 'Q1', orderDate: '2026-03-03', revenue: 36000, cost: 11000, units: 88 },
-              { region: 'APAC', product: 'gp-analytics BI', customerId: 'cust-4', quarter: 'Q2', orderDate: '2026-06-19', revenue: 39500, cost: 12100, units: 81 }
-            ]
-          },
-          {
-            id: 'subscriptions',
-            name: 'Subscriptions',
-            description: 'Recurring SaaS seat renewals and churn flags.',
-            fields: [
-              { field: 'plan', label: 'Plan Tier', dataType: 'string' },
-              { field: 'region', label: 'Region', dataType: 'string' },
-              { field: 'mrr', label: 'MRR', dataType: 'currency', defaultAggregation: 'sum' },
-              { field: 'seats', label: 'Active Seats', dataType: 'number', defaultAggregation: 'sum' },
-              { field: 'autoRenew', label: 'Auto Renew', dataType: 'boolean' }
-            ],
-            rows: [
-              { plan: 'Enterprise', region: 'North America', mrr: 18500, seats: 240, autoRenew: true },
-              { plan: 'Pro', region: 'Europe', mrr: 9200, seats: 145, autoRenew: true },
-              { plan: 'Enterprise', region: 'APAC', mrr: 14100, seats: 190, autoRenew: true },
-              { plan: 'Starter', region: 'North America', mrr: 3400, seats: 68, autoRenew: false }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'customer-ops',
-        name: 'Customer Operations',
-        tables: [
-          {
-            id: 'support-tickets',
-            name: 'Support Tickets',
-            description: 'Support response SLAs by priority and team.',
-            fields: [
-              { field: 'priority', label: 'Priority', dataType: 'string' },
-              { field: 'team', label: 'Team', dataType: 'string' },
-              { field: 'resolutionHours', label: 'Resolution (hrs)', dataType: 'number', defaultAggregation: 'avg' },
-              { field: 'csat', label: 'CSAT Score', dataType: 'percent', defaultAggregation: 'avg' }
-            ],
-            rows: [
-              { priority: 'Critical', team: 'Platform', resolutionHours: 1.5, csat: 0.96 },
-              { priority: 'High', team: 'UI Core', resolutionHours: 3.2, csat: 0.94 },
-              { priority: 'Medium', team: 'BI & Data', resolutionHours: 6.4, csat: 0.92 },
-              { priority: 'Low', team: 'Docs', resolutionHours: 12.0, csat: 0.98 }
-            ]
-          },
-          {
-            id: 'customers',
-            name: 'Customers',
-            description: 'Enterprise account directory joinable to Orders via customerId.',
-            fields: [
-              { field: 'id', label: 'Customer ID', dataType: 'string' },
-              { field: 'accountName', label: 'Account Name', dataType: 'string' },
-              { field: 'segment', label: 'Segment', dataType: 'string' },
-              { field: 'tier', label: 'Account Tier', dataType: 'string' }
-            ],
-            rows: [
-              { id: 'cust-1', accountName: 'Acme Cloud Corp', segment: 'Enterprise', tier: 'Platinum' },
-              { id: 'cust-2', accountName: 'Northwind Labs', segment: 'Mid-Market', tier: 'Gold' },
-              { id: 'cust-3', accountName: 'EuroTech GmbH', segment: 'Enterprise', tier: 'Platinum' },
-              { id: 'cust-4', accountName: 'Pacific FinServ', segment: 'Enterprise', tier: 'Gold' }
-            ]
-          }
-        ]
-      }
-    ],
-    relations: [
-      {
-        id: 'orders-to-customers',
-        name: 'Customers (LEFT JOIN)',
-        fromTableId: 'orders',
-        fromField: 'customerId',
-        toTableId: 'customers',
-        toField: 'id',
-        joinType: 'left'
-      }
-    ]
-  });
+  private readonly ordersTableId = generateAnalyticsId();
+  private readonly subscriptionsTableId = generateAnalyticsId();
+  private readonly ticketsTableId = generateAnalyticsId();
+  private readonly customersTableId = generateAnalyticsId();
+  private readonly ordersCustomerFieldId = generateAnalyticsId();
+  private readonly customersIdFieldId = generateAnalyticsId();
+
+  protected readonly catalog = signal<GpAnalyticsCatalog>(
+    GpAnalyticsSerializer.ensureCatalogIds({
+      id: generateAnalyticsId(),
+      name: 'Enterprise BI Catalog',
+      groups: [
+        {
+          id: generateAnalyticsId(),
+          name: 'Sales & Finance',
+          tables: [
+            {
+              id: this.ordersTableId,
+              name: 'Orders',
+              description: 'Global product sales orders with revenue, cost, and calculated profit.',
+              fields: [
+                { id: generateAnalyticsId(), field: 'region', label: 'Region', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'product', label: 'Product', dataType: 'string' },
+                { id: this.ordersCustomerFieldId, field: 'customerId', label: 'Customer ID', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'quarter', label: 'Quarter', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'orderDate', label: 'Order Date', dataType: 'date' },
+                { id: generateAnalyticsId(), field: 'revenue', label: 'Revenue', dataType: 'currency', defaultAggregation: 'sum' },
+                { id: generateAnalyticsId(), field: 'cost', label: 'Cost', dataType: 'currency', defaultAggregation: 'sum' },
+                {
+                  id: generateAnalyticsId(),
+                  field: 'profit',
+                  label: 'Net Profit',
+                  dataType: 'currency',
+                  formula: 'revenue - cost',
+                  defaultAggregation: 'sum'
+                },
+                { id: generateAnalyticsId(), field: 'units', label: 'Units Sold', dataType: 'number', defaultAggregation: 'sum' }
+              ],
+              rows: [
+                { region: 'North America', product: 'gp-ui Enterprise', customerId: 'cust-1', quarter: 'Q1', orderDate: '2026-01-15', revenue: 48000, cost: 14000, units: 120 },
+                { region: 'North America', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q1', orderDate: '2026-02-10', revenue: 31000, cost: 10500, units: 85 },
+                { region: 'North America', product: 'gp-analytics BI', customerId: 'cust-1', quarter: 'Q2', orderDate: '2026-04-22', revenue: 54000, cost: 16200, units: 110 },
+                { region: 'Europe', product: 'gp-ui Enterprise', customerId: 'cust-3', quarter: 'Q1', orderDate: '2026-01-28', revenue: 41000, cost: 13200, units: 98 },
+                { region: 'Europe', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q2', orderDate: '2026-05-04', revenue: 28500, cost: 9100, units: 72 },
+                { region: 'Europe', product: 'gp-analytics BI', customerId: 'cust-3', quarter: 'Q2', orderDate: '2026-06-11', revenue: 46000, cost: 14800, units: 94 },
+                { region: 'APAC', product: 'gp-ui Enterprise', customerId: 'cust-4', quarter: 'Q1', orderDate: '2026-03-03', revenue: 36000, cost: 11000, units: 88 },
+                { region: 'APAC', product: 'gp-analytics BI', customerId: 'cust-4', quarter: 'Q2', orderDate: '2026-06-19', revenue: 39500, cost: 12100, units: 81 }
+              ]
+            },
+            {
+              id: this.subscriptionsTableId,
+              name: 'Subscriptions',
+              description: 'Recurring SaaS seat renewals and churn flags.',
+              fields: [
+                { id: generateAnalyticsId(), field: 'plan', label: 'Plan Tier', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'region', label: 'Region', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'mrr', label: 'MRR', dataType: 'currency', defaultAggregation: 'sum' },
+                { id: generateAnalyticsId(), field: 'seats', label: 'Active Seats', dataType: 'number', defaultAggregation: 'sum' },
+                { id: generateAnalyticsId(), field: 'autoRenew', label: 'Auto Renew', dataType: 'boolean' }
+              ],
+              rows: [
+                { plan: 'Enterprise', region: 'North America', mrr: 18500, seats: 240, autoRenew: true },
+                { plan: 'Pro', region: 'Europe', mrr: 9200, seats: 145, autoRenew: true },
+                { plan: 'Enterprise', region: 'APAC', mrr: 14100, seats: 190, autoRenew: true },
+                { plan: 'Starter', region: 'North America', mrr: 3400, seats: 68, autoRenew: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: generateAnalyticsId(),
+          name: 'Customer Operations',
+          tables: [
+            {
+              id: this.ticketsTableId,
+              name: 'Support Tickets',
+              description: 'Support response SLAs by priority and team.',
+              fields: [
+                { id: generateAnalyticsId(), field: 'priority', label: 'Priority', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'team', label: 'Team', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'resolutionHours', label: 'Resolution (hrs)', dataType: 'number', defaultAggregation: 'avg' },
+                { id: generateAnalyticsId(), field: 'csat', label: 'CSAT Score', dataType: 'percent', defaultAggregation: 'avg' }
+              ],
+              rows: [
+                { priority: 'Critical', team: 'Platform', resolutionHours: 1.5, csat: 0.96 },
+                { priority: 'High', team: 'UI Core', resolutionHours: 3.2, csat: 0.94 },
+                { priority: 'Medium', team: 'BI & Data', resolutionHours: 6.4, csat: 0.92 },
+                { priority: 'Low', team: 'Docs', resolutionHours: 12.0, csat: 0.98 }
+              ]
+            },
+            {
+              id: this.customersTableId,
+              name: 'Customers',
+              description: 'Enterprise account directory joinable to Orders via customerId.',
+              fields: [
+                { id: this.customersIdFieldId, field: 'id', label: 'Customer ID', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'accountName', label: 'Account Name', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'segment', label: 'Segment', dataType: 'string' },
+                { id: generateAnalyticsId(), field: 'tier', label: 'Account Tier', dataType: 'string' }
+              ],
+              rows: [
+                { id: 'cust-1', accountName: 'Acme Cloud Corp', segment: 'Enterprise', tier: 'Platinum' },
+                { id: 'cust-2', accountName: 'Northwind Labs', segment: 'Mid-Market', tier: 'Gold' },
+                { id: 'cust-3', accountName: 'EuroTech GmbH', segment: 'Enterprise', tier: 'Platinum' },
+                { id: 'cust-4', accountName: 'Pacific FinServ', segment: 'Enterprise', tier: 'Gold' }
+              ]
+            }
+          ]
+        }
+      ],
+      relations: [
+        {
+          id: generateAnalyticsId(),
+          name: 'Customers (LEFT JOIN)',
+          fromTableId: this.ordersTableId,
+          fromField: 'customerId',
+          fromFieldId: this.ordersCustomerFieldId,
+          toTableId: this.customersTableId,
+          toField: 'id',
+          toFieldId: this.customersIdFieldId,
+          joinType: 'left',
+          cardinality: 'many-to-one',
+          bidirectional: true
+        }
+      ]
+    })
+  );
 
   protected readonly dashboardWidgets = signal<GpAnalyticsWidgetDefinition[]>([
     {
-      id: 'dash-kpi-rev',
+      id: generateAnalyticsId(),
       title: 'Total Revenue',
       kind: 'kpi',
-      tableId: 'orders',
+      tableId: this.ordersTableId,
       dimensionField: 'region',
       measureField: 'revenue',
       aggregation: 'sum',
       colSpan: 1
     },
     {
-      id: 'dash-kpi-profit',
+      id: generateAnalyticsId(),
       title: 'Net Profit (Formula: revenue - cost)',
       kind: 'kpi',
-      tableId: 'orders',
+      tableId: this.ordersTableId,
       dimensionField: 'region',
       measureField: 'profit',
       aggregation: 'sum',
       colSpan: 1
     },
     {
-      id: 'dash-bar-product',
+      id: generateAnalyticsId(),
       title: 'Revenue by Product (Click to Cross-Filter)',
       kind: 'bar',
-      tableId: 'orders',
+      tableId: this.ordersTableId,
       dimensionField: 'product',
       measureField: 'revenue',
       aggregation: 'sum',
       colSpan: 1
     },
     {
-      id: 'dash-donut-region',
+      id: generateAnalyticsId(),
       title: 'Profit Share by Region',
       kind: 'donut',
-      tableId: 'orders',
+      tableId: this.ordersTableId,
       dimensionField: 'region',
       measureField: 'profit',
       aggregation: 'sum',
       colSpan: 1
     },
     {
-      id: 'dash-pivot',
+      id: generateAnalyticsId(),
       title: 'Region × Product Profit Pivot Matrix',
       kind: 'pivot',
-      tableId: 'orders',
+      tableId: this.ordersTableId,
       dimensionField: 'region',
       columnField: 'product',
       measureField: 'profit',
@@ -314,30 +329,30 @@ export class AnalyticsDemoPage {
   ]);
 
   protected readonly standaloneKpi: GpAnalyticsWidgetDefinition = {
-    id: 'sa-kpi',
+    id: generateAnalyticsId(),
     title: 'Active MRR (Subscriptions)',
     kind: 'kpi',
-    tableId: 'subscriptions',
+    tableId: this.subscriptionsTableId,
     dimensionField: 'plan',
     measureField: 'mrr',
     aggregation: 'sum'
   };
 
   protected readonly standaloneChart: GpAnalyticsWidgetDefinition = {
-    id: 'sa-chart',
+    id: generateAnalyticsId(),
     title: 'Avg Resolution Hours by Priority',
     kind: 'horizontal-bar',
-    tableId: 'support-tickets',
+    tableId: this.ticketsTableId,
     dimensionField: 'priority',
     measureField: 'resolutionHours',
     aggregation: 'avg'
   };
 
   protected readonly standaloneDonut: GpAnalyticsWidgetDefinition = {
-    id: 'sa-donut',
+    id: generateAnalyticsId(),
     title: 'Revenue by Region',
     kind: 'donut',
-    tableId: 'orders',
+    tableId: this.ordersTableId,
     dimensionField: 'region',
     measureField: 'revenue',
     aggregation: 'sum'
@@ -388,7 +403,7 @@ export class AnalyticsDemoPage {
         widgets: this.dashboardWidgets(),
         dashboards: [
           {
-            id: 'exec-dashboard',
+            id: generateAnalyticsId(),
             name: 'Executive BI & Operations Dashboard',
             catalogId: this.catalog().id,
             widgets: this.dashboardWidgets(),

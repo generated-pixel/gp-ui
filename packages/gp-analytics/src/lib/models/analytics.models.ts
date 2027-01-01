@@ -21,6 +21,8 @@ export function getAllowedAggregationsForType(dataType: GpAnalyticsFieldDataType
 }
 
 export interface GpAnalyticsField {
+  /** Unique RFC 9562 UUID v7 identifier for this field. */
+  id?: string;
   /** Column key in the table's row objects. */
   field: string;
   /** Human-readable display label. */
@@ -65,12 +67,17 @@ export type GpAnalyticsCardinality = 'one-to-one' | 'many-to-one' | 'one-to-many
  * Tables can only be joined in the Designer or Engine when a valid link exists here.
  */
 export interface GpAnalyticsRelation {
+  /** Unique RFC 9562 UUID v7 identifier for this link. */
   id: string;
   name?: string;
   fromTableId: string;
   fromField: string;
+  /** Optional UUID v7 reference to the source `GpAnalyticsField.id`. */
+  fromFieldId?: string;
   toTableId: string;
   toField: string;
+  /** Optional UUID v7 reference to the target `GpAnalyticsField.id`. */
+  toFieldId?: string;
   joinType?: 'left' | 'inner';
   cardinality?: GpAnalyticsCardinality;
   /** When true (default), the link can be traversed from either table. */

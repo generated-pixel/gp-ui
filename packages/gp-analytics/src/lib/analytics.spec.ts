@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { GpAnalyticsEngine } from './engine/analytics-engine';
 import { GpAnalyticsSerializer } from './engine/analytics-serializer';
 import { GpAnalyticsQueryService } from './services/analytics-query.service';
+import { generateAnalyticsId, isUuidV7 } from './utils/uuid-v7';
 import { GpAnalyticsCatalog, getAllowedAggregationsForType } from './models/analytics.models';
 import { GpPivotGrid } from './components/pivot-grid/pivot-grid';
 import { GpTabularReport } from './components/tabular-report/tabular-report';
@@ -216,5 +217,26 @@ describe('@generatedpixel/gp-analytics', () => {
     expect(loadedWs.datasets.length).toBe(1);
     expect(loadedWs.widgets.length).toBe(1);
     expect(loadedWs.dashboards.length).toBe(1);
+  });
+
+  it('generates monotonic RFC 9562 UUID v7 IDs and populates missing field IDs on export', () => {
+    const ids = Array.from({ length: 10 }, () => generateAnalyticsId());
+    for (let i = 0; i < ids.length; i++) {
+      expect(isUuidV7(ids[i])).toBe(true);
+      if (i > 0) {
+        expect(ids[i - 1] <= ids[i]).toBe(true);
+      }
+    }
+
+    const normalized = GpAnalyticsSerializer.ensureCatalogIds(SAMPLE_CATALOG);
+    const tables = GpAnalyticsEngine.getAllTables(normalized);
+    for (const t of tables) {
+      for (const f of t.fields) {
+        expect(isUuidV7(f.id)).toBe(true);
+      }
+    }
+    const validation = GpAnalyticsSerializer.validateCatalog(normalized);
+    expect(validation.valid).toBe(true);
+    expect(validation.warnings.length).toBe(0);
   });
 });

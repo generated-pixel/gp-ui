@@ -20,6 +20,7 @@ import {
 } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
 import { GpAnalyticsSerializer } from '../../engine/analytics-serializer';
+import { generateAnalyticsId } from '../../utils/uuid-v7';
 import { GpFilterBar } from '../filter-bar/filter-bar';
 import { GpAnalyticalChart } from '../analytical-chart/analytical-chart';
 import { GpPivotGrid } from '../pivot-grid/pivot-grid';
@@ -243,6 +244,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
   `
 })
 export class GpDashboardDesigner {
+  public dashboardId = input<string>(generateAnalyticsId());
   public title = input<string>('');
   public catalog = input<GpAnalyticsCatalog | null>(null);
   public dataset = input<GpAnalyticsDataset | null>(null);
@@ -372,7 +374,7 @@ export class GpDashboardDesigner {
 
   public exportConfig(): string {
     const json = GpAnalyticsSerializer.exportDashboardJson({
-      id: `dash-${this.catalog()?.id ?? this.dataset()?.id ?? 'custom'}`,
+      id: this.dashboardId(),
       name: this.title() || this.catalog()?.name || this.dataset()?.name || 'BI Dashboard',
       catalogId: this.catalog()?.id ?? this.dataset()?.id,
       deviceMode: this.deviceMode(),

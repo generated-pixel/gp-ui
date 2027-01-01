@@ -5,6 +5,7 @@ import {
   GpAnalyticsDashboardDefinition,
   GpAnalyticsDashboardEnvelope,
   GpAnalyticsDatasetEnvelope,
+  GpAnalyticsTable,
   GpAnalyticsTableGroup,
   GpAnalyticsValidationResult,
   GpAnalyticsWidgetDefinition,
@@ -13,6 +14,7 @@ import {
   GpSavedDatasetDefinition
 } from '../models/analytics.models';
 import { GpAnalyticsEngine } from './analytics-engine';
+import { generateAnalyticsId } from '../utils/uuid-v7';
 
 /**
  * Versioned JSON serialization, deserialization, and schema validation utility for
@@ -43,6 +45,17 @@ export class GpAnalyticsSerializer {
     for (const t of tables) {
       if (!t.fields || t.fields.length === 0) {
         warnings.push(`Table "${t.id}" has no fields defined.`);
+        continue;
+      }
+      const fieldIds = new Set<string>();
+      for (const f of t.fields) {
+        if (!f.id) {
+          warnings.push(`Field "${f.field}" on table "${t.id}" is missing a UUID v7 "id".`);
+        } else if (fieldIds.has(f.id)) {
+          errors.push(`Duplicate field id "${f.id}" on table "${t.id}".`);
+        } else {
+          fieldIds.add(f.id);
+        }
       }
     }
 
@@ -68,9 +81,41 @@ export class GpAnalyticsSerializer {
     return { valid: errors.length === 0, errors, warnings };
   }
 
+  /**
+   * Returns a normalized copy of `catalog` where every catalog, group, table, field, and relation
+   * is guaranteed to have a UUID v7 `id` (preserving existing IDs).
+   */
+  public static ensureCatalogIds(catalog: GpAnalyticsCatalog): GpAnalyticsCatalog {
+    const normalizeTable = (t: GpAnalyticsTable): GpAnalyticsTable => ({
+      ...t,
+      id: t.id || generateAnalyticsId(),
+      fields: (t.fields ?? []).map((f) => ({
+        ...f,
+        id: f.id || generateAnalyticsId()
+      }))
+    });
+    const normalizeGroup = (g: GpAnalyticsTableGroup): GpAnalyticsTableGroup => ({
+      ...g,
+      id: g.id || generateAnalyticsId(),
+      tables: g.tables?.map(normalizeTable),
+      children: g.children?.map(normalizeGroup)
+    });
+    return {
+      ...catalog,
+      id: catalog.id || generateAnalyticsId(),
+      groups: catalog.groups?.map(normalizeGroup),
+      tables: catalog.tables?.map(normalizeTable),
+      relations: catalog.relations?.map((r) => ({
+        ...r,
+        id: r.id || generateAnalyticsId()
+      }))
+    };
+  }
+
   // --- Catalog (Tables, Fields, Groups & Join Links) ---
 
   public static exportCatalogJson(catalog: GpAnalyticsCatalog, options: { includeRows?: boolean } = {}): string {
+    const normalized = this.ensureCatalogIds(catalog);
     const includeRows = options.includeRows !== false;
     const stripRowsFromGroup = (g: GpAnalyticsTableGroup): GpAnalyticsTableGroup => ({
       ...g,
@@ -79,11 +124,11 @@ export class GpAnalyticsSerializer {
     });
 
     const payload: GpAnalyticsCatalog = includeRows
-      ? catalog
+      ? normalized
       : {
-          ...catalog,
-          groups: catalog.groups?.map(stripRowsFromGroup),
-          tables: catalog.tables?.map((t) => ({ ...t, rows: [] }))
+          ...normalized,
+          groups: normalized.groups?.map(stripRowsFromGroup),
+          tables: normalized.tables?.map((t) => ({ ...t, rows: [] }))
         };
 
     const envelope: GpAnalyticsCatalogEnvelope = {

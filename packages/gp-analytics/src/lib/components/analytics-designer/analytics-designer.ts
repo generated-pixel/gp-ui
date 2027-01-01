@@ -25,6 +25,7 @@ import {
 } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
 import { GpAnalyticsSerializer } from '../../engine/analytics-serializer';
+import { generateAnalyticsId } from '../../utils/uuid-v7';
 import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 
 /**
@@ -802,7 +803,7 @@ export class GpAnalyticsDesigner {
   protected draftWidget = computed<GpAnalyticsWidgetDefinition>(() => {
     const tbl = this.activeTable();
     return {
-      id: `widget-${Date.now()}`,
+      id: generateAnalyticsId(),
       title: this.widgetTitle() || `${tbl?.name || 'Dataset'} Widget`,
       kind: this.widgetKind(),
       tableId: tbl?.id,
@@ -936,7 +937,7 @@ export class GpAnalyticsDesigner {
   public saveCurrentDataset(name?: string): GpSavedDatasetDefinition {
     const tbl = this.activeTable();
     const dataset: GpSavedDatasetDefinition = {
-      id: `ds-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: generateAnalyticsId(),
       name: name || `${tbl?.name || 'Custom'} Dataset`,
       query: this.currentQuery()
     };
@@ -971,7 +972,7 @@ export class GpAnalyticsDesigner {
   }
 
   protected emitWidget(): void {
-    this.widgetCreated.emit({ ...this.draftWidget(), id: `widget-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` });
+    this.widgetCreated.emit({ ...this.draftWidget(), id: generateAnalyticsId() });
   }
 
   protected exportTabularCsv(): string {
