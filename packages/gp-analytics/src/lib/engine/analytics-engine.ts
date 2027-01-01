@@ -3,13 +3,32 @@ import {
   GpAggregationType,
   GpAnalyticsFilter,
   GpAnalyticsMeasure,
+  GpChartConfig,
+  GpChartPoint,
+  GpChartSeriesResult,
   GpPivotConfig,
   GpPivotResult,
-  GpPivotRow
+  GpPivotRow,
+  GpReportColumn,
+  GpReportConfig,
+  GpReportGroup,
+  GpReportResult
 } from '../models/analytics.models';
 
+const DEFAULT_CHART_PALETTE = [
+  'var(--gp-color-primary, #4f46e5)',
+  'var(--gp-color-secondary, #0369a1)',
+  'var(--gp-color-success, #15803d)',
+  'var(--gp-color-warning, #b45309)',
+  'var(--gp-color-danger, #dc2626)',
+  '#7c3aed',
+  '#0891b2',
+  '#db2777'
+];
+
 /**
- * Headless BI aggregation, filtering, calculated-measure, and pivot matrix engine.
+ * Headless BI aggregation, filtering, calculated-measure, reporting, charting,
+ * pivot matrix, and CSV export engine.
  */
 export class GpAnalyticsEngine {
   public static filterRows<T extends Record<string, any>>(rows: T[], filters: GpAnalyticsFilter[]): T[] {
@@ -25,7 +44,7 @@ export class GpAnalyticsEngine {
           case 'neq':
             return val !== f.value;
           case 'in':
-            return Array.isArray(f.value) && f.value.includes(val);
+            return Array.isArray(f.value) && (f.value.length === 0 || f.value.includes(val));
           case 'contains':
             return val != null && String(val).toLowerCase().includes(String(f.value).toLowerCase());
           case 'gt':
@@ -58,7 +77,7 @@ export class GpAnalyticsEngine {
     );
   }
 
-  public static evaluateMeasureValue(row: Record<string, any>, measure: GpAnalyticsMeasure): unknown {
+  public static evaluateMeasureValue(row: Record<string, any>, measure: Pick<GpAnalyticsMeasure, 'field' | 'formula'>): unknown {
     if (measure.formula) {
       try {
         return GpExpressionEvaluator.evaluate(measure.formula, row);
@@ -136,6 +155,35 @@ export class GpAnalyticsEngine {
     }
   }
 
+  public static formatValue(val: unknown, format?: 'text' | 'number' | 'currency' | 'percent' | 'date'): string {
+    if (val === null || val === undefined) {
+      return '';
+    }
+    if (format === 'text' || !format) {
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? String(val) : val.toFixed(2);
+      }
+      return String(val);
+    }
+    if (format === 'date') {
+      const d = val instanceof Date ? val : new Date(String(val));
+      return isNaN(d.getTime()) ? String(val) : d.toLocaleDateString();
+    }
+    const num = Number(val);
+    if (!Number.isFinite(num)) {
+      return String(val);
+    }
+    if (format === 'currency') {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+        num
+      );
+    }
+    if (format === 'percent') {
+      return `${(num * 100).toFixed(1)}%`;
+    }
+    return Number.isInteger(num) ? num.toLocaleString() : num.toFixed(2);
+  }
+
   public static computePivot<T extends Record<string, any>>(
     rows: T[],
     config: GpPivotConfig,
@@ -174,7 +222,7 @@ export class GpAnalyticsEngine {
     const pivotRows: GpPivotRow[] = [];
     const allValues: unknown[] = [];
 
-    for (const [key, colMap] of Array.from(rowBuckets.entries()).sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [key, colMap] of Array.from(rowBuckets.entries())) {
       const cells: Record<string, number> = {};
       const rowValues: unknown[] = [];
       for (const c of columns) {
@@ -193,6 +241,10 @@ export class GpAnalyticsEngine {
       });
     }
 
+    const sortBy = config.sortBy ?? 'key';
+    const dir = config.sortDirection === 'desc' ? -1 : 1;
+    pivotRows.sort((a, b) => (sortBy === 'total' ? (a.total - b.total) * dir : a.key.localeCompare(b.key) * dir));
+
     for (const c of columns) {
       columnTotals[c] = this.aggregate(columnAllValues[c], config.measure.aggregation);
     }
@@ -205,5 +257,151 @@ export class GpAnalyticsEngine {
       columnTotals,
       grandTotal: this.aggregate(allValues, config.measure.aggregation)
     };
+  }
+
+  public static computeReport<T extends Record<string, any>>(
+    rows: T[],
+    config: GpReportConfig,
+    filters: GpAnalyticsFilter[] = []
+  ): GpReportResult {
+    let working = this.filterRows(rows, filters).map((row) => {
+      const enriched: Record<string, any> = { ...row };
+      for (const col of config.columns) {
+        if (col.formula) {
+          enriched[col.field] = this.evaluateMeasureValue(row, { field: col.field, formula: col.formula });
+        }
+      }
+      return enriched;
+    });
+
+    const query = (config.searchQuery || '').trim().toLowerCase();
+    if (query) {
+      working = working.filter((row) =>
+        config.columns.some((col) => {
+          const val = row[col.field];
+          return val != null && String(val).toLowerCase().includes(query);
+        })
+      );
+    }
+
+    if (config.sortBy) {
+      const sortField = config.sortBy;
+      const dir = config.sortDirection === 'desc' ? -1 : 1;
+      working.sort((a, b) => {
+        const av = a[sortField];
+        const bv = b[sortField];
+        if (typeof av === 'number' && typeof bv === 'number') {
+          return (av - bv) * dir;
+        }
+        return String(av ?? '').localeCompare(String(bv ?? '')) * dir;
+      });
+    }
+
+    const computeTotals = (subset: Record<string, any>[]): Record<string, number> => {
+      const totals: Record<string, number> = {};
+      for (const col of config.columns) {
+        if (col.aggregation) {
+          totals[col.field] = this.aggregate(
+            subset.map((r) => r[col.field]),
+            col.aggregation
+          );
+        }
+      }
+      return totals;
+    };
+
+    const groups: GpReportGroup[] = [];
+    if (config.groupBy) {
+      const bucketMap = new Map<string, Record<string, any>[]>();
+      for (const row of working) {
+        const key = String(row[config.groupBy] ?? '(Blank)');
+        let list = bucketMap.get(key);
+        if (!list) {
+          list = [];
+          bucketMap.set(key, list);
+        }
+        list.push(row);
+      }
+      for (const [key, groupRows] of Array.from(bucketMap.entries()).sort(([a], [b]) => a.localeCompare(b))) {
+        groups.push({ key, rows: groupRows, subtotals: computeTotals(groupRows) });
+      }
+    } else {
+      groups.push({ key: '', rows: working, subtotals: {} });
+    }
+
+    return {
+      groups,
+      totalRows: working.length,
+      grandTotals: computeTotals(working)
+    };
+  }
+
+  public static computeChartSeries<T extends Record<string, any>>(
+    rows: T[],
+    config: GpChartConfig,
+    filters: GpAnalyticsFilter[] = []
+  ): GpChartSeriesResult {
+    const filtered = this.filterRows(rows, filters);
+    const buckets = new Map<string, unknown[]>();
+
+    for (const row of filtered) {
+      const key = String(row[config.dimensionField] ?? '(Blank)');
+      let list = buckets.get(key);
+      if (!list) {
+        list = [];
+        buckets.set(key, list);
+      }
+      list.push(this.evaluateMeasureValue(row, config.measure));
+    }
+
+    let entries = Array.from(buckets.entries()).map(([label, vals]) => ({
+      label,
+      value: this.aggregate(vals, config.measure.aggregation)
+    }));
+
+    if (config.sortDirection === 'asc') {
+      entries.sort((a, b) => a.value - b.value);
+    } else if (config.sortDirection === 'desc') {
+      entries.sort((a, b) => b.value - a.value);
+    }
+
+    if (config.topN && config.topN > 0 && entries.length > config.topN) {
+      entries = entries.slice(0, config.topN);
+    }
+
+    const total = entries.reduce((acc, item) => acc + item.value, 0);
+    const maxValue = entries.reduce((acc, item) => Math.max(acc, item.value), 0);
+
+    const points: GpChartPoint[] = entries.map((item, idx) => ({
+      label: item.label,
+      value: item.value,
+      percent: total > 0 ? item.value / total : 0,
+      color: DEFAULT_CHART_PALETTE[idx % DEFAULT_CHART_PALETTE.length]
+    }));
+
+    return { points, total, maxValue };
+  }
+
+  public static exportPivotToCsv(pivot: GpPivotResult): string {
+    const escapeCell = (val: unknown): string => {
+      const s = String(val ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = [pivot.rowField, ...pivot.columns, 'Total'].map(escapeCell).join(',');
+    const body = pivot.rows.map((r) => [r.key, ...pivot.columns.map((c) => r.cells[c] ?? 0), r.total].map(escapeCell).join(','));
+    const footer = ['Grand Total', ...pivot.columns.map((c) => pivot.columnTotals[c] ?? 0), pivot.grandTotal]
+      .map(escapeCell)
+      .join(',');
+    return [header, ...body, footer].join('\n');
+  }
+
+  public static exportRowsToCsv(rows: Record<string, any>[], columns: GpReportColumn[]): string {
+    const escapeCell = (val: unknown): string => {
+      const s = String(val ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = columns.map((c) => escapeCell(c.header)).join(',');
+    const body = rows.map((row) => columns.map((c) => escapeCell(row[c.field])).join(','));
+    return [header, ...body].join('\n');
   }
 }

@@ -1,7 +1,6 @@
 {
   "name": "@generatedpixel/gp-analytics",
-  "version": "1.4.0-alpha.0",
-  "private": true,
+  "version": "1.4.0",
   "exports": {
     ".": "./src/public-api.ts",
     "./core": "./src/core.ts"
