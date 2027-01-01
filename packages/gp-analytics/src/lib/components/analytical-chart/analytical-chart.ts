@@ -11,8 +11,13 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="gp-analytical-chart" role="region" [attr.aria-label]="title() || config().measure.label">
-      @if (title()) {
+    <div
+      class="gp-analytical-chart"
+      [class.gp-analytical-chart--embedded]="embedded()"
+      role="region"
+      [attr.aria-label]="title() || config().measure.label"
+    >
+      @if (title() && !embedded()) {
         <div class="gp-analytical-chart__header">
           <span class="gp-analytical-chart__title">{{ title() }}</span>
           <span class="gp-analytical-chart__total">{{ formatVal(series().total) }}</span>
@@ -156,6 +161,16 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+      }
+      .gp-analytical-chart--embedded {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 0.25rem 0;
+        gap: 0.4rem;
       }
       .gp-analytical-chart__header {
         display: flex;
@@ -173,10 +188,14 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         color: var(--gp-color-primary, #4f46e5);
       }
       .gp-analytical-chart__kpi {
-        padding: 0.75rem 0;
+        padding: 0.25rem 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
       }
       .gp-analytical-chart__kpi-value {
-        font-size: 2rem;
+        font-size: clamp(1.4rem, 2.5vw, 2rem);
         font-weight: 800;
         line-height: 1.1;
       }
@@ -189,7 +208,8 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         align-items: flex-end;
         gap: 0.6rem;
-        height: 180px;
+        flex: 1;
+        min-height: 120px;
       }
       .gp-analytical-chart__vbar-col {
         flex: 1;
@@ -273,12 +293,15 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
       .gp-analytical-chart__donut-wrap {
         display: flex;
         align-items: center;
-        gap: 1.25rem;
-        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        flex: 1;
+        min-height: 0;
       }
       .gp-analytical-chart__donut-svg {
-        width: 136px;
-        height: 136px;
+        width: min(124px, 100%);
+        height: min(124px, 100%);
+        flex-shrink: 0;
       }
       .gp-analytical-chart__donut-seg {
         cursor: pointer;
@@ -307,9 +330,16 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         border-radius: 50%;
         flex-shrink: 0;
       }
+      .gp-analytical-chart__line-wrap {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
       .gp-analytical-chart__line-svg {
         width: 100%;
-        height: 150px;
+        flex: 1;
+        min-height: 100px;
       }
       .gp-analytical-chart__x-labels {
         display: flex;
@@ -325,6 +355,7 @@ export class GpAnalyticalChart {
   public rows = input<Record<string, any>[]>([]);
   public config = input.required<GpChartConfig>();
   public filters = input<GpAnalyticsFilter[]>([]);
+  public embedded = input<boolean>(false);
 
   public pointSelected = output<{ field: string; value: string; point: GpChartPoint }>();
 

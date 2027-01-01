@@ -36,6 +36,7 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
           [rows]="resolvedRows()"
           [config]="pivotConfig()!"
           [filters]="effectiveFilters()"
+          [embedded]="embedded()"
           (rowSelected)="crossFilter.emit($event)"
         />
       } @else if (widget().kind === 'table' && reportConfig()) {
@@ -44,6 +45,7 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
           [rows]="resolvedRows()"
           [config]="reportConfig()!"
           [filters]="effectiveFilters()"
+          [embedded]="embedded()"
         />
       } @else if (chartConfig()) {
         <gp-analytical-chart
@@ -51,6 +53,7 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
           [rows]="resolvedRows()"
           [config]="chartConfig()!"
           [filters]="effectiveFilters()"
+          [embedded]="embedded()"
           (pointSelected)="crossFilter.emit({ field: $event.field, value: $event.value })"
         />
       }
@@ -61,6 +64,7 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
       .gp-analytics-widget {
         display: block;
         width: 100%;
+        height: 100%;
       }
       .gp-analytics-widget__empty {
         padding: 1.25rem;
@@ -78,6 +82,7 @@ export class GpAnalyticsWidget {
   public catalog = input<GpAnalyticsCatalog | null>(null);
   public table = input<GpAnalyticsTable | null>(null);
   public filters = input<GpAnalyticsFilter[]>([]);
+  public embedded = input<boolean>(false);
 
   public crossFilter = output<{ field: string; value: string }>();
 

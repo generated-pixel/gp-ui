@@ -11,10 +11,15 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="gp-tabular-report" role="region" [attr.aria-label]="title() || 'Tabular Report'">
+    <div
+      class="gp-tabular-report"
+      [class.gp-tabular-report--embedded]="embedded()"
+      role="region"
+      [attr.aria-label]="title() || 'Tabular Report'"
+    >
       <div class="gp-tabular-report__header">
         <div>
-          @if (title()) {
+          @if (title() && !embedded()) {
             <div class="gp-tabular-report__title">{{ title() }}</div>
           }
           <span class="gp-tabular-report__meta">{{ report().totalRows }} records</span>
@@ -116,6 +121,17 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         border-radius: var(--gp-radius-lg, 10px);
         background: var(--gp-color-surface, #ffffff);
         overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .gp-tabular-report--embedded {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+      }
+      .gp-tabular-report--embedded .gp-tabular-report__header {
+        padding: 0 0 0.5rem;
       }
       .gp-tabular-report__header {
         display: flex;
@@ -199,6 +215,7 @@ export class GpTabularReport {
   public filters = input<GpAnalyticsFilter[]>([]);
   public searchable = input<boolean>(true);
   public exportable = input<boolean>(true);
+  public embedded = input<boolean>(false);
 
   public csvExported = output<string>();
 

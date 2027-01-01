@@ -7,10 +7,15 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="gp-pivot-grid" role="region" [attr.aria-label]="title() || 'Pivot Grid'">
-      @if (title() || exportable()) {
+    <div
+      class="gp-pivot-grid"
+      [class.gp-pivot-grid--embedded]="embedded()"
+      role="region"
+      [attr.aria-label]="title() || 'Pivot Grid'"
+    >
+      @if ((!embedded() && title()) || exportable()) {
         <div class="gp-pivot-grid__header">
-          <span class="gp-pivot-grid__title">{{ title() }}</span>
+          <span class="gp-pivot-grid__title">{{ embedded() ? '' : title() }}</span>
           <div class="gp-pivot-grid__actions">
             <button
               type="button"
@@ -77,6 +82,17 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         border-radius: var(--gp-radius-lg, 10px);
         background: var(--gp-color-surface, #ffffff);
         overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .gp-pivot-grid--embedded {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+      }
+      .gp-pivot-grid--embedded .gp-pivot-grid__header {
+        padding: 0 0 0.45rem;
       }
       .gp-pivot-grid__header {
         display: flex;
@@ -153,6 +169,7 @@ export class GpPivotGrid {
   public filters = input<GpAnalyticsFilter[]>([]);
   public exportable = input<boolean>(true);
   public interactive = input<boolean>(true);
+  public embedded = input<boolean>(false);
 
   public rowSelected = output<{ field: string; value: string }>();
   public csvExported = output<string>();

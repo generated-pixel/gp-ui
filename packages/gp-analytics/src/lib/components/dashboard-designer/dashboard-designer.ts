@@ -128,6 +128,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                     [widget]="w"
                     [catalog]="catalog()"
                     [filters]="filters()"
+                    [embedded]="true"
                     (crossFilter)="onCrossFilter($event.field, $event.value)"
                   />
                 </div>
@@ -217,7 +218,11 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
       }
       .gp-dashboard-designer__widget-body {
         height: 100%;
-        overflow: auto;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
       }
       .gp-dashboard-designer__grid {
         display: grid;
@@ -312,7 +317,7 @@ export class GpDashboardDesigner {
           continue;
         }
         const defaultW = def.colSpan === 2 || def.kind === 'pivot' || def.kind === 'table' ? 12 : 6;
-        const defaultH = def.kind === 'kpi' ? 2 : def.kind === 'pivot' || def.kind === 'table' ? 4 : 3;
+        const defaultH = def.kind === 'kpi' ? 2 : def.kind === 'pivot' || def.kind === 'table' ? 5 : 4;
         if (cursorX + defaultW > 12) {
           cursorX = 0;
           cursorY += rowMaxH;
