@@ -23,7 +23,6 @@ export interface GpPageState {
 
 @Component({
   selector: 'gp-paginator',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -12,7 +12,7 @@ export const defaultDeltaTheme: GpDeltaThemeDefinition = {
   palette: {
     primary: { light: '#4f46e5', dark: '#818cf8' },
     primaryText: { light: '#ffffff', dark: '#0f172a' },
-    secondary: { light: '#0ea5e9', dark: '#38bdf8' },
+    secondary: { light: '#0369a1', dark: '#38bdf8' },
     secondaryText: { light: '#ffffff', dark: '#082f49' },
     bg: { light: '#f8fafc', dark: '#0b0f19' },
     surface: { light: '#ffffff', dark: '#151c2c' },
@@ -20,7 +20,7 @@ export const defaultDeltaTheme: GpDeltaThemeDefinition = {
     surfaceOverlay: { light: '#ffffff', dark: '#1e293b' },
     text: { light: '#1e293b', dark: '#f8fafc' },
     textSecondary: { light: '#475569', dark: '#cbd5e1' },
-    textMuted: { light: '#64748b', dark: '#94a3b8' },
+    textMuted: { light: '#526071', dark: '#94a3b8' },
     border: { light: '#e2e8f0', dark: '#2a3548' },
     contrast: { light: '#0f172a', dark: '#f8fafc' },
     contrastText: { light: '#ffffff', dark: '#0f172a' }
@@ -90,9 +90,9 @@ export const prideDeltaTheme: GpDeltaThemeDefinition = {
     lg: '12px'
   },
   shadows: {
-    sm: { light: '3px 3px 0 rgba(91, 206, 250, 0.55)', dark: '3px 3px 0 rgba(91, 206, 250, 0.55)' },
-    md: { light: '5px 5px 0 rgba(244, 114, 182, 0.5)', dark: '5px 5px 0 rgba(244, 114, 182, 0.55)' },
-    lg: { light: '7px 7px 0 rgba(168, 85, 247, 0.45)', dark: '7px 7px 0 rgba(192, 132, 252, 0.55)' }
+    sm: '3px 3px 0 rgba(91, 206, 250, 0.55)',
+    md: '5px 5px 0 light-dark(rgba(244, 114, 182, 0.5), rgba(244, 114, 182, 0.55))',
+    lg: '7px 7px 0 light-dark(rgba(168, 85, 247, 0.45), rgba(192, 132, 252, 0.55))'
   },
   customVars: {
     '--gp-color-primary-border': { light: '#ec4899', dark: '#f5a9b8' }
@@ -160,7 +160,7 @@ export const highContrastDeltaTheme: GpDeltaThemeDefinition = {
     contrastText: { light: '#ffffff', dark: '#000000' }
   },
   customVars: {
-    '--gp-focus-ring': { light: '0 0 0 3px #0000cc', dark: '0 0 0 3px #ffff00' }
+    '--gp-focus-ring': '0 0 0 3px light-dark(#0000cc, #ffff00)'
   }
 };
 

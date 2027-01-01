@@ -1,6 +1,6 @@
-import { Directive, input, output, HostListener, contentChildren, ElementRef, inject } from '@angular/core';
+import { Directive, input, output, contentChildren, ElementRef, inject, forwardRef } from '@angular/core';
 import { GpEditableBase } from '../base/gp-editable-base';
-import { GpFormSubmitEvent, GpFormInvalidEvent, GpValidationError } from './types';
+import { GpFormSubmitEvent, GpFormInvalidEvent, GpValidationError, GP_FORM_CONTROLLER } from './types';
 
 /**
  * Form management directive that coordinates validation, side effects,
@@ -16,8 +16,16 @@ import { GpFormSubmitEvent, GpFormInvalidEvent, GpValidationError } from './type
  */
 @Directive({
   selector: 'form[gpForm], [gpForm]',
-  standalone: true,
-  exportAs: 'gpForm'
+  exportAs: 'gpForm',
+  providers: [
+    {
+      provide: GP_FORM_CONTROLLER,
+      useExisting: forwardRef(() => GpFormDirective)
+    }
+  ],
+  host: {
+    '(submit)': 'handleFormSubmit($event)'
+  }
 })
 export class GpFormDirective {
   private el = inject(ElementRef);
@@ -25,7 +33,7 @@ export class GpFormDirective {
   /** Query-discovered child controls */
   protected queryControls = contentChildren(GpEditableBase, { descendants: true });
 
-  private manualControls: Map<string, GpEditableBase> = new Map();
+  private manualControls = new Set<GpEditableBase>();
 
   /** Whether to automatically focus the first invalid field on failed submit */
   public autoFocusInvalid = input<boolean>(true);
@@ -57,18 +65,14 @@ export class GpFormDirective {
    * Manually registers an editable control.
    */
   public registerControl(control: GpEditableBase): void {
-    const key = control.name() || `control_${this.manualControls.size}`;
-    this.manualControls.set(key, control);
+    this.manualControls.add(control);
   }
 
   /**
    * Unregisters a control.
    */
   public unregisterControl(control: GpEditableBase): void {
-    const key = control.name();
-    if (key) {
-      this.manualControls.delete(key);
-    }
+    this.manualControls.delete(control);
   }
 
   /**
@@ -174,7 +178,6 @@ export class GpFormDirective {
   /**
    * Intercepts form submission, runs full validation, and emits gpSubmit or gpInvalidSubmit.
    */
-  @HostListener('submit', ['$event'])
   public async handleFormSubmit(event: Event): Promise<void> {
     event.preventDefault();
     event.stopPropagation();

@@ -3,7 +3,6 @@ import { GpPaginator } from './paginator';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpPaginator],
   template: `
     <gp-paginator [totalRecords]="totalRecords" [rows]="rows" [first]="first" (onPageChange)="lastPageEvent = $event" />

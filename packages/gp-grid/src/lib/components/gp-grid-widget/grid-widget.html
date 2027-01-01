@@ -4,12 +4,13 @@
   [class.gp-grid-widget--fixed]="isFixed()"
   [class.gp-grid-widget--dragging]="isDragging()"
   [class.gp-grid-widget--resizing]="isResizing()"
-  [ngClass]="customClass()"
+  [class.gp-grid-widget--draggable]="isDraggable()"
+  [class]="customClass()"
   [attr.role]="'article'"
   [attr.aria-label]="effectiveTitle() || 'Widget'"
 >
   @if (showHeader()) {
-  <header class="gp-grid-widget-header">
+  <header class="gp-grid-widget-header" [class.gp-grid-widget-header--draggable]="isDraggable()">
     <div class="gp-grid-widget-header-start">
       @if (isDraggable()) {
       <div
@@ -66,16 +67,35 @@
 
       <ng-content select="[gpWidgetActions]" />
 
+      <!-- Optional Lock / Unlock Toggle Button -->
+      @if (showLockButton()) {
+      <button
+        type="button"
+        class="gp-grid-widget-action-btn gp-grid-widget-lock-btn"
+        [class.gp-grid-widget-lock-btn--active]="isLocked()"
+        (click)="toggleLock($event)"
+        [title]="isLocked() ? 'Unlock widget' : 'Lock widget in place'"
+        [attr.aria-label]="isLocked() ? 'Unlock widget' : 'Lock widget in place'"
+        [attr.aria-pressed]="isLocked()"
+      >
+        <gp-icon [name]="isLocked() ? 'lock' : 'lock-open'" size="14px" />
+      </button>
+      }
+
       <!-- Options Button -->
+      @if (showOptionsButton()) {
       <button
         type="button"
         class="gp-grid-widget-action-btn gp-grid-widget-options-btn"
+        [class.gp-grid-widget-options-btn--active]="optionsOpen()"
         (click)="onOptions($event)"
         [title]="effectiveOptionsTitle()"
         [attr.aria-label]="effectiveOptionsAriaLabel()"
+        [attr.aria-expanded]="optionsMode() === 'modal' ? optionsOpen() : null"
       >
         <gp-icon name="ellipsis-v" size="15px" />
       </button>
+      }
 
       <!-- Close Button -->
       @if (isCloseable()) {
@@ -98,13 +118,7 @@
   </div>
 
   @if (isResizable()) {
-  <div
-    class="gp-grid-widget-resize-handle"
-    [title]="effectiveResizeTitle()"
-    [attr.aria-label]="effectiveResizeAriaLabel()"
-    role="button"
-    tabindex="0"
-  >
+  <div class="gp-grid-widget-resize-handle" [title]="effectiveResizeTitle()" aria-hidden="true">
     <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" class="gp-grid-resize-icon">
       <path
         d="M14 14H12V12H14V14ZM14 9H12V11H14V9ZM9 14H11V12H9V14ZM14 6H12V8H14V6ZM6 14H8V12H6V14ZM9 11H11V9H9V11Z"
@@ -114,3 +128,53 @@
   </div>
   }
 </div>
+
+<!-- Options Modal Dialog -->
+@if (optionsMode() === 'modal') {
+<gp-dialog
+  [visible]="optionsOpen()"
+  (visibleChange)="onOptionsVisibleChange($event)"
+  [header]="effectiveOptionsPanelTitle()"
+  [width]="optionsDialogWidth()"
+  [modal]="true"
+  [dismissableMask]="true"
+  [showFooter]="false"
+>
+  <div class="gp-grid-widget-options-body gp-grid-widget-options-body--modal">
+    @if (resolvedOptionsTemplate(); as customTpl) {
+    <ng-container *ngTemplateOutlet="customTpl; context: { $implicit: item(), close: closeOptionsBound }" />
+    } @else {
+    <ng-content select="[gpWidgetOptions]" />
+    @if (showDefaultOptions()) {
+    <div class="gp-grid-widget-default-options">
+      @if (item(); as it) {
+      <div class="gp-grid-widget-opt-meta">
+        <span class="gp-grid-widget-opt-chip">Pos: ({{ it.x + 1 }}, {{ it.y + 1 }})</span>
+        <span class="gp-grid-widget-opt-chip">Size: {{ it.w }} × {{ it.h }}</span>
+      </div>
+      }
+
+      <div class="gp-grid-widget-opt-actions">
+        <button
+          type="button"
+          class="gp-grid-widget-opt-btn"
+          [class.gp-grid-widget-opt-btn--active]="isLocked()"
+          [attr.aria-pressed]="isLocked()"
+          (click)="toggleLock($event)"
+        >
+          <gp-icon [name]="isLocked() ? 'lock-open' : 'lock'" size="14px" />
+          <span>{{ isLocked() ? 'Unlock Position' : 'Lock in Place' }}</span>
+        </button>
+
+        @if (isCloseable()) {
+        <button type="button" class="gp-grid-widget-opt-btn gp-grid-widget-opt-btn--danger" (click)="onClose($event)">
+          <gp-icon name="trash" size="14px" />
+          <span>Remove Widget</span>
+        </button>
+        }
+      </div>
+    </div>
+    } }
+  </div>
+</gp-dialog>
+}

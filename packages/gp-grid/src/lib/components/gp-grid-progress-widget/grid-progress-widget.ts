@@ -7,7 +7,6 @@ import { GpGridWidgetBase } from '../../base/gp-grid-widget.base';
 
 @Component({
   selector: 'gp-grid-progress-widget',
-  standalone: true,
   imports: [GpProgressBar, GpIcon, GpSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

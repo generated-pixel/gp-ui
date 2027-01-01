@@ -16,12 +16,13 @@ import { GpBadge, GpBadgeSeverity } from '../../feedback/badge/badge';
 
 @Component({
   selector: 'gp-tab-panel',
-  standalone: true,
   imports: [],
   templateUrl: './tab-panel.html',
   styleUrl: './tab-panel.scss',
   host: {
     role: 'tabpanel',
+    '[attr.id]': 'id()',
+    '[attr.aria-label]': 'header() || null',
     '[attr.hidden]': '!selected() ? true : null',
     '[class.gp-tabview-panel]': 'true',
     '[class.gp-tabview-panel-active]': 'selected()',
@@ -39,7 +40,6 @@ export class GpTabPanel extends GpBase {
 
 @Component({
   selector: 'gp-tabs',
-  standalone: true,
   imports: [GpBadge, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

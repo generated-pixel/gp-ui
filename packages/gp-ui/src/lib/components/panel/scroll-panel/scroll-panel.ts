@@ -3,7 +3,6 @@ import { Component, input, ChangeDetectionStrategy, ViewEncapsulation } from '@a
 
 @Component({
   selector: 'gp-scroll-panel',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

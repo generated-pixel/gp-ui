@@ -1,25 +1,52 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GpButton, GpInputText, GpSelect, GpIcon, GpInputNumber, UniqueId } from '@generatedpixel/gp-ui';
 import { GpBusinessRule } from '../../types/rule.types';
 import { GpRuleEventType } from '../../types/trigger.types';
 import { GpRuleOperator } from '../../types/condition.types';
 import { GpRuleActionType, GpTransformType } from '../../types/action.types';
+import { GpRuleFieldSchema } from '../../types/schema.types';
 
 @Component({
   selector: 'gp-rule-builder',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpButton, GpInputText, GpSelect, GpIcon, GpInputNumber],
+  imports: [FormsModule, GpButton, GpInputText, GpSelect, GpIcon, GpInputNumber],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './rule-builder.html',
   styleUrl: './rule-builder.scss'
 })
 export class GpRuleBuilder {
+  /** Optional typed field schema metadata for schema-driven rule authoring */
+  public fields = input<GpRuleFieldSchema[]>([]);
+
   public ruleCreated = output<GpBusinessRule>();
 
+  public fieldOptions = computed(() =>
+    this.fields().map((f) => ({ label: f.label, value: f.name, type: f.type }))
+  );
+
+  public selectedFieldSchema = computed<GpRuleFieldSchema | undefined>(() =>
+    this.fields().find((f) => f.name === this.conditionField())
+  );
+
+  public availableOperators = computed(() => {
+    const schema = this.selectedFieldSchema();
+    if (!schema) {
+      return this.operatorOptions;
+    }
+    const allowedByType: Record<string, Set<string>> = {
+      number: new Set(['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'empty', 'notEmpty']),
+      date: new Set(['eq', 'neq', 'isAfter', 'isBefore', 'empty', 'notEmpty']),
+      boolean: new Set(['eq', 'neq', 'truthy', 'empty', 'notEmpty']),
+      enum: new Set(['eq', 'neq', 'empty', 'notEmpty']),
+      text: new Set(['eq', 'neq', 'contains', 'startsWith', 'endsWith', 'matches', 'lengthGt', 'truthy', 'empty', 'notEmpty'])
+    };
+    const allowed = allowedByType[schema.type];
+    return allowed ? this.operatorOptions.filter((op) => allowed.has(op.value)) : this.operatorOptions;
+  });
+
   public ruleId = signal<string>(UniqueId.generate('custom-rule-'));
+  protected readonly idPrefix = UniqueId.generate('gp-rb-');
   public ruleName = signal<string>('Dynamic Custom Rule');
   public category = signal<string>('custom');
   public priority = signal<number>(10);
@@ -103,6 +130,14 @@ export class GpRuleBuilder {
     { label: 'Format Phone', value: 'phone' }
   ];
 
+  public onConditionFieldChange(field: string): void {
+    this.conditionField.set(field);
+    const allowed = this.availableOperators();
+    if (allowed.length > 0 && !allowed.some((op) => op.value === this.conditionOperator())) {
+      this.conditionOperator.set(allowed[0].value as GpRuleOperator);
+    }
+  }
+
   public onCreateRule(): void {
     const isDebounced = this.triggerEvent() === 'keypress' || this.triggerEvent() === 'input';
 
@@ -148,5 +183,6 @@ export class GpRuleBuilder {
     };
 
     this.ruleCreated.emit(rule);
+    this.ruleId.set(UniqueId.generate('custom-rule-'));
   }
 }

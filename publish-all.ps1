@@ -53,7 +53,8 @@ $PackagePaths = @(
   (Join-Path $ScriptDir "packages/gp-ui-icons/package.json"),
   (Join-Path $ScriptDir "packages/gp-css/package.json"),
   (Join-Path $ScriptDir "packages/gp-grid/package.json"),
-  (Join-Path $ScriptDir "packages/gp-rules/package.json")
+  (Join-Path $ScriptDir "packages/gp-rules/package.json"),
+  (Join-Path $ScriptDir "packages/gp-analytics/package.json")
 )
 
 # 1. Version Handling
@@ -140,7 +141,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Copy package-specific Readme to corresponding output packages
-$PackageNames = @("gp-ui", "gp-ui-theme", "gp-ui-icons", "gp-css", "gp-grid", "gp-rules")
+# Dependency-safe order for v1.3.0 GA (gp-analytics is scheduled for v1.4.0)
+$PackageNames = @("gp-ui-theme", "gp-ui-icons", "gp-css", "gp-ui", "gp-grid", "gp-rules")
 $DistPackages = @()
 
 foreach ($pkg in $PackageNames) {

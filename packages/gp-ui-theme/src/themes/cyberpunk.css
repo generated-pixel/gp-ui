@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Cyberpunk (Neon Amber & Cyan) (cyberpunk) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='cyberpunk'],
   [data-gp-theme='cyberpunk'] {
     --gp-color-primary: light-dark(#ca8a04, #facc15);
     --gp-color-primary-text: light-dark(#000000, #050505);

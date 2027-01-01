@@ -20,7 +20,7 @@ export function processDirectives(
 
   if (output.includes('@gp-css theme;')) {
     const themeVars = generateThemeCssVariables(tokens);
-    output = output.replace('@gp-css theme;', wrapLayer('gp-theme', themeVars));
+    output = output.replace('@gp-css theme;', () => wrapLayer('gp.theme', themeVars));
   }
 
   if (output.includes('@gp-css base;')) {
@@ -73,7 +73,7 @@ body {
   to { box-shadow: 0 0 35px rgba(103, 232, 249, 0.5); }
 }
 `;
-    output = output.replace('@gp-css base;', wrapLayer('gp-base', baseStyles));
+    output = output.replace('@gp-css base;', () => wrapLayer('gp.reset', baseStyles));
   }
 
   if (output.includes('@gp-css components;')) {
@@ -105,12 +105,12 @@ body {
   transform: translateY(-1px);
 }
 `;
-    output = output.replace('@gp-css components;', wrapLayer('gp-components', componentStyles));
+    output = output.replace('@gp-css components;', () => wrapLayer('gp.components', componentStyles));
   }
 
   if (output.includes('@gp-css utilities;')) {
     hasUtilitiesDirective = true;
-    output = output.replace('@gp-css utilities;', wrapLayer('gp-utilities', generatedUtilitiesCss));
+    output = output.replace('@gp-css utilities;', () => wrapLayer('gp.utilities', generatedUtilitiesCss));
   }
 
   output = output.replace(/@apply\s+([^;}]+);?/g, (_, classesStr) => {
@@ -129,7 +129,7 @@ body {
   });
 
   if (useLayer) {
-    output = `@layer gp-theme, gp-base, gp-components, gp-utilities;\n${output}`;
+    output = `@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;\n${output}`;
   }
 
   return { css: output, hasUtilitiesDirective };
@@ -138,16 +138,53 @@ body {
 function generateThemeCssVariables(tokens: GpThemeTokens): string {
   const vars: string[] = [':root {'];
   for (const [key, val] of Object.entries(tokens.colors)) {
-    vars.push(`  --gp-color-${toCssVariableSegment(key)}: ${val};`);
+    const resolved = unwrapCssVarFallback(val);
+    if (!resolved.startsWith('var(--gp-')) {
+      vars.push(`  --gp-color-${toCssVariableSegment(key)}: ${resolved};`);
+    }
   }
   for (const [key, val] of Object.entries(tokens.borderRadius)) {
-    vars.push(`  --gp-radius-${toCssVariableSegment(key)}: ${val};`);
+    const resolved = unwrapCssVarFallback(val);
+    if (!resolved.startsWith('var(--gp-')) {
+      vars.push(`  --gp-radius-${toCssVariableSegment(key)}: ${resolved};`);
+    }
   }
   for (const [key, val] of Object.entries(tokens.spacing)) {
-    vars.push(`  --gp-space-${toCssVariableSegment(key)}: ${val};`);
+    const resolved = unwrapCssVarFallback(val);
+    if (!resolved.startsWith('var(--gp-')) {
+      vars.push(`  --gp-space-${toCssVariableSegment(key)}: ${resolved};`);
+    }
   }
   vars.push('}');
   return vars.join('\n');
+}
+
+function unwrapCssVarFallback(val: string): string {
+  let current = val.trim();
+  while (current.startsWith('var(') && current.endsWith(')')) {
+    let depth = 0;
+    let firstCommaAtDepth1 = -1;
+    let closesAtEnd = false;
+    for (let i = 0; i < current.length; i++) {
+      const ch = current[i];
+      if (ch === '(') {
+        depth++;
+      } else if (ch === ')') {
+        depth--;
+        if (depth === 0) {
+          closesAtEnd = i === current.length - 1;
+          break;
+        }
+      } else if (ch === ',' && depth === 1 && firstCommaAtDepth1 === -1) {
+        firstCommaAtDepth1 = i;
+      }
+    }
+    if (!closesAtEnd || firstCommaAtDepth1 === -1) {
+      return current;
+    }
+    current = current.slice(firstCommaAtDepth1 + 1, -1).trim();
+  }
+  return current;
 }
 
 function toCssVariableSegment(key: string): string {

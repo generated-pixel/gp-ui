@@ -44,20 +44,20 @@
   >
     <div class="gp-timepicker-controls">
       <!-- Hours Column -->
-      <div class="gp-timepicker-column" role="spinbutton" [attr.aria-valuenow]="formattedHour()" aria-label="Hours">
+      <div class="gp-timepicker-column" role="group" aria-label="Hours">
         <button type="button" class="gp-timepicker-btn" (click)="spinHour(1)" aria-label="Increase hour">
           <gp-icon name="chevron-up" size="0.85em" />
         </button>
-        <span class="gp-timepicker-val">{{ formattedHour() }}</span>
+        <span class="gp-timepicker-val" aria-live="polite">{{ formattedHour() }}</span>
         <button type="button" class="gp-timepicker-btn" (click)="spinHour(-1)" aria-label="Decrease hour">
           <gp-icon name="chevron-down" size="0.85em" />
         </button>
       </div>
 
-      <span class="gp-timepicker-separator">:</span>
+      <span class="gp-timepicker-separator" aria-hidden="true">:</span>
 
       <!-- Minutes Column -->
-      <div class="gp-timepicker-column">
+      <div class="gp-timepicker-column" role="group" aria-label="Minutes">
         <button
           type="button"
           class="gp-timepicker-btn"
@@ -66,7 +66,7 @@
         >
           <gp-icon name="chevron-up" size="0.85em" />
         </button>
-        <span class="gp-timepicker-val">{{ formattedMinute() }}</span>
+        <span class="gp-timepicker-val" aria-live="polite">{{ formattedMinute() }}</span>
         <button
           type="button"
           class="gp-timepicker-btn"
@@ -107,6 +107,7 @@
           type="button"
           class="gp-timepicker-step-pill"
           [class.gp-timepicker-step-pill--active]="activeStepMinute() === step"
+          [attr.aria-pressed]="activeStepMinute() === step"
           (click)="setMinuteStep(step)"
           [title]="'Set step increment to ' + step + ' min'"
         >

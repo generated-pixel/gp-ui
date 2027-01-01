@@ -38,7 +38,8 @@ const packagePaths = [
   path.join(__dirname, '../packages/gp-ui-icons/package.json'),
   path.join(__dirname, '../packages/gp-css/package.json'),
   path.join(__dirname, '../packages/gp-grid/package.json'),
-  path.join(__dirname, '../packages/gp-rules/package.json')
+  path.join(__dirname, '../packages/gp-rules/package.json'),
+  path.join(__dirname, '../packages/gp-analytics/package.json')
 ];
 
 packagePaths.forEach((p) => {

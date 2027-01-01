@@ -26,7 +26,14 @@
         [attr.target]="item.target || null"
         class="gp-menu-item-link"
         (click)="onItemClick(item, $event)"
+        (keydown.enter)="item.items?.length ? onItemMouseEnter(item) : onItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); item.items?.length ? onItemMouseEnter(item) : onItemClick(item, $event)"
+        (keydown.arrowright)="item.items?.length ? onItemMouseEnter(item) : null"
         role="menuitem"
+        [attr.tabindex]="item.disabled ? -1 : 0"
+        [attr.aria-disabled]="item.disabled || null"
+        [attr.aria-haspopup]="item.items && item.items.length > 0 ? 'menu' : null"
+        [attr.aria-expanded]="item.items && item.items.length > 0 ? activeItem() === item : null"
       >
         @if (item.icon) {
         <gp-icon [name]="item.icon" class="gp-menu-item-icon" />
@@ -58,7 +65,14 @@
               [attr.target]="sub.target || null"
               class="gp-menu-item-link"
               (click)="onItemClick(sub, $event)"
+              (keydown.enter)="sub.items?.length ? onSubItemMouseEnter(sub) : onItemClick(sub, $event)"
+              (keydown.space)="$event.preventDefault(); sub.items?.length ? onSubItemMouseEnter(sub) : onItemClick(sub, $event)"
+              (keydown.arrowright)="sub.items?.length ? onSubItemMouseEnter(sub) : null"
               role="menuitem"
+              [attr.tabindex]="sub.disabled ? -1 : 0"
+              [attr.aria-disabled]="sub.disabled || null"
+              [attr.aria-haspopup]="sub.items && sub.items.length > 0 ? 'menu' : null"
+              [attr.aria-expanded]="sub.items && sub.items.length > 0 ? activeSubItem() === sub : null"
             >
               @if (sub.icon) {
               <gp-icon [name]="sub.icon" class="gp-menu-item-icon" />
@@ -84,7 +98,11 @@
                     [attr.target]="nested.target || null"
                     class="gp-menu-item-link"
                     (click)="onItemClick(nested, $event)"
+                    (keydown.enter)="onItemClick(nested, $event)"
+                    (keydown.space)="$event.preventDefault(); onItemClick(nested, $event)"
                     role="menuitem"
+                    [attr.tabindex]="nested.disabled ? -1 : 0"
+                    [attr.aria-disabled]="nested.disabled || null"
                   >
                     @if (nested.icon) {
                     <gp-icon [name]="nested.icon" class="gp-menu-item-icon" />

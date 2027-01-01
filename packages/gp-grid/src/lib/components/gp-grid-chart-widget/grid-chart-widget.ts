@@ -16,7 +16,6 @@ import { GpGridWidgetBase } from '../../base/gp-grid-widget.base';
 
 @Component({
   selector: 'gp-grid-chart-widget',
-  standalone: true,
   imports: [GpBadge, GpIcon, GpSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

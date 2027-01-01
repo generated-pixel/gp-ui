@@ -8,7 +8,7 @@
       (click)="onItemClick(item, $event)"
       (keydown.enter)="onItemClick(item, $event)"
       (keydown.space)="$event.preventDefault(); onItemClick(item, $event)"
-      tabindex="0"
+      [attr.tabindex]="item.disabled ? -1 : 0"
       role="treeitem"
       [attr.aria-expanded]="item.items && item.items.length > 0 ? isExpanded(item) : null"
       [attr.aria-disabled]="item.disabled || null"
@@ -30,18 +30,24 @@
     </div>
 
     @if (item.items && item.items.length > 0 && isExpanded(item)) {
-    <ul class="gp-panelmenu-list" role="tree">
+    <ul class="gp-panelmenu-list" role="group">
       @for (sub of item.items; track $index) { @if (sub.separator) {
       <li class="gp-menu-separator" role="separator"></li>
       } @else {
-      <li class="gp-panelmenu-item">
+      <li class="gp-panelmenu-item" role="none">
         <a
           [routerLink]="sub.routerLink"
           [attr.href]="sub.url || null"
           [attr.target]="sub.target || null"
           class="gp-panelmenu-link"
           [class.gp-panelmenu-link-disabled]="sub.disabled"
+          role="treeitem"
+          [attr.tabindex]="sub.disabled ? -1 : 0"
+          [attr.aria-disabled]="sub.disabled || null"
+          [attr.aria-expanded]="sub.items && sub.items.length > 0 ? isExpanded(sub) : null"
           (click)="onItemClick(sub, $event)"
+          (keydown.enter)="onItemClick(sub, $event)"
+          (keydown.space)="$event.preventDefault(); onItemClick(sub, $event)"
         >
           @if (sub.icon) {
           <gp-icon [name]="sub.icon" size="0.9em" class="gp-panelmenu-icon" />
@@ -60,15 +66,20 @@
         </a>
 
         @if (sub.items && sub.items.length > 0 && isExpanded(sub)) {
-        <ul class="gp-panelmenu-nested-list">
+        <ul class="gp-panelmenu-nested-list" role="group">
           @for (nested of sub.items; track $index) {
-          <li class="gp-panelmenu-item">
+          <li class="gp-panelmenu-item" role="none">
             <a
               [routerLink]="nested.routerLink"
               [attr.href]="nested.url || null"
               [attr.target]="nested.target || null"
               class="gp-panelmenu-link"
+              role="treeitem"
+              [attr.tabindex]="nested.disabled ? -1 : 0"
+              [attr.aria-disabled]="nested.disabled || null"
               (click)="onItemClick(nested, $event)"
+              (keydown.enter)="onItemClick(nested, $event)"
+              (keydown.space)="$event.preventDefault(); onItemClick(nested, $event)"
             >
               @if (nested.icon) {
               <gp-icon [name]="nested.icon" size="0.85em" class="gp-panelmenu-icon" />

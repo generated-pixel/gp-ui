@@ -3,7 +3,6 @@ import { GpScrollPanel } from './scroll-panel';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpScrollPanel],
   template: `
     <gp-scroll-panel height="200px">

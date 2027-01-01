@@ -40,7 +40,7 @@
           <span>Columns</span>
         </button>
         @if (columnChooserOpen()) {
-        <div class="gp-table__column-popover" role="menu">
+        <div class="gp-table__column-popover" role="group" aria-label="Column visibility">
           @for (col of columns(); track col.field() || $index) {
           <label class="gp-table__column-option">
             <input
@@ -69,8 +69,18 @@
   </div>
   }
 
-  <div class="gp-table__wrapper gp-datatable-wrapper" [style.max-height]="scrollHeight()">
-    <table class="gp-table__table gp-datatable-table" role="table">
+  <div
+    class="gp-table__wrapper gp-datatable-wrapper"
+    [class.gp-table__wrapper--virtual]="virtualScroll()"
+    [style.max-height]="effectiveScrollHeight() || null"
+    (scroll)="onVirtualScroll($event)"
+  >
+    <table
+      class="gp-table__table gp-datatable-table"
+      [class.gp-table__table--fixed]="autoSizeColumns() || resizableColumns()"
+      [style.width]="tableWidthStyle()"
+      role="table"
+    >
       <thead class="gp-table__thead gp-datatable-thead">
         <tr role="row">
           @if (rowExpansion()) {
@@ -95,7 +105,10 @@
             [class.gp-datatable-sorted]="sortField() === col.field()"
             [class.gp-table__col--frozen-left]="col.frozen() === true || col.frozen() === 'left'"
             [class.gp-table__col--frozen-right]="col.frozen() === 'right'"
-            [style.width]="col.width() || null"
+            [class.gp-table__col--compact]="col.sizeMode() === 'compact'"
+            [style.width]="getColumnWidth(col)"
+            [style.min-width]="col.minWidth() || null"
+            [style.max-width]="col.maxWidth() || null"
             [style.text-align]="col.align()"
             [attr.aria-sort]="col.sortable() ? (sortField() === col.field() ? (sortOrder() === 1 ? 'ascending' : 'descending') : 'none') : null"
             [attr.tabindex]="col.sortable() ? 0 : null"
@@ -119,19 +132,73 @@
               </span>
               }
             </div>
+            @if (resizableColumns()) {
+            <span
+              class="gp-table__col-resizer"
+              aria-hidden="true"
+              title="Drag to resize, double-click to auto-fit"
+              (pointerdown)="onColumnResizeStart($event, col)"
+              (dblclick)="onColumnResizeDblClick($event, col)"
+            ></span>
+            }
           </th>
           }
         </tr>
+        @if (hasColumnFilters()) {
+        <tr class="gp-table__filter-row" role="row">
+          @if (rowExpansion()) {
+          <th class="gp-table__filter-cell"></th>
+          } @if (selectionMode()) {
+          <th class="gp-table__filter-cell"></th>
+          } @for (col of visibleColumns(); track col.field() || $index) {
+          <th
+            class="gp-table__filter-cell"
+            [class.gp-table__col--frozen-left]="col.frozen() === true || col.frozen() === 'left'"
+            [class.gp-table__col--frozen-right]="col.frozen() === 'right'"
+            [style.width]="getColumnWidth(col)"
+            [style.min-width]="col.minWidth() || null"
+            [style.max-width]="col.maxWidth() || null"
+          >
+            @if (col.filterTemplate(); as fTpl) {
+            <ng-container
+              *ngTemplateOutlet="
+                fTpl;
+                context: {
+                  $implicit: col,
+                  value: getColumnFilter(col.field()),
+                  setFilter: setColumnFilter.bind(this, col.field())
+                }
+              "
+            />
+            } @else if (col.filterable()) {
+            <input
+              type="text"
+              class="gp-table__column-filter-input"
+              [value]="getColumnFilter(col.field())"
+              [placeholder]="col.filterPlaceholder()"
+              [attr.aria-label]="'Filter ' + (col.header() || col.field())"
+              (input)="setColumnFilter(col.field(), $any($event.target).value)"
+            />
+            }
+          </th>
+          }
+        </tr>
+        }
       </thead>
 
       <tbody class="gp-table__tbody gp-datatable-tbody" role="rowgroup">
+        @if (virtualScroll() && virtualWindow().topSpacerPx > 0) {
+        <tr class="gp-table__virtual-spacer" aria-hidden="true">
+          <td [attr.colspan]="totalColumnsCount()" [style.height.px]="virtualWindow().topSpacerPx"></td>
+        </tr>
+        }
         @for (row of displayedRows(); track rowTrackBy(row, $index)) {
         <tr
           class="gp-table__row gp-datatable-row"
           [class.gp-datatable-row-selected]="isRowSelected(row)"
           (click)="onRowClick(row, $event)"
           role="row"
-          [attr.aria-selected]="isRowSelected(row)"
+          [attr.aria-selected]="selectionMode() ? isRowSelected(row) : null"
         >
           @if (rowExpansion()) {
           <td class="gp-datatable-expander-cell">
@@ -168,6 +235,10 @@
             class="gp-table__cell gp-datatable-td"
             [class.gp-table__col--frozen-left]="col.frozen() === true || col.frozen() === 'left'"
             [class.gp-table__col--frozen-right]="col.frozen() === 'right'"
+            [class.gp-table__col--compact]="col.sizeMode() === 'compact'"
+            [style.width]="getColumnWidth(col)"
+            [style.min-width]="col.minWidth() || null"
+            [style.max-width]="col.maxWidth() || null"
             [style.text-align]="col.align()"
             role="cell"
           >
@@ -189,6 +260,11 @@
           <td [attr.colspan]="totalColumnsCount()" class="gp-table__empty-message gp-datatable-empty-message">
             {{ translationService.get('emptyMessage') }}
           </td>
+        </tr>
+        }
+        @if (virtualScroll() && virtualWindow().bottomSpacerPx > 0) {
+        <tr class="gp-table__virtual-spacer" aria-hidden="true">
+          <td [attr.colspan]="totalColumnsCount()" [style.height.px]="virtualWindow().bottomSpacerPx"></td>
         </tr>
         }
       </tbody>

@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Pride (LGBTQ+) (pride) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='pride'],
   [data-gp-theme='pride'] {
     --gp-color-primary: light-dark(#9333ea, #5bcefa);
     --gp-color-primary-text: light-dark(#ffffff, #140d24);
@@ -20,8 +21,8 @@
     --gp-radius-md: 8px;
     --gp-radius-lg: 12px;
     --gp-shadow-sm: 3px 3px 0 rgba(91, 206, 250, 0.55);
-    --gp-shadow-md: light-dark(5px 5px 0 rgba(244, 114, 182, 0.5), 5px 5px 0 rgba(244, 114, 182, 0.55));
-    --gp-shadow-lg: light-dark(7px 7px 0 rgba(168, 85, 247, 0.45), 7px 7px 0 rgba(192, 132, 252, 0.55));
+    --gp-shadow-md: 5px 5px 0 light-dark(rgba(244, 114, 182, 0.5), rgba(244, 114, 182, 0.55));
+    --gp-shadow-lg: 7px 7px 0 light-dark(rgba(168, 85, 247, 0.45), rgba(192, 132, 252, 0.55));
     --gp-color-primary-border: light-dark(#ec4899, #f5a9b8);
   }
 

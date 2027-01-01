@@ -3,7 +3,6 @@ import { Component, input, ChangeDetectionStrategy, ViewEncapsulation } from '@a
 
 @Component({
   selector: 'gp-progress-spinner',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

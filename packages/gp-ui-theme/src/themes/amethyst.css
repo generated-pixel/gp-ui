@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Amethyst (Royal Violet) (amethyst) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='amethyst'],
   [data-gp-theme='amethyst'] {
     --gp-color-primary: light-dark(#9333ea, #c084fc);
     --gp-color-primary-text: light-dark(#ffffff, #3b0764);

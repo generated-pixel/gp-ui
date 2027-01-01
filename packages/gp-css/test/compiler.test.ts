@@ -7,6 +7,9 @@ import { defaultTokens } from '../dist/tokens/default-tokens.js';
 import { definePlugin } from '../dist/compiler/plugins.js';
 import { gpCssPostcssPlugin } from '../dist/plugins/postcss.js';
 import { gpCssVitePlugin } from '../dist/plugins/vite.js';
+import { gpCssEsbuildPlugin } from '../dist/plugins/angular-esbuild.js';
+import { fromGpThemeManifest } from '../dist/plugins/theme-manifest.js';
+import { exportGpCssMetadata } from '../dist/compiler/file-cache.js';
 
 console.log('Running expanded gp-css test suite...');
 
@@ -118,7 +121,8 @@ console.log('Running expanded gp-css test suite...');
 `;
   const result = processDirectives(cssInput, gen, '.flex { display: flex; }', defaultTokens);
   assert.ok(result.css.includes('@keyframes gp-spin'), 'Keyframes injected in base');
-  assert.ok(result.css.includes('--gp-color-primary'), 'Theme variables injected');
+  assert.ok(result.css.includes('--gp-color-primary: #4f46e5;'), 'Theme variables emit literal fallbacks without self-referential cycles');
+  assert.ok(!result.css.includes('--gp-color-primary: var(--gp-color-primary'), 'No circular CSS variable self-reference');
   assert.ok(result.css.includes('--gp-space-0-5:'), 'Fractional token keys produce valid CSS variable names');
   assert.ok(!result.css.includes('--gp-space-0.5:'), 'Theme variables do not contain invalid fractional names');
   console.log('✓ Directives & Keyframes test passed');
@@ -145,8 +149,11 @@ console.log('Running expanded gp-css test suite...');
     content: ['<div class="@md:grid-cols-2 dark:bg-surface-1 h-control-md duration-instant"></div>'],
     useLayer: true
   });
-  assert.ok(compiled.css.includes('@layer gp-theme, gp-base, gp-components, gp-utilities;'), '@layer declaration emitted');
-  assert.ok(compiled.css.includes('@layer gp-utilities'), '@layer gp-utilities emitted');
+  assert.ok(
+    compiled.css.includes('@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;'),
+    '@layer declaration emitted'
+  );
+  assert.ok(compiled.css.includes('@layer gp.utilities'), '@layer gp.utilities emitted');
   assert.ok(compiled.css.includes('@container (min-width: 720px)'), '@md: container query emitted');
   assert.ok(compiled.css.includes('--gp-control-height-md'), 'density control height token resolved');
   assert.ok(compiled.css.includes('--gp-duration-instant'), 'v1.2 motion duration token resolved');
@@ -185,6 +192,37 @@ console.log('Running expanded gp-css test suite...');
 
   const vitePlugin = gpCssVitePlugin({ contentDirs: [] });
   assert.strictEqual(vitePlugin.name, '@generatedpixel/gp-css');
+
+  const esbuildPlugin = gpCssEsbuildPlugin({ contentDirs: [] });
+  assert.strictEqual(esbuildPlugin.name, 'gp-css-esbuild');
+
+  const manifestCompiled = compile({
+    inputCss: '@gp-css utilities;',
+    content: ['<div class="bg-brand-accent p-gutter rounded-card"></div>'],
+    plugins: [
+      fromGpThemeManifest({
+        colors: { 'brand-accent': '#ff00aa', unused: '#123456', white: '#ffffff' },
+        spacing: { gutter: '1.5rem' },
+        radius: { card: '12px' }
+      })
+    ]
+  });
+  assert.ok(manifestCompiled.css.includes('--gp-color-brand-accent'), 'manifest color token emitted when used');
+  assert.ok(!manifestCompiled.css.includes('bg-unused'), 'unused manifest color utility tree-shaken');
+  assert.ok(manifestCompiled.css.includes('--gp-space-gutter'), 'manifest spacing token emitted when used');
+  assert.ok(manifestCompiled.css.includes('--gp-radius-card'), 'manifest radius token emitted when used');
+
+  const containerCompiled = compile({
+    inputCss: '@gp-css utilities;',
+    content: ['<div class="@container w-[calc(100%_+_2rem)] bg-[oklch(0.6_0.2_250_/_0.5)]"></div>']
+  });
+  assert.ok(containerCompiled.css.includes('container-type: inline-size;'), '@container utility emitted');
+  assert.ok(containerCompiled.css.includes('width: calc(100% + 2rem);'), 'calc with + operator allowed');
+  assert.ok(containerCompiled.css.includes('background-color: oklch(0.6 0.2 250 / 0.5);'), 'oklch with / alpha allowed');
+
+  const meta = exportGpCssMetadata();
+  assert.strictEqual(meta.version, '1.3.0');
+  assert.ok(meta.containerUtilities.includes('@container'), 'metadata includes @container');
 
   console.log('✓ v1.3 @theme, color-mix(), logical spacing, starting: & plugins test passed');
 }

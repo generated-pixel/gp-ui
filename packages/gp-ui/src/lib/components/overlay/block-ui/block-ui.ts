@@ -11,7 +11,6 @@ import {
   DOCUMENT,
   viewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { GpBase } from '../../../base/gp-base';
 import { ZIndexService } from '../../../overlay/z-index.service';
 import { GpProgressSpinner } from '../../feedback/progress-spinner/progress-spinner';
@@ -25,8 +24,7 @@ import { GpBlockUIService } from '../../../services/block-ui.service';
  */
 @Component({
   selector: 'gp-block-ui',
-  standalone: true,
-  imports: [CommonModule, GpProgressSpinner, GpIcon],
+  imports: [GpProgressSpinner, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './block-ui.html',

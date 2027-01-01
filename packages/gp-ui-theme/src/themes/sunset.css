@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Sunset (Amber & Coral) (sunset) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='sunset'],
   [data-gp-theme='sunset'] {
     --gp-color-primary: light-dark(#d97706, #fbbf24);
     --gp-color-primary-text: light-dark(#ffffff, #451a03);

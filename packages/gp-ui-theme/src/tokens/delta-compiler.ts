@@ -116,8 +116,8 @@ export function deltaThemeToCss(
 
   const selector =
     theme.id === 'default'
-      ? ':root,\n[data-gp-theme=\'default\']'
-      : `[data-gp-theme='${theme.id}']`;
+      ? ":root,\n:root[data-gp-theme='default'],\n[data-gp-theme='default']"
+      : `:root[data-gp-theme='${theme.id}'],\n[data-gp-theme='${theme.id}']`;
 
   const ruleBody = `${selector} {\n${decls.join('\n')}\n}`;
   const fullBlock = theme.extraCss ? `${ruleBody}\n\n${theme.extraCss.trim()}` : ruleBody;

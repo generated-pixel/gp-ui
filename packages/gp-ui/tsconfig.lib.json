@@ -6,7 +6,13 @@
     "declarationMap": true,
     "inlineSources": true,
     "lib": ["ESNext", "dom", "esnext.intl"],
-    "types": []
+    "types": [],
+    "paths": {
+      "@generatedpixel/gp-ui-icons": [
+        "dist/packages/gp-ui-icons/types/generatedpixel-gp-ui-icons.d.ts",
+        "dist/packages/gp-ui-icons"
+      ]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts", "src/**/*.stories.ts"]

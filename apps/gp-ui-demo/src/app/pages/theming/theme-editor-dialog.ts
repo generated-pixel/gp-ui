@@ -7,10 +7,12 @@ import { ThemeEditorService } from './theme-editor.service';
 
 @Component({
   selector: 'app-theme-editor-dialog',
-  standalone: true,
   imports: [GpButton, GpIcon, ThemeEditor],
   templateUrl: './theme-editor-dialog.html',
-  styleUrl: './theme-editor-dialog.scss'
+  styleUrl: './theme-editor-dialog.scss',
+  host: {
+    '(document:keydown.escape)': 'onEscape()'
+  }
 })
 export class ThemeEditorDialog {
   public editorService = inject(ThemeEditorService);
@@ -20,8 +22,14 @@ export class ThemeEditorDialog {
     this.isMaximized.update((v) => !v);
   }
 
+  public onEscape(): void {
+    if (this.editorService.isOpen()) {
+      this.editorService.close();
+    }
+  }
+
   public closeOnBackdrop(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('dialog-backdrop')) {
+    if ((event.target as HTMLElement).classList.contains('theme-editor-dialog__backdrop')) {
       this.editorService.close();
     }
   }

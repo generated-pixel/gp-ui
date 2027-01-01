@@ -29,17 +29,18 @@
 
           @if (tab.badge() !== undefined) {
           <gp-badge [value]="tab.badge()" [severity]="tab.badgeSeverity()" size="sm" />
-          } @if (tab.closable()) {
-          <button
-            type="button"
-            class="gp-tabs__close-btn gp-tabview-close-btn"
-            (click)="closeTab(tab, $event)"
-            [attr.aria-label]="translationService.get('close') || 'Close tab'"
-          >
-            <gp-icon name="times" size="0.7em" />
-          </button>
           }
         </button>
+        @if (tab.closable()) {
+        <button
+          type="button"
+          class="gp-tabs__close-btn gp-tabview-close-btn"
+          (click)="closeTab(tab, $event)"
+          [attr.aria-label]="(translationService.get('close') || 'Close') + ' ' + tab.header()"
+        >
+          <gp-icon name="times" size="0.7em" />
+        </button>
+        }
       </li>
       }
     </ul>

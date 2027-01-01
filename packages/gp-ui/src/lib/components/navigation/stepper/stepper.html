@@ -15,14 +15,16 @@
       [class.gp-stepper-header-completed]="step.completed()"
       [class.gp-stepper-header-disabled]="step.disabled()"
       (click)="selectStep(idx)"
+      (keydown)="onStepKeydown($event, idx)"
       (keydown.enter)="selectStep(idx)"
       (keydown.space)="$event.preventDefault(); selectStep(idx)"
       role="tab"
       [attr.aria-selected]="step.active()"
+      [attr.aria-controls]="step.id()"
       [attr.aria-current]="step.active() ? 'step' : null"
-      [attr.aria-disabled]="step.disabled()"
+      [attr.aria-disabled]="step.disabled() || null"
       [attr.aria-label]="'Step ' + (idx + 1) + ': ' + step.label() + (step.completed() ? ', completed' : '')"
-      tabindex="0"
+      [attr.tabindex]="step.disabled() ? -1 : step.active() ? 0 : -1"
     >
       <div class="gp-stepper__number gp-stepper-number">
         @if (step.completed()) {

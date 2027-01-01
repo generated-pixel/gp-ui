@@ -84,9 +84,9 @@ export class GpCssGenerator {
       } else if (mod === 'even') {
         pseudoClasses.push(':nth-child(even)');
       } else if (mod === 'peer-hover') {
-        selectorPrefixes.push('.peer:hover');
+        selectorPrefixes.push('.peer:hover ~');
       } else if (mod === 'peer-focus') {
-        selectorPrefixes.push('.peer:focus');
+        selectorPrefixes.push('.peer:focus ~');
       } else if (mod === 'group-hover') {
         selectorPrefixes.push('.group:hover');
       } else if (mod === 'dark') {
@@ -99,6 +99,8 @@ export class GpCssGenerator {
         selectorPrefixes.push('[data-gp-density="spacious"]');
       } else if (mod === 'starting') {
         startingStyle = true;
+      } else {
+        return null;
       }
     }
 
@@ -201,6 +203,10 @@ export class GpCssGenerator {
       'no-underline': 'text-decoration-line: none;',
       truncate: 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
       'bg-clip-text': '-webkit-background-clip: text; background-clip: text;',
+
+      // Container Query Roots
+      '@container': 'container-type: inline-size;',
+      '@container-normal': 'container-type: normal;',
 
       // Positioning Primitives
       relative: 'position: relative;',
@@ -682,8 +688,8 @@ function isValidCssValue(val: string): boolean {
     return false;
   }
 
-  // Reject known CSS injection patterns
-  if (/[;{}<>]|javascript:|expression\(|url\(\s*["']?data:|@import|@charset/i.test(val)) {
+  // Reject known CSS injection patterns (including url(), comments, expression, @import)
+  if (/[;{}<>]|\/\*|\*\/|javascript:|expression\s*\(|url\s*\(|@import|@charset/i.test(val)) {
     return false;
   }
 
@@ -703,8 +709,8 @@ function isValidCssValue(val: string): boolean {
     return false;
   }
 
-  // Allow standard CSS value grammar: hex colors, numbers, units, calc/rgb/hsl/var functions, keywords
-  return /^([a-zA-Z0-9_\-\.\#\,\%\s\(\)\'\"]|var\(--[a-zA-Z0-9_\-]+\))+$/.test(val);
+  // Allow standard CSS value grammar: hex colors, numbers, units, calc (+-/*), oklch/rgb/hsl/color-mix/var functions, keywords
+  return /^([a-zA-Z0-9_\-\.\#\,\%\+\*\/\s\(\)\'\"]|var\(--[a-zA-Z0-9_\-]+\))+$/.test(val);
 }
 
 /**

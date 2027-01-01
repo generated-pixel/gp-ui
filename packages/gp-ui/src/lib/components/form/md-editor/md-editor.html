@@ -203,11 +203,12 @@
     </div>
 
     <!-- View Mode Switcher -->
-    <div class="gp-md-editor__view-modes" role="radiogroup" aria-label="Editor View Modes">
+    <div class="gp-md-editor__view-modes" role="group" aria-label="Editor View Modes">
       <button
         type="button"
         class="gp-md-editor__mode-btn"
         [class.gp-md-editor__mode-btn--active]="viewMode() === 'edit'"
+        [attr.aria-pressed]="viewMode() === 'edit'"
         title="Edit Only Mode"
         (click)="setViewMode('edit')"
       >
@@ -218,6 +219,7 @@
         type="button"
         class="gp-md-editor__mode-btn"
         [class.gp-md-editor__mode-btn--active]="viewMode() === 'split'"
+        [attr.aria-pressed]="viewMode() === 'split'"
         title="Side-by-Side Split View"
         (click)="setViewMode('split')"
       >
@@ -228,6 +230,7 @@
         type="button"
         class="gp-md-editor__mode-btn"
         [class.gp-md-editor__mode-btn--active]="viewMode() === 'preview'"
+        [attr.aria-pressed]="viewMode() === 'preview'"
         title="Live Preview Mode"
         aria-label="Live Preview Mode"
         (click)="setViewMode('preview')"

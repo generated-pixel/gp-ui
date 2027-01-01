@@ -18,6 +18,15 @@
           z-index: 2;
           transition: color var(--gp-duration-normal, 150ms) ease;
           line-height: 1;
+          margin-bottom: 0;
+
+          .gp-label__help-icon {
+              pointer-events: auto;
+          }
+
+          .gp-label__optional-text {
+              text-transform: none;
+          }
       }
 
       /* Style direct input / gp-inputtext / select / textarea inside inset-label */
@@ -94,6 +103,69 @@
       &--disabled {
           opacity: 0.6;
           cursor: not-allowed;
+      }
+
+      /* Projected <label> required / optional markers when using content projection without built-in text */
+      &--required {
+          label:not(:has(.gp-label__required-marker))::after {
+              content: ' *';
+              color: var(--gp-label-required-color, var(--gp-color-danger, #ef4444));
+              font-weight: 700;
+          }
+      }
+
+      &--optional:not(&--required) {
+          label:not(:has(.gp-label__optional-text))::after {
+              content: ' (optional)';
+              font-size: 0.85em;
+              font-weight: 400;
+              text-transform: none;
+              color: var(--gp-label-optional-color, var(--gp-color-text-muted, #94a3b8));
+          }
+      }
+
+      /* Severities */
+      &--primary,
+      &--primary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-primary, #6366f1);
+          }
+      }
+      &--secondary,
+      &--secondary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-secondary, var(--gp-color-text-secondary, #64748b));
+          }
+      }
+      &--success,
+      &--success:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-success, #10b981);
+          }
+      }
+      &--info,
+      &--info:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-info, #0ea5e9);
+          }
+      }
+      &--warning,
+      &--warning:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-warning, #f59e0b);
+          }
+      }
+      &--danger,
+      &--danger:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-danger, #ef4444);
+          }
       }
   }
 }

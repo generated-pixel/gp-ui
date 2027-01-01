@@ -7,7 +7,6 @@ import { GpBusinessRule } from '../types/rule.types';
 import { GpRuleEngineService } from '../engine/rule-engine.service';
 
 @Component({
-  standalone: true,
   imports: [FormsModule, ReactiveFormsModule, GpRuleDirective, GpRuleGroupDirective],
   template: `
     <div [gpRuleGroup]="groupRules" [gpRuleGroupState]="groupState">

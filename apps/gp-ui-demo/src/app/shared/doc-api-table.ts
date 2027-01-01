@@ -10,7 +10,6 @@ export interface DocApiProperty {
 
 @Component({
   selector: 'doc-api-table',
-  standalone: true,
   imports: [],
   templateUrl: './doc-api-table.html',
   styleUrl: './doc-api-table.scss'

@@ -1,0 +1,71 @@
+@if (enabled()) {
+<div class="gp-devtools" [class.gp-devtools--open]="open()">
+  <button
+    type="button"
+    class="gp-devtools__trigger"
+    (click)="toggle()"
+    title="Toggle gp-ui DevTools (Ctrl+Shift+G)"
+    aria-label="Toggle gp-ui DevTools"
+    [attr.aria-expanded]="open()"
+  >
+    <gp-icon name="sliders" size="14px" />
+    <span>GP DevTools</span>
+  </button>
+
+  @if (open()) {
+  <aside class="gp-devtools__panel" role="dialog" aria-label="gp-ui DevTools">
+    <header class="gp-devtools__header">
+      <strong>gp-ui Ecosystem DevTools</strong>
+      <button type="button" class="gp-devtools__close" (click)="toggle()" aria-label="Close DevTools">
+        <gp-icon name="times" size="14px" />
+      </button>
+    </header>
+
+    <div class="gp-devtools__section">
+      <span class="gp-devtools__label">Color Mode ({{ themeService.activeMode() }})</span>
+      <div class="gp-devtools__pills">
+        @for (m of modes; track m) {
+        <button
+          type="button"
+          class="gp-devtools__pill"
+          [class.gp-devtools__pill--active]="themeService.mode() === m"
+          [attr.aria-pressed]="themeService.mode() === m"
+          (click)="setMode(m)"
+        >
+          {{ m }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="gp-devtools__section">
+      <span class="gp-devtools__label">Density ({{ themeService.densityScale() }}x)</span>
+      <div class="gp-devtools__pills">
+        @for (d of densities; track d) {
+        <button
+          type="button"
+          class="gp-devtools__pill"
+          [class.gp-devtools__pill--active]="themeService.density() === d"
+          [attr.aria-pressed]="themeService.density() === d"
+          (click)="setDensity(d)"
+        >
+          {{ d }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="gp-devtools__section">
+      <span class="gp-devtools__label">Direction &amp; Runtime</span>
+      <div class="gp-devtools__meta">
+        <button type="button" class="gp-devtools__pill" (click)="toggleDirection()">
+          Dir: {{ directionService.dir().toUpperCase() }}
+        </button>
+        <span class="gp-devtools__stat">Overlays: {{ overlayStack.count() }}</span>
+        <span class="gp-devtools__stat">Commands: {{ commandPalette.registeredCommands().length }}</span>
+      </div>
+    </div>
+  </aside>
+  }
+</div>
+}

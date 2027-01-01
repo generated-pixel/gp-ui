@@ -39,7 +39,6 @@ import { GpBase } from '../../base/gp-base';
 
 @Component({
   selector: '${selector}',
-  standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

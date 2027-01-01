@@ -21,7 +21,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-display-demo',
-  standalone: true,
   imports: [
     GpAvatar,
     GpAvatarGroup,

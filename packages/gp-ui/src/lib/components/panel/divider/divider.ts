@@ -7,7 +7,6 @@ export type GpDividerAlign = 'left' | 'center' | 'right' | 'top' | 'bottom';
 
 @Component({
   selector: 'gp-divider',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

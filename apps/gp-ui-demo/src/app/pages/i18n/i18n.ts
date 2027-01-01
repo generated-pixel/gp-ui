@@ -1,5 +1,4 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -37,9 +36,7 @@ interface LocalePreset {
 
 @Component({
   selector: 'app-i18n-page',
-  standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     GpButton,
     GpTag,
@@ -146,7 +143,6 @@ import { Component } from '@angular/core';
 import { GP_I18N_PIPES } from 'gp-ui';
 
 @Component({
-  standalone: true,
   imports: [GP_I18N_PIPES],
   template: \`
     <!-- Number & Currency Formatting -->

@@ -1,640 +1,342 @@
-<div class="theme-editor-wrapper">
-  <!-- Editor Header & Toolbar -->
-  <div class="editor-header">
-    <div class="header-left">
-      <div class="theme-title-input">
-        <gp-icon name="palette" size="1.2em" />
-        <gp-input-text
-          styleClass="theme-name-field"
-          [value]="themeName()"
-          (onInputEvent)="onThemeNameChange($event)"
-          placeholder="Theme Name (e.g. My Brand Theme)"
+<div class="ts-shell">
+  <!-- Streamlined Top Bar -->
+  <header class="ts-topbar">
+    <div class="ts-topbar__brand">
+      <label class="ts-color-dot" [style.backgroundColor]="primaryBaseColor()" title="Pick brand color">
+        <input
+          type="color"
+          class="ts-native-color"
+          [value]="primaryBaseColor()"
+          (input)="onPrimaryHexChange($any($event.target).value)"
+          aria-label="Primary brand color"
         />
-        <span class="theme-id-tag">ID: {{ themeId() }}</span>
-      </div>
-    </div>
-
-    <div class="header-right">
-      <!-- Quick Base Color Swatch in Header -->
-      <div class="header-color-quickpick" title="Current Base Primary Color (Click to change)">
-        <label class="quickpick-swatch" [style.backgroundColor]="primaryBaseColor()">
-          <input
-            type="color"
-            class="quickpick-native-input"
-            [value]="primaryBaseColor()"
-            (input)="onPrimaryHexChange($any($event.target).value)"
-            aria-label="Quick pick primary color"
-          />
-        </label>
-        <span class="quickpick-hex">{{ primaryBaseColor() }}</span>
-      </div>
-
-      <!-- Preset Selector -->
-      <div class="preset-dropdown-wrap">
-        <span class="toolbar-label">Preset:</span>
-        <gp-select
-          [options]="builtInPresets"
-          optionLabel="name"
-          optionValue="id"
-          [value]="selectedPresetId()"
-          ariaLabel="Theme preset"
-          (onChange)="onPresetSelect($event.value)"
-        />
-      </div>
-
-      <!-- Edit Mode Toggle (Light / Dark) -->
-      <div class="mode-switch-wrap">
-        <gp-button
-          label="Light Mode"
-          icon="sun"
-          size="sm"
-          [variant]="editMode() === 'light' ? 'filled' : 'outlined'"
-          [styleClass]="'mode-btn' + (editMode() === 'light' ? ' active' : '')"
-          (onClickEvent)="setEditMode('light')"
-        />
-        <gp-button
-          label="Dark Mode"
-          icon="moon"
-          size="sm"
-          [variant]="editMode() === 'dark' ? 'filled' : 'outlined'"
-          [styleClass]="'mode-btn' + (editMode() === 'dark' ? ' active' : '')"
-          (onClickEvent)="setEditMode('dark')"
-        />
-      </div>
-
-      <!-- Reset & Export Buttons -->
-      <gp-button label="Reset" variant="outlined" severity="secondary" size="sm" (onClickEvent)="resetToPreset()" />
-      <gp-button
-        label="Export Theme"
-        variant="filled"
-        severity="primary"
-        size="sm"
-        (onClickEvent)="setActiveTab('export')"
+      </label>
+      <gp-input-text
+        styleClass="ts-name-input"
+        [value]="themeName()"
+        (onInputEvent)="onThemeNameChange($any($event.target).value)"
+        placeholder="Theme Name"
+        ariaLabel="Theme name"
       />
+      <code class="ts-id-pill">{{ themeId() }}</code>
     </div>
-  </div>
 
-  <!-- Editor Main Container: Left Control Tabs & Right Live Sandbox -->
-  <div class="editor-body">
-    <!-- Control Panel Side -->
-    <div class="control-panel">
-      <!-- Main Tab Navigation Bar -->
-      <div class="editor-tabs">
-        <gp-button
-          label="Primitives"
-          icon="sliders"
-          size="sm"
-          [variant]="activeTab() === 'primitives' ? 'filled' : 'text'"
-          [styleClass]="'tab-btn' + (activeTab() === 'primitives' ? ' active' : '')"
-          (onClickEvent)="setActiveTab('primitives')"
-        />
-        <gp-button
-          label="Semantics"
-          icon="palette"
-          size="sm"
-          [variant]="activeTab() === 'semantics' ? 'filled' : 'text'"
-          [styleClass]="'tab-btn' + (activeTab() === 'semantics' ? ' active' : '')"
-          (onClickEvent)="setActiveTab('semantics')"
-        />
-        <gp-button
-          label="Components"
-          icon="box"
-          size="sm"
-          [variant]="activeTab() === 'components' ? 'filled' : 'text'"
-          [styleClass]="'tab-btn' + (activeTab() === 'components' ? ' active' : '')"
-          (onClickEvent)="setActiveTab('components')"
-        />
-        <gp-button
-          label="Export Code"
-          icon="download"
-          size="sm"
-          [variant]="activeTab() === 'export' ? 'filled' : 'text'"
-          [styleClass]="'tab-btn' + (activeTab() === 'export' ? ' active' : '')"
-          (onClickEvent)="setActiveTab('export')"
-        />
-      </div>
+    <div class="ts-topbar__actions">
+      <gp-button
+        label="Light"
+        icon="sun"
+        size="sm"
+        [variant]="editMode() === 'light' ? 'filled' : 'outlined'"
+        (onClickEvent)="editMode.set('light')"
+      />
+      <gp-button
+        label="Dark"
+        icon="moon"
+        size="sm"
+        [variant]="editMode() === 'dark' ? 'filled' : 'outlined'"
+        (onClickEvent)="editMode.set('dark')"
+      />
+      <gp-button label="Reset" icon="refresh" size="sm" variant="text" severity="secondary" (onClickEvent)="resetToPreset()" />
+      <gp-button label="Export" icon="download" size="sm" severity="primary" (onClickEvent)="activeTab.set('export')" />
+    </div>
+  </header>
 
-      <div class="tab-content">
-        <!-- 1. PRIMITIVES TAB -->
-        @if (activeTab() === 'primitives') {
-        <div class="tab-section">
-          <!-- Custom Base Primary Color Studio Card -->
-          <div class="custom-color-studio-card">
-            <div class="studio-card-header">
-              <div class="studio-title-group">
-                <gp-icon name="palette" size="1.2em" class="studio-header-icon" />
-                <div>
-                  <h4 class="studio-title">Custom Primary Base Color (500)</h4>
-                  <p class="studio-subtext">
-                    Choose any custom hue, enter an exact Hex code, adjust HSL sliders, or generate a random palette.
-                  </p>
-                </div>
-              </div>
+  <!-- Main Two-Column Studio -->
+  <div class="ts-workspace">
+    <!-- Left Column: Guided Controls -->
+    <aside class="ts-controls">
+      <nav class="ts-tabs" aria-label="Theme studio sections">
+        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'quick'" (click)="activeTab.set('quick')">
+          <gp-icon name="sparkles" size="14px" />
+          <span>Quick Setup</span>
+        </button>
+        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'palette'" (click)="activeTab.set('palette')">
+          <gp-icon name="palette" size="14px" />
+          <span>Surfaces</span>
+        </button>
+        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'advanced'" (click)="activeTab.set('advanced')">
+          <gp-icon name="sliders" size="14px" />
+          <span>Typography</span>
+        </button>
+        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'export'" (click)="activeTab.set('export')">
+          <gp-icon name="code" size="14px" />
+          <span>Export</span>
+        </button>
+      </nav>
 
-              <div class="studio-header-actions">
-                <gp-button
-                  label="Random Palette"
-                  icon="refresh"
-                  variant="outlined"
-                  severity="secondary"
-                  size="sm"
-                  (onClickEvent)="randomizePrimaryColor()"
-                  title="Generate a random vibrant brand color"
-                />
-              </div>
-            </div>
+      <div class="ts-controls__body">
+        <!-- TAB 1: QUICK SETUP -->
+        @if (activeTab() === 'quick') {
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Starter Presets</h4>
+            <span class="ts-hint">Pick a base vibe</span>
+          </div>
+          <div class="ts-preset-grid">
+            @for (p of quickPresets; track p.id) {
+            <button
+              type="button"
+              class="ts-preset-chip"
+              [class.ts-preset-chip--active]="selectedPresetId() === p.id"
+              (click)="onPresetSelect(p.id)"
+            >
+              <span class="ts-preset-dot" [style.backgroundColor]="p.primaryColor"></span>
+              <span>{{ p.name }}</span>
+            </button>
+            }
+          </div>
+        </section>
 
-            <!-- Visual Swatch & Direct Hex Input -->
-            <div class="custom-color-controls">
-              <div
-                class="color-swatch-box"
-                [style.backgroundColor]="primaryBaseColor()"
-                title="Click to open color wheel"
-              >
-                <input
-                  type="color"
-                  class="color-native-input"
-                  [value]="primaryBaseColor()"
-                  (input)="onPrimaryHexChange($any($event.target).value)"
-                  aria-label="Custom primary color picker"
-                />
-                <span class="swatch-label" [style.color]="getBestContrastTextColor(primaryBaseColor())">
-                  {{ primaryBaseColor() }}
-                </span>
-              </div>
-
-              <div class="color-hex-controls">
-                <div class="hex-input-group">
-                  <label>Hex Code:</label>
-                  <gp-input-text
-                    [value]="primaryBaseColor()"
-                    (onInputEvent)="onHexTextInput($any($event.target).value)"
-                    styleClass="editor-input hex-input-large"
-                    placeholder="#4F46E5"
-                    ariaLabel="Custom primary hex color"
-                  />
-                </div>
-
-                <div class="contrast-badge-wrap">
-                  <span class="contrast-label">Text Contrast:</span>
-                  <gp-tag
-                    [value]="contrastInfo().label"
-                    [severity]="contrastInfo().severity"
-                    [rounded]="true"
-                    [title]="contrastInfo().tooltip"
-                  />
-                  <gp-button
-                    label="Auto-Tune AAA"
-                    icon="sparkles"
-                    size="sm"
-                    severity="success"
-                    variant="outlined"
-                    (onClickEvent)="autoTunePrimaryContrast()"
-                    title="Automatically optimize luminance to meet WCAG 2.2 AAA (7:1) contrast"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- Precision HSL Tuning Sliders -->
-            <div class="hsl-sliders-panel">
-              <div class="slider-row">
-                <div class="slider-meta">
-                  <span class="slider-name">Hue</span>
-                  <span class="slider-val">{{ hue() }}°</span>
-                </div>
-                <div class="slider-track-wrap hue-track">
-                  <input
-                    type="range"
-                    min="0"
-                    max="360"
-                    [value]="hue()"
-                    (input)="onHueSlider($any($event.target).value)"
-                    class="gp-range-slider hue-slider"
-                    aria-label="Hue angle"
-                  />
-                </div>
-              </div>
-
-              <div class="slider-row">
-                <div class="slider-meta">
-                  <span class="slider-name">Saturation</span>
-                  <span class="slider-val">{{ saturation() }}%</span>
-                </div>
-                <div class="slider-track-wrap saturation-track" [style.--hue]="hue()">
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    [value]="saturation()"
-                    (input)="onSaturationSlider($any($event.target).value)"
-                    class="gp-range-slider"
-                    aria-label="Saturation percentage"
-                  />
-                </div>
-              </div>
-
-              <div class="slider-row">
-                <div class="slider-meta">
-                  <span class="slider-name">Lightness</span>
-                  <span class="slider-val">{{ lightness() }}%</span>
-                </div>
-                <div class="slider-track-wrap lightness-track" [style.--hue]="hue()" [style.--sat]="saturation() + '%'">
-                  <input
-                    type="range"
-                    min="15"
-                    max="85"
-                    [value]="lightness()"
-                    (input)="onLightnessSlider($any($event.target).value)"
-                    class="gp-range-slider"
-                    aria-label="Lightness percentage"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- Quick Inspiration Starters -->
-            <div class="palette-starters-section">
-              <span class="starters-label">Quick Color Inspirations:</span>
-              <div class="starters-grid">
-                @for (p of inspirationColors; track p.hex) {
-                <button
-                  type="button"
-                  class="starter-swatch"
-                  [style.backgroundColor]="p.hex"
-                  [class.starter-swatch-active]="primaryBaseColor().toLowerCase() === p.hex.toLowerCase()"
-                  [title]="p.name + ' (' + p.hex + ')'"
-                  (click)="onPrimaryHexChange(p.hex)"
-                >
-                  @if (primaryBaseColor().toLowerCase() === p.hex.toLowerCase()) {
-                  <gp-icon name="check" size="0.75em" [style.color]="getBestContrastTextColor(p.hex)" />
-                  }
-                </button>
-                }
-              </div>
-            </div>
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Brand Color</h4>
+            <gp-button label="Surprise Me" icon="refresh" size="sm" variant="text" (onClickEvent)="randomizeBrand()" />
           </div>
 
-          <!-- Swatch Scale Ramp Display -->
-          <div class="shade-ramp-container">
-            <div class="shade-ramp-header">
-              <h4>Generated 50–950 Scale Ramp</h4>
-              <span class="shade-ramp-subtext"
-                >HSL-calculated shades automatically applied across components, hover states, and dark mode. Click any
-                step to set as base.</span
-              >
-            </div>
-            <div class="shade-ramp-grid">
-              @for (step of colorScaleSteps; track step) {
-              <div
-                class="shade-box"
-                [class.shade-box-base]="step === 500"
-                (click)="onPrimaryHexChange(getPrimaryScaleStep(step))"
-                [title]="'Step ' + step + ': ' + getPrimaryScaleStep(step) + ' (Click to set as base)'"
-              >
-                <div class="shade-swatch" [style.backgroundColor]="getPrimaryScaleStep(step)">
-                  @if (step === 500) {
-                  <span class="base-badge" [style.color]="getBestContrastTextColor(getPrimaryScaleStep(step))"
-                    >BASE</span
-                  >
-                  }
-                </div>
-                <span class="shade-step">{{ step }}</span>
-                <span class="shade-hex">{{ getPrimaryScaleStep(step) }}</span>
-              </div>
-              }
-            </div>
-          </div>
-
-          <hr class="section-divider" />
-
-          <h3>Border Radius Scale</h3>
-          <p class="section-desc">Adjust global corner rounding across all components.</p>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Small (sm):</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.borderRadius.sm"
-                (onInputEvent)="updateRadius('sm', $any($event.target).value)"
+          <div class="ts-hex-row">
+            <label class="ts-swatch-lg" [style.backgroundColor]="primaryBaseColor()">
+              <input
+                type="color"
+                class="ts-native-color"
+                [value]="primaryBaseColor()"
+                (input)="onPrimaryHexChange($any($event.target).value)"
               />
-            </div>
-            <div class="form-group">
-              <label>Base (base):</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.borderRadius.base"
-                (onInputEvent)="updateRadius('base', $any($event.target).value)"
-              />
-            </div>
-            <div class="form-group">
-              <label>Medium (md):</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.borderRadius.md"
-                (onInputEvent)="updateRadius('md', $any($event.target).value)"
-              />
-            </div>
-            <div class="form-group">
-              <label>Large (lg):</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.borderRadius.lg"
-                (onInputEvent)="updateRadius('lg', $any($event.target).value)"
-              />
-            </div>
-          </div>
-
-          <hr class="section-divider" />
-
-          <h3>Typography Primitives</h3>
-          <div class="form-grid">
-            <div class="form-group full-width">
-              <label>Sans-Serif Font Family:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.typography.fontFamily.sans"
-                (onInputEvent)="updateFont('sans', $any($event.target).value)"
-              />
-            </div>
-            <div class="form-group">
-              <label>Base Font Size:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="currentTheme().primitives.typography.fontSize.base"
-                (onInputEvent)="updateFontSize('base', $any($event.target).value)"
-              />
-            </div>
-          </div>
-        </div>
-        }
-
-        <!-- 2. SEMANTICS TAB -->
-        @if (activeTab() === 'semantics') {
-        <div class="tab-section">
-          <h3>Semantic Tokens ({{ editMode() | titlecase }} Mode)</h3>
-          <p class="section-desc">
-            Customize brand intents, status colors, surfaces, and text for {{ editMode() }} mode.
-          </p>
-
-          <h4>Brand &amp; Status Colors</h4>
-          <div class="token-grid">
-            <!-- Primary -->
-            <div class="token-card">
-              <span class="token-title">Primary Main</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().primary.main"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSemantic('primary', 'main', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().primary.main"
-                  (onInputEvent)="updateSemantic('primary', 'main', $any($event.target).value)"
-                  ariaLabel="Primary semantic color"
-                />
-              </div>
-            </div>
-
-            <!-- Secondary -->
-            <div class="token-card">
-              <span class="token-title">Secondary Main</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().secondary.main"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSemantic('secondary', 'main', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().secondary.main"
-                  (onInputEvent)="updateSemantic('secondary', 'main', $any($event.target).value)"
-                  ariaLabel="Secondary semantic color"
-                />
-              </div>
-            </div>
-
-            <!-- Success -->
-            <div class="token-card">
-              <span class="token-title">Success</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().success.main"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSemantic('success', 'main', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().success.main"
-                  (onInputEvent)="updateSemantic('success', 'main', $any($event.target).value)"
-                  ariaLabel="Success semantic color"
-                />
-              </div>
-            </div>
-
-            <!-- Danger -->
-            <div class="token-card">
-              <span class="token-title">Danger</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().danger.main"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSemantic('danger', 'main', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().danger.main"
-                  (onInputEvent)="updateSemantic('danger', 'main', $any($event.target).value)"
-                  ariaLabel="Danger semantic color"
-                />
-              </div>
-            </div>
-          </div>
-
-          <hr class="section-divider" />
-
-          <h4>Surfaces &amp; Text Colors</h4>
-          <div class="token-grid">
-            <div class="token-card">
-              <span class="token-title">Surface Ground</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().surfaces.ground"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSurface('ground', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().surfaces.ground"
-                  (onInputEvent)="updateSurface('ground', $any($event.target).value)"
-                  ariaLabel="Ground surface color"
-                />
-              </div>
-            </div>
-
-            <div class="token-card">
-              <span class="token-title">Surface Card</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().surfaces.card"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSurface('card', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().surfaces.card"
-                  (onInputEvent)="updateSurface('card', $any($event.target).value)"
-                  ariaLabel="Card surface color"
-                />
-              </div>
-            </div>
-
-            <div class="token-card">
-              <span class="token-title">Surface Border</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().surfaces.border"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateSurface('border', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().surfaces.border"
-                  (onInputEvent)="updateSurface('border', $any($event.target).value)"
-                  ariaLabel="Surface border color"
-                />
-              </div>
-            </div>
-
-            <div class="token-card">
-              <span class="token-title">Text Primary</span>
-              <div class="picker-controls">
-                <gp-color-picker
-                  [value]="activeSemantic().text.primary"
-                  [presetColors]="themeColorPresets"
-                  (onChange)="updateTextToken('primary', $event.value)"
-                />
-                <gp-input-text
-                  styleClass="editor-input hex-input"
-                  [value]="activeSemantic().text.primary"
-                  (onInputEvent)="updateTextToken('primary', $any($event.target).value)"
-                  ariaLabel="Primary text color"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        }
-
-        <!-- 3. COMPONENTS TAB (ALL GP-UI COMPONENTS) -->
-        @if (activeTab() === 'components') {
-        <div class="tab-section">
-          <h3>Component Token Overrides</h3>
-          <p class="section-desc">Select any component from the library to override its specific design tokens.</p>
-
-          <div class="comp-select-row">
-            <label>Component Target:</label>
-            <gp-select
-              [options]="componentOptions"
-              [value]="selectedComponent()"
-              [filter]="true"
-              placeholder="Select component"
-              ariaLabel="Component target"
-              (onChange)="selectedComponent.set($event.value)"
+            </label>
+            <gp-input-text
+              [value]="primaryBaseColor()"
+              (onInputEvent)="onPrimaryHexChange($any($event.target).value)"
+              placeholder="#4f46e5"
+              ariaLabel="Primary hex code"
             />
           </div>
 
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Background Override:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="getCompToken(selectedComponent(), 'background')"
-                (onInputEvent)="updateCompToken(selectedComponent(), 'background', $any($event.target).value)"
-                placeholder="{semantic.surfaces.card}"
+          <div class="ts-swatch-row">
+            @for (sw of brandSwatches; track sw.hex) {
+            <button
+              type="button"
+              class="ts-swatch-btn"
+              [style.backgroundColor]="sw.hex"
+              [class.ts-swatch-btn--active]="primaryBaseColor().toLowerCase() === sw.hex.toLowerCase()"
+              [title]="sw.name"
+              [attr.aria-label]="sw.name"
+              (click)="onPrimaryHexChange(sw.hex)"
+            ></button>
+            }
+          </div>
+
+          <!-- Generated 50–950 Scale Strip -->
+          <div class="ts-ramp-strip" aria-label="Generated primary color ramp">
+            @for (step of scaleKeys; track step) {
+            <div
+              class="ts-ramp-cell"
+              [style.backgroundColor]="primaryRamp()[step]"
+              [title]="step + ': ' + primaryRamp()[step]"
+            ></div>
+            }
+          </div>
+        </section>
+
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Corner Radius</h4>
+          </div>
+          <gp-segmented-control
+            [options]="radiusOptions"
+            [value]="radiusPreset()"
+            [fullWidth]="true"
+            size="sm"
+            (segmentChange)="setRadiusPreset($event)"
+          />
+        </section>
+
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>UI Density</h4>
+          </div>
+          <gp-segmented-control
+            [options]="densityOptions"
+            [value]="density()"
+            [fullWidth]="true"
+            size="sm"
+            (segmentChange)="setDensity($event)"
+          />
+        </section>
+
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>WCAG Contrast Check</h4>
+            <gp-button label="Auto-Fix" icon="shield-check" size="sm" variant="text" (onClickEvent)="autoFixContrast()" />
+          </div>
+          <div class="ts-contrast-cards">
+            <div class="ts-contrast-card">
+              <span>Button Text</span>
+              <strong>{{ primaryContrast().formattedRatio }}</strong>
+              <gp-badge
+                [value]="primaryContrast().grade"
+                [severity]="primaryContrast().aaNormal ? 'success' : 'warning'"
+                size="sm"
               />
             </div>
-            <div class="form-group">
-              <label>Text Color Override:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="getCompToken(selectedComponent(), 'color')"
-                (onInputEvent)="updateCompToken(selectedComponent(), 'color', $any($event.target).value)"
-                placeholder="{semantic.text.primary}"
-              />
-            </div>
-            <div class="form-group">
-              <label>Border Radius Override:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="getCompToken(selectedComponent(), 'borderRadius')"
-                (onInputEvent)="updateCompToken(selectedComponent(), 'borderRadius', $any($event.target).value)"
-                placeholder="{primitives.borderRadius.base}"
-              />
-            </div>
-            <div class="form-group">
-              <label>Padding Override:</label>
-              <gp-input-text
-                styleClass="editor-input"
-                [value]="getCompToken(selectedComponent(), 'padding')"
-                (onInputEvent)="updateCompToken(selectedComponent(), 'padding', $any($event.target).value)"
-                placeholder="{primitives.spacing.4}"
+            <div class="ts-contrast-card">
+              <span>Body Text</span>
+              <strong>{{ surfaceTextContrast().formattedRatio }}</strong>
+              <gp-badge
+                [value]="surfaceTextContrast().grade"
+                [severity]="surfaceTextContrast().aaNormal ? 'success' : 'warning'"
+                size="sm"
               />
             </div>
           </div>
-        </div>
+        </section>
         }
 
-        <!-- 4. EXPORT TAB -->
-        @if (activeTab() === 'export') {
-        <div class="tab-section export-section">
-          <h3>Export Theme Package</h3>
-          <p class="section-desc">
-            Copy or download your customized theme output for direct integration into Angular apps.
-          </p>
+        <!-- TAB 2: SURFACES & PALETTE -->
+        @if (activeTab() === 'palette') {
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>{{ editMode() === 'dark' ? 'Dark' : 'Light' }} Mode Surfaces</h4>
+            <span class="ts-hint">Live canvas tokens</span>
+          </div>
 
-          <div class="export-format-selector">
+          <div class="ts-token-list">
+            <label class="ts-token-row">
+              <span>Page Background</span>
+              <input
+                type="color"
+                [value]="resolveToken(activeModeSemantics().surfaces.ground)"
+                (input)="updateSurfaceColor('ground', $any($event.target).value)"
+              />
+            </label>
+            <label class="ts-token-row">
+              <span>Card Surface</span>
+              <input
+                type="color"
+                [value]="resolveToken(activeModeSemantics().surfaces.card)"
+                (input)="updateSurfaceColor('card', $any($event.target).value)"
+              />
+            </label>
+            <label class="ts-token-row">
+              <span>Border Color</span>
+              <input
+                type="color"
+                [value]="resolveToken(activeModeSemantics().surfaces.border)"
+                (input)="updateSurfaceColor('border', $any($event.target).value)"
+              />
+            </label>
+            <label class="ts-token-row">
+              <span>Primary Text</span>
+              <input
+                type="color"
+                [value]="resolveToken(activeModeSemantics().text.primary)"
+                (input)="updateTextColor('primary', $any($event.target).value)"
+              />
+            </label>
+            <label class="ts-token-row">
+              <span>Secondary Text</span>
+              <input
+                type="color"
+                [value]="resolveToken(activeModeSemantics().text.secondary)"
+                (input)="updateTextColor('secondary', $any($event.target).value)"
+              />
+            </label>
+          </div>
+        </section>
+        }
+
+        <!-- TAB 3: TYPOGRAPHY -->
+        @if (activeTab() === 'advanced') {
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Font Preset</h4>
+            <span class="ts-hint">{{ fontOptions.length }} built-in</span>
+          </div>
+          <gp-select
+            [options]="fontOptions"
+            [value]="theme().primitives.typography.fontFamily.sans"
+            [filter]="true"
+            filterPlaceholder="Search fonts..."
+            [fluid]="true"
+            placeholder="Select a font family..."
+            ariaLabel="Font family"
+            (onChange)="setFontFamily($event.value)"
+          >
+            <ng-template #item let-opt>
+              <div class="ts-font-option">
+                <span class="ts-font-option__sample" [style.fontFamily]="opt.value">Aa</span>
+                <span class="ts-font-option__label" [style.fontFamily]="opt.value">{{ opt.label }}</span>
+              </div>
+            </ng-template>
+          </gp-select>
+        </section>
+
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Custom Font Family</h4>
+          </div>
+          <div class="ts-hex-row">
+            <gp-input-text
+              [value]="customFontInput() || theme().primitives.typography.fontFamily.sans"
+              (onInputEvent)="customFontInput.set($any($event.target).value)"
+              placeholder="e.g. 'Lato', sans-serif or Georgia"
+              ariaLabel="Custom font family"
+            />
+            <gp-button label="Apply" size="sm" severity="primary" (onClickEvent)="applyCustomFont()" />
+          </div>
+          <p class="ts-hint">
+            Enter any installed or Google Font name (e.g. <code>Montserrat</code>) or a full CSS font stack.
+          </p>
+        </section>
+        }
+
+        <!-- TAB 4: EXPORT -->
+        @if (activeTab() === 'export') {
+        <section class="ts-group">
+          <div class="ts-group__head">
+            <h4>Export Format</h4>
+          </div>
+          <div class="ts-export-pills">
             <gp-button
-              label="CSS Stylesheet (.css)"
+              label="v1.3 Delta CSS"
               size="sm"
-              [variant]="exportFormat() === 'css' ? 'filled' : 'text'"
-              [styleClass]="'format-btn' + (exportFormat() === 'css' ? ' active' : '')"
+              [variant]="exportFormat() === 'delta' ? 'filled' : 'outlined'"
+              (onClickEvent)="exportFormat.set('delta')"
+            />
+            <gp-button
+              label="Angular Setup"
+              size="sm"
+              [variant]="exportFormat() === 'angular' ? 'filled' : 'outlined'"
+              (onClickEvent)="exportFormat.set('angular')"
+            />
+            <gp-button
+              label="Full CSS"
+              size="sm"
+              [variant]="exportFormat() === 'css' ? 'filled' : 'outlined'"
               (onClickEvent)="exportFormat.set('css')"
             />
             <gp-button
-              label="TypeScript Definition (.ts)"
+              label="TypeScript"
               size="sm"
-              [variant]="exportFormat() === 'typescript' ? 'filled' : 'text'"
-              [styleClass]="'format-btn' + (exportFormat() === 'typescript' ? ' active' : '')"
+              [variant]="exportFormat() === 'typescript' ? 'filled' : 'outlined'"
               (onClickEvent)="exportFormat.set('typescript')"
             />
             <gp-button
-              label="JSON Tokens (.json)"
+              label="JSON"
               size="sm"
-              [variant]="exportFormat() === 'json' ? 'filled' : 'text'"
-              [styleClass]="'format-btn' + (exportFormat() === 'json' ? ' active' : '')"
+              [variant]="exportFormat() === 'json' ? 'filled' : 'outlined'"
               (onClickEvent)="exportFormat.set('json')"
-            />
-            <gp-button
-              label="Angular Integration"
-              size="sm"
-              [variant]="exportFormat() === 'angular' ? 'filled' : 'text'"
-              [styleClass]="'format-btn' + (exportFormat() === 'angular' ? ' active' : '')"
-              (onClickEvent)="exportFormat.set('angular')"
             />
           </div>
 
-          <div class="export-actions-bar">
+          <div class="ts-export-actions">
             <gp-button
-              [label]="copied() ? 'Copied to Clipboard!' : 'Copy Code'"
+              [label]="copied() ? 'Copied!' : 'Copy Code'"
               [icon]="copied() ? 'check' : 'copy'"
               [severity]="copied() ? 'success' : 'primary'"
               size="sm"
               (onClickEvent)="copyToClipboard()"
             />
             <gp-button
-              label="Download Theme File"
+              label="Download"
               icon="download"
               variant="outlined"
               severity="secondary"
@@ -644,143 +346,224 @@
           </div>
 
           <doc-code [code]="currentExportCode()" [language]="exportLanguage()" />
-        </div>
+        </section>
         }
       </div>
-    </div>
+    </aside>
 
-    <!-- Right Side: Comprehensive Live Component Sandbox -->
-    <div class="preview-panel">
-      <div class="preview-header">
-        <div class="preview-title">
-          <gp-icon name="eye" size="1.1em" />
-          <h3>Live Component Sandbox</h3>
-        </div>
-        <div class="preview-badges">
-          <gp-tag [value]="'Theme: ' + themeName()" severity="primary" />
-          <gp-tag [value]="'Mode: ' + editMode()" severity="success" />
+    <!-- Right Column: Real Example Pages Preview -->
+    <section class="ts-preview">
+      <div class="ts-preview__bar">
+        <gp-segmented-control
+          [options]="examplePageOptions"
+          [value]="examplePage()"
+          size="sm"
+          (segmentChange)="examplePage.set($event)"
+        />
+        <div class="ts-preview__meta">
+          <gp-tag [value]="editMode() === 'dark' ? 'Dark' : 'Light'" severity="secondary" [rounded]="true" />
+          <gp-tag [value]="density()" severity="info" [rounded]="true" />
         </div>
       </div>
 
-      <div class="sandbox-container">
-        <!-- Buttons & Action Controls -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Buttons &amp; Actions</h4>
-          <div class="component-row">
-            <gp-button label="Primary" severity="primary" />
-            <gp-button label="Secondary" severity="secondary" />
-            <gp-button label="Success" severity="success" />
-            <gp-button label="Danger" severity="danger" />
-            <gp-button label="Outlined" variant="outlined" severity="primary" />
-            <gp-button label="Text" variant="text" severity="primary" />
-            <gp-toggle-button [(ngModel)]="toggleState" onLabel="Active" offLabel="Inactive" />
+      <div class="ts-preview__canvas">
+        <!-- EXAMPLE PAGE 1: SAAS DASHBOARD -->
+        @if (examplePage() === 'dashboard') {
+        <div class="ex-dashboard">
+          <div class="ex-app-header">
+            <div>
+              <h3 class="ex-title">Acme Cloud Analytics</h3>
+              <span class="ex-sub">Live executive overview &bull; Updated just now</span>
+            </div>
+            <div class="ex-header-right">
+              <gp-avatar-group>
+                <gp-avatar label="AM" shape="circle" bgColor="#6366f1" textColor="#ffffff" />
+                <gp-avatar label="LC" shape="circle" bgColor="#0ea5e9" textColor="#ffffff" />
+                <gp-avatar label="NP" shape="circle" bgColor="#10b981" textColor="#ffffff" />
+                <gp-avatar label="+4" shape="circle" />
+              </gp-avatar-group>
+              <gp-button label="New Report" icon="plus" size="sm" severity="primary" />
+            </div>
           </div>
-          <div class="component-row">
-            <gp-button-group>
-              <gp-button label="Left Option" severity="secondary" />
-              <gp-button label="Right Option" severity="secondary" />
-            </gp-button-group>
-          </div>
-        </div>
 
-        <!-- Form Inputs & Selectors -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Form Controls &amp; Inputs</h4>
-          <div class="component-row grid-2">
-            <gp-input-text placeholder="Text Input..." />
-            <gp-password placeholder="Password..." />
+          <div class="ex-kpi-grid">
+            <gp-stat-card
+              title="Monthly Recurring Revenue"
+              value="148,920"
+              prefix="$"
+              icon="dollar-sign"
+              badge="+18.4%"
+              badgeSeverity="success"
+              [progress]="78"
+            />
+            <gp-stat-card
+              title="Active Workspaces"
+              value="2,418"
+              icon="users"
+              subtitle="99.98% uptime SLA"
+              [trend]="{ value: '+6.2%', direction: 'up', label: 'this week' }"
+            />
+            <div class="ex-spark-card">
+              <div class="ex-spark-head">
+                <span class="ex-sub">P95 API Latency</span>
+                <gp-tag value="19 ms" severity="info" [rounded]="true" />
+              </div>
+              <gp-sparkline [data]="latencySparkline" type="area" [width]="200" [height]="46" severity="info" />
+              <div class="ex-spark-head">
+                <span class="ex-sub">Revenue Velocity</span>
+                <gp-sparkline [data]="revenueSparkline" type="bar" [width]="110" [height]="28" severity="success" />
+              </div>
+            </div>
           </div>
-          <div class="component-row grid-2">
-            <gp-input-number [value]="42" placeholder="Number..." />
-            <gp-select [options]="sampleOptions" placeholder="Select Option" />
-          </div>
-          <div class="component-row full-width">
-            <gp-textarea placeholder="Textarea multi-line input..." [rows]="2" />
-          </div>
-          <div class="component-row align-center">
-            <gp-checkbox [(ngModel)]="checkboxState" label="Remember choice" />
-            <gp-radio-button name="radioGroup" value="A" [(ngModel)]="radioState" label="Option A" />
-            <gp-radio-button name="radioGroup" value="B" [(ngModel)]="radioState" label="Option B" />
-            <gp-switch [(ngModel)]="previewSwitch" />
-          </div>
-          <div class="component-row">
-            <gp-slider [(ngModel)]="previewSliderValue" [min]="0" [max]="100" />
-            <gp-rating [(ngModel)]="ratingValue" />
-          </div>
-        </div>
 
-        <!-- Data & Displays (Avatars, Chips, Tags, Badges) -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Display &amp; Badges</h4>
-          <div class="component-row">
-            <gp-avatar label="JD" shape="circle" size="normal" />
-            <gp-avatar label="GP" shape="square" size="large" />
-            <gp-chip label="Design System" icon="tag" />
-            <gp-tag value="Active" severity="success" [rounded]="true" />
-            <gp-tag value="Pending" severity="warning" [rounded]="true" />
-            <gp-badge value="99+" severity="danger" />
-          </div>
+          <gp-card header="Recent Subscriptions" subheader="Live billing feed across regions">
+            <gp-table [value]="recentOrders" [stripedRows]="true">
+              <gp-column field="id" header="Order" width="110px" />
+              <gp-column field="customer" header="Customer" />
+              <gp-column field="plan" header="Plan" />
+              <gp-column field="status" header="Status">
+                <ng-template #body let-row>
+                  <gp-badge [value]="row.status" [severity]="row.status === 'Paid' ? 'success' : 'warning'" size="sm" />
+                </ng-template>
+              </gp-column>
+              <gp-column field="amount" header="Amount" align="right" />
+            </gp-table>
+          </gp-card>
         </div>
+        }
 
-        <!-- Data Table Preview -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Data Table</h4>
-          <gp-table [value]="tableData">
-            <gp-column field="name" header="Name" />
-            <gp-column field="role" header="Role" />
-            <gp-column field="status" header="Status" />
-          </gp-table>
-        </div>
-
-        <!-- Feedback & Indicators -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Feedback &amp; Progress</h4>
-          <gp-message severity="info" text="This is a live semantic message alert banner." />
-          <gp-progress-bar [value]="previewSliderValue" />
-          <div class="component-row">
-            <gp-progress-spinner size="30px" />
-            <gp-skeleton width="120px" height="24px" />
-          </div>
-        </div>
-
-        <!-- Navigation & Breadcrumb -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Navigation &amp; Tabs</h4>
-          <gp-breadcrumb [model]="breadcrumbItems" />
+        <!-- EXAMPLE PAGE 2: SETTINGS & FORMS -->
+        @if (examplePage() === 'settings') {
+        <div class="ex-settings">
           <gp-tabs>
-            <gp-tab-panel header="Overview">
-              <p class="py-2 text-sm">Interactive tab content 1</p>
+            <gp-tab-panel header="Profile" icon="user">
+              <div class="ex-form-stack">
+                <div class="ex-profile-row">
+                  <gp-avatar label="AM" size="xlarge" shape="circle" />
+                  <div>
+                    <h4 class="ex-title">{{ settingsName }}</h4>
+                    <span class="ex-sub">{{ settingsEmail }}</span>
+                  </div>
+                </div>
+
+                <div class="ex-form-grid">
+                  <gp-input-text label="Full Name" [(ngModel)]="settingsName" />
+                  <gp-input-text label="Work Email" [(ngModel)]="settingsEmail" />
+                  <gp-select label="Role" [options]="roleOptions" [(ngModel)]="settingsRole" />
+                  <gp-input-number label="Seat Limit" [value]="25" [min]="1" />
+                </div>
+
+                <gp-textarea label="Bio" [(ngModel)]="settingsBio" [rows]="2" />
+
+                <div class="ex-form-footer">
+                  <gp-button label="Cancel" variant="outlined" severity="secondary" size="sm" />
+                  <gp-button label="Save Changes" icon="check" severity="primary" size="sm" />
+                </div>
+              </div>
             </gp-tab-panel>
-            <gp-tab-panel header="Settings">
-              <p class="py-2 text-sm">Interactive tab content 2</p>
+
+            <gp-tab-panel header="Preferences" icon="sliders">
+              <div class="ex-form-stack">
+                <gp-message severity="info" text="Notification changes take effect immediately across all devices." />
+                <div class="ex-toggle-row">
+                  <gp-switch label="Real-time security alerts" [value]="settingsEmailAlerts" (valueChange)="settingsEmailAlerts = $event" />
+                  <gp-switch label="Weekly executive digest" [value]="settingsWeeklyDigest" (valueChange)="settingsWeeklyDigest = $event" />
+                </div>
+                <div class="ex-radio-row">
+                  <gp-radio-button name="studioPlan" value="starter" label="Starter ($29)" [(ngModel)]="settingsPlan" />
+                  <gp-radio-button name="studioPlan" value="pro" label="Team Pro ($99)" [(ngModel)]="settingsPlan" />
+                  <gp-radio-button name="studioPlan" value="enterprise" label="Enterprise" [(ngModel)]="settingsPlan" />
+                </div>
+                <div>
+                  <span class="ex-sub">Monthly Usage Alert Threshold: <strong>{{ settingsBudgetCap }}%</strong></span>
+                  <gp-slider [(ngModel)]="settingsBudgetCap" [min]="0" [max]="100" />
+                  <gp-progress-bar [value]="settingsBudgetCap" />
+                </div>
+              </div>
             </gp-tab-panel>
           </gp-tabs>
         </div>
+        }
 
-        <!-- Card & Panel Surface Containers -->
-        <div class="sandbox-group">
-          <h4 class="group-title">Surfaces &amp; Containers</h4>
-          <gp-card header="Sample Card Container" subheader="Live Surface Subtitle">
-            <p class="card-body">
-              Card container rendered with live surface tokens, border radius, typography, and dividers.
-            </p>
-            <gp-divider />
-            <div class="card-footer">
-              <gp-button label="Card Action" size="sm" severity="primary" />
+        <!-- EXAMPLE PAGE 3: AUTH & 2FA -->
+        @if (examplePage() === 'auth') {
+        <div class="ex-auth">
+          <div class="ex-auth-card">
+            <div class="ex-auth-head">
+              <gp-tag value="Workspace Sign-In" severity="primary" [rounded]="true" />
+              <h3 class="ex-title">Welcome back</h3>
+              <p class="ex-sub">Sign in to manage your dashboards, rules, and design tokens.</p>
+            </div>
+
+            <div class="ex-form-stack">
+              <gp-input-text label="Email Address" [(ngModel)]="authEmail" placeholder="name@company.com" />
+              <gp-password label="Password" placeholder="Enter your password" />
+              <div class="ex-auth-row">
+                <gp-checkbox label="Keep me signed in" [(ngModel)]="authRemember" />
+                <gp-button label="Forgot password?" variant="text" size="sm" />
+              </div>
+              <gp-button label="Sign In to Workspace" icon="arrow-right" severity="primary" [styleClass]="'w-full'" />
+
+              <gp-divider />
+
+              <div class="ex-otp-wrap">
+                <span class="ex-sub">Two-Factor Verification Code</span>
+                <gp-otp-input [length]="6" [(value)]="authOtp" />
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+
+        <!-- EXAMPLE PAGE 4: COMPACT COMPONENTS GALLERY -->
+        @if (examplePage() === 'components') {
+        <div class="ex-gallery">
+          <gp-card header="Buttons & Triggers">
+            <div class="ex-wrap-row">
+              <gp-button label="Primary" severity="primary" size="sm" />
+              <gp-button label="Secondary" severity="secondary" size="sm" />
+              <gp-button label="Success" severity="success" size="sm" />
+              <gp-button label="Danger" severity="danger" size="sm" />
+              <gp-button label="Outlined" variant="outlined" severity="primary" size="sm" />
+              <gp-toggle-button [(ngModel)]="compToggle" onLabel="Enabled" offLabel="Disabled" />
+            </div>
+            <div class="ex-wrap-row mt-3">
+              <gp-button-group>
+                <gp-button label="Day" size="sm" severity="secondary" />
+                <gp-button label="Week" size="sm" severity="primary" />
+                <gp-button label="Month" size="sm" severity="secondary" />
+              </gp-button-group>
+              <gp-rating [(ngModel)]="compRating" />
             </div>
           </gp-card>
 
-          <gp-panel header="Sample Panel Container">
-            <p class="text-sm py-1">Panel container rendered with theme border and background tokens.</p>
-          </gp-panel>
+          <gp-card header="Status, Chips & Feedback">
+            <div class="ex-wrap-row mb-3">
+              <gp-chip label="OKLCH Tokens" icon="palette" />
+              <gp-tag value="Active" severity="success" [rounded]="true" />
+              <gp-tag value="Beta" severity="info" [rounded]="true" />
+              <gp-tag value="Warning" severity="warning" [rounded]="true" />
+              <gp-badge value="12" severity="danger" />
+            </div>
+            <gp-message severity="success" text="All theme tokens compiled cleanly with zero contrast regressions." />
+          </gp-card>
 
           <gp-accordion>
-            <gp-accordion-tab header="Accordion Section Preview">
-              <p class="text-sm py-2">Accordion panel with theme typography and surface styling.</p>
+            <gp-accordion-tab header="Zero-JS CSS-First Architecture">
+              <p class="ex-sub m-0">
+                Themes compile into ~1 KB delta stylesheets using native <code>light-dark()</code>,
+                <code>oklch()</code>, and <code>@layer gp.theme</code>.
+              </p>
+            </gp-accordion-tab>
+            <gp-accordion-tab header="Angular 22 Signal Integration">
+              <p class="ex-sub m-0">
+                Pair with <code>provideGpUI(withGpTheme(...))</code> for SSR-safe hydration and runtime density scaling.
+              </p>
             </gp-accordion-tab>
           </gp-accordion>
         </div>
+        }
       </div>
-    </div>
+    </section>
   </div>
 </div>

@@ -4,7 +4,6 @@ import { GpIcon } from '../../../icons/icon';
 
 @Component({
   selector: 'gp-tag',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

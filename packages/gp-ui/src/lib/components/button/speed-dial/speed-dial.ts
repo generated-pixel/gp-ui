@@ -4,8 +4,7 @@ import {
   output,
   ChangeDetectionStrategy,
   ViewEncapsulation,
-  ElementRef,
-  HostListener,
+  ElementRef, inject,
   signal
 } from '@angular/core';
 
@@ -19,12 +18,15 @@ export type GpSpeedDialType = 'linear' | 'circle' | 'semi-circle';
 
 @Component({
   selector: 'gp-speed-dial',
-  standalone: true,
   imports: [GpButton, GpTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './speed-dial.html',
-  styleUrl: './speed-dial.scss'
+  styleUrl: './speed-dial.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
 })
 export class GpSpeedDial extends GpButtonBase {
   public model = input<GpMenuItem[]>([]);
@@ -41,18 +43,15 @@ export class GpSpeedDial extends GpButtonBase {
 
   public visible = signal<boolean>(false);
 
-  constructor(private el: ElementRef) {
-    super();
-  }
+  private el = inject(ElementRef);
 
-  @HostListener('document:click', ['$event'])
+
   onDocumentClick(event: MouseEvent): void {
     if (this.visible() && !this.el.nativeElement.contains(event.target)) {
       this.hide();
     }
   }
 
-  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.visible()) {
       this.hide();

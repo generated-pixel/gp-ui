@@ -79,6 +79,12 @@
           &::placeholder {
               color: var(--gp-color-text-muted, #94a3b8);
           }
+
+          &:focus-visible {
+              outline: 2px solid var(--gp-color-primary);
+              outline-offset: 2px;
+              border-radius: var(--gp-radius-sm);
+          }
       }
 
       &__shortcut-badge,

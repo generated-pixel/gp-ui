@@ -55,6 +55,62 @@
           color: var(--gp-label-color-muted, #94a3b8);
           margin-bottom: 0;
           z-index: 1;
+
+          .gp-label__help-icon {
+              pointer-events: auto;
+          }
+      }
+
+      /* Sizes */
+      &--sm {
+          label,
+          .gp-label {
+              font-size: var(--gp-label-font-size-sm, var(--gp-text-xs, 0.75rem));
+          }
+
+          input,
+          textarea,
+          .gp-inputtext {
+              font-size: var(--gp-text-xs, 0.75rem);
+              min-height: 2rem;
+          }
+      }
+
+      &--lg {
+          label,
+          .gp-label {
+              font-size: var(--gp-label-font-size-lg, var(--gp-text-base, 1rem));
+          }
+
+          input,
+          textarea,
+          .gp-inputtext {
+              font-size: var(--gp-text-base, 1rem);
+              min-height: 3rem;
+          }
+      }
+
+      &--disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+      }
+
+      /* Projected <label> required / optional markers when using content projection without built-in text */
+      &--required {
+          label:not(:has(.gp-label__required-marker))::after {
+              content: ' *';
+              color: var(--gp-label-required-color, var(--gp-color-danger, #ef4444));
+              font-weight: 700;
+          }
+      }
+
+      &--optional:not(&--required) {
+          label:not(:has(.gp-label__optional-text))::after {
+              content: ' (optional)';
+              font-size: 0.75em;
+              font-weight: 400;
+              color: var(--gp-label-optional-color, var(--gp-color-text-muted, #94a3b8));
+          }
       }
 
       /* Float Label Active States */
@@ -137,6 +193,50 @@
                   transform: translateY(0) scale(var(--gp-float-label-scale, 0.85));
                   transform-origin: left top;
               }
+          }
+      }
+
+      /* Severities */
+      &--primary,
+      &--primary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-primary, #6366f1);
+          }
+      }
+      &--secondary,
+      &--secondary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-secondary, var(--gp-color-text-secondary, #64748b));
+          }
+      }
+      &--success,
+      &--success:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-success, #10b981);
+          }
+      }
+      &--info,
+      &--info:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-info, #0ea5e9);
+          }
+      }
+      &--warning,
+      &--warning:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-warning, #f59e0b);
+          }
+      }
+      &--danger,
+      &--danger:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-danger, #ef4444);
           }
       }
   }

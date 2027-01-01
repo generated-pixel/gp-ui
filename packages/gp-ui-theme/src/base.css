@@ -3,7 +3,7 @@
  * Uses native CSS `@layer`, `light-dark()`, `oklch()`, and `color-mix()` for zero-JS theming
  * and scoped sub-theming across light & dark color schemes.
  */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 
 @layer gp.tokens {
   :root {
@@ -12,7 +12,7 @@
     /* --- 1. Core Theme Seed Tokens (override these in delta themes) --- */
     --gp-color-primary: light-dark(#4f46e5, #818cf8);
     --gp-color-primary-text: light-dark(#ffffff, #0f172a);
-    --gp-color-secondary: light-dark(#0ea5e9, #38bdf8);
+    --gp-color-secondary: light-dark(#0369a1, #38bdf8);
     --gp-color-secondary-text: light-dark(#ffffff, #082f49);
 
     --gp-color-bg: light-dark(#f8fafc, #0b0f19);
@@ -22,7 +22,7 @@
 
     --gp-color-text: light-dark(#1e293b, #f8fafc);
     --gp-color-text-secondary: light-dark(#475569, #cbd5e1);
-    --gp-color-text-muted: light-dark(#64748b, #94a3b8);
+    --gp-color-text-muted: light-dark(#526071, #94a3b8);
     --gp-color-text-disabled: light-dark(#94a3b8, #64748b);
 
     --gp-color-border: light-dark(#e2e8f0, #2a3548);
@@ -31,14 +31,14 @@
     --gp-color-contrast: light-dark(#0f172a, #f8fafc);
     --gp-color-contrast-text: light-dark(#ffffff, #0f172a);
 
-    /* Semantic Status Colors */
-    --gp-color-success: light-dark(#16a34a, #4ade80);
+    /* Semantic Status Colors (WCAG 2.1 AA >= 4.5:1 text contrast) */
+    --gp-color-success: light-dark(#15803d, #4ade80);
     --gp-color-success-text: light-dark(#ffffff, #052e16);
-    --gp-color-warning: light-dark(#d97706, #fbbf24);
+    --gp-color-warning: light-dark(#b45309, #fbbf24);
     --gp-color-warning-text: light-dark(#ffffff, #451a03);
     --gp-color-danger: light-dark(#dc2626, #f87171);
     --gp-color-danger-text: light-dark(#ffffff, #450a0a);
-    --gp-color-info: light-dark(#0284c7, #38bdf8);
+    --gp-color-info: light-dark(#0369a1, #38bdf8);
     --gp-color-info-text: light-dark(#ffffff, #082f49);
 
     /* --- 2. CSS-Native Derived States (automatically react to any theme or scoped override) --- */
@@ -99,13 +99,13 @@
     --gp-radius-xl: 14px;
     --gp-radius-full: 9999px;
 
-    --gp-shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35));
-    --gp-shadow-md: light-dark(0 4px 12px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(0, 0, 0, 0.45));
-    --gp-shadow-lg: light-dark(0 12px 28px rgba(15, 23, 42, 0.12), 0 16px 36px rgba(0, 0, 0, 0.55));
-    --gp-shadow-xl: light-dark(0 20px 44px rgba(15, 23, 42, 0.16), 0 24px 52px rgba(0, 0, 0, 0.65));
+    --gp-shadow-sm: 0 1px 2px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.35));
+    --gp-shadow-md: 0 4px 12px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.45));
+    --gp-shadow-lg: 0 12px 28px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.55));
+    --gp-shadow-xl: 0 20px 44px light-dark(rgba(15, 23, 42, 0.16), rgba(0, 0, 0, 0.65));
 
-    --gp-focus-ring: 0 0 0 3px color-mix(in oklch, var(--gp-color-primary) 35%, transparent);
-    --gp-focus-ring-danger: 0 0 0 3px color-mix(in oklch, var(--gp-color-danger) 35%, transparent);
+    --gp-focus-ring: 0 0 0 2px var(--gp-color-surface), 0 0 0 4px var(--gp-color-primary);
+    --gp-focus-ring-danger: 0 0 0 2px var(--gp-color-surface), 0 0 0 4px var(--gp-color-danger);
 
     --gp-duration-instant: 75ms;
     --gp-duration-fast: 120ms;
@@ -172,6 +172,14 @@
       --gp-duration-slow: 0.01ms;
     }
   }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --gp-color-border: light-dark(#0f172a, #f8fafc);
+      --gp-color-text-muted: light-dark(#334155, #e2e8f0);
+      --gp-focus-ring: 0 0 0 3px light-dark(#000000, #ffff00);
+    }
+  }
 }
 
 @layer gp.reset {
@@ -207,8 +215,25 @@
     text-decoration: none;
   }
 
-  a:hover,
+  a:hover {
+    color: var(--gp-color-primary-hover);
+  }
+
   a:focus-visible {
     color: var(--gp-color-primary-hover);
+    outline: 2px solid var(--gp-color-primary);
+    outline-offset: 2px;
+    border-radius: var(--gp-radius-xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

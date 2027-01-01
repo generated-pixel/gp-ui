@@ -19,7 +19,6 @@ export type GpOtpSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'gp-otp-input',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './otp-input.html',

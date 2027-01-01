@@ -1,10 +1,15 @@
 {
   "name": "@generatedpixel/gp-css",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Utility-first CSS engine designed for Generated Pixel design system with native gp-ui and gp-theme integration",
   "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "bin",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,6 +22,14 @@
     "./vite": {
       "types": "./dist/plugins/vite.d.ts",
       "default": "./dist/plugins/vite.js"
+    },
+    "./esbuild": {
+      "types": "./dist/plugins/angular-esbuild.d.ts",
+      "default": "./dist/plugins/angular-esbuild.js"
+    },
+    "./theme-manifest": {
+      "types": "./dist/plugins/theme-manifest.d.ts",
+      "default": "./dist/plugins/theme-manifest.js"
     }
   },
   "bin": {

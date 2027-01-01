@@ -11,12 +11,15 @@
   <div
     class="gp-drawer"
     [class]="'gp-drawer--' + position() + ' gp-drawer-' + position()"
+    [gpFocusTrap]="modal()"
     (click)="$event.stopPropagation()"
     role="dialog"
     [attr.aria-modal]="modal()"
+    [attr.aria-labelledby]="header() ? headerId : null"
+    [attr.aria-label]="!header() ? (ariaLabel() || 'Drawer') : null"
   >
     <div class="gp-drawer__header gp-drawer-header">
-      <span class="gp-drawer__title gp-drawer-title">{{ header() }}</span>
+      <span [id]="headerId" class="gp-drawer__title gp-drawer-title">{{ header() }}</span>
       <button
         type="button"
         class="gp-dialog-header-icon"

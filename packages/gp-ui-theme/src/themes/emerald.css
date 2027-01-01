@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Emerald (Forest & Mint) (emerald) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='emerald'],
   [data-gp-theme='emerald'] {
     --gp-color-primary: light-dark(#059669, #34d399);
     --gp-color-primary-text: light-dark(#ffffff, #022c22);

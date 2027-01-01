@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Ocean (Azure & Cyan) (ocean) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='ocean'],
   [data-gp-theme='ocean'] {
     --gp-color-primary: light-dark(#0891b2, #22d3ee);
     --gp-color-primary-text: light-dark(#ffffff, #083344);

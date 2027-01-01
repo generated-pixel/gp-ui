@@ -1,12 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GP_DIALOG_DATA, GP_DIALOG_REF, GpDialogRef, GpInputText, GpButton, GpBadge } from 'gp-ui';
 
 @Component({
   selector: 'app-customer-search-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpInputText, GpButton, GpBadge],
+  imports: [FormsModule, GpInputText, GpButton, GpBadge],
   templateUrl: './customer-search-dialog.html',
   styleUrl: './customer-search-dialog.scss'
 })

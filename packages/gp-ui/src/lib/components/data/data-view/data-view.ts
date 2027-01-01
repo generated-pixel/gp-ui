@@ -10,7 +10,7 @@ import {
   ViewEncapsulation,
   computed
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpPaginator, GpPageState } from '../paginator/paginator';
 
@@ -18,8 +18,7 @@ export type GpDataViewLayout = 'list' | 'grid';
 
 @Component({
   selector: 'gp-data-view',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpPaginator],
+  imports: [NgTemplateOutlet, GpIcon, GpPaginator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './data-view.html',

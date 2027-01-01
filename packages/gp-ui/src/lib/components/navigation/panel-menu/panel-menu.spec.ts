@@ -5,7 +5,6 @@ import { GpMenubarItem } from '../menubar/menubar';
 import { provideRouter } from '@angular/router';
 
 @Component({
-  standalone: true,
   imports: [GpPanelMenu],
   template: ' <gp-panel-menu [model]="items" [multiple]="true" /> '
 })

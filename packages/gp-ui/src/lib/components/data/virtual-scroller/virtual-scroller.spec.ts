@@ -3,7 +3,6 @@ import { GpVirtualScroller } from './virtual-scroller';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpVirtualScroller],
   template: `
     <gp-virtual-scroller [items]="items" [itemSize]="50" scrollHeight="200px">

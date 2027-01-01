@@ -2,8 +2,8 @@
   "layers": [
     "gp.reset",
     "gp.tokens",
-    "gp.theme",
     "gp.compat",
+    "gp.theme",
     "gp.components",
     "gp.utilities"
   ],

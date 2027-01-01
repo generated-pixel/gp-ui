@@ -315,7 +315,7 @@ describe('TypeScript & JSON Theme Architecture', () => {
       expect(vars['--gp-density-scale']).toBe('1');
 
       const layeredCss = themeToCss(defaultTheme, { useLayer: true });
-      expect(layeredCss).toContain('@layer gp-theme {');
+      expect(layeredCss).toContain('@layer gp.theme {');
       expect(layeredCss).toContain('[data-gp-density="comfortable"]');
       expect(layeredCss).toContain('[data-gp-theme][data-gp-density="compact"]');
       expect(layeredCss).toContain('@media (prefers-reduced-motion: reduce)');
@@ -372,7 +372,7 @@ describe('TypeScript & JSON Theme Architecture', () => {
       ]);
 
       const prideCss = deltaThemeToCss(prideDeltaTheme);
-      expect(prideCss).toContain('@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;');
+      expect(prideCss).toContain('@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;');
       expect(prideCss).toContain('@layer gp.theme {');
       expect(prideCss).toContain('light-dark(#9333ea, #5bcefa)');
       expect(prideCss.length).toBeLessThan(2500);

@@ -21,32 +21,45 @@
     width: 100%;
     min-height: 100%;
     box-sizing: border-box;
+    transition: max-width 0.25s cubic-bezier(0.2, 0, 0, 1);
+
+    &--device-preview {
+      margin-inline: auto;
+      outline: 1px dashed color-mix(in srgb, var(--gp-color-primary, #6366f1) 45%, transparent);
+      outline-offset: 8px;
+      border-radius: var(--gp-radius-lg, 10px);
+    }
   }
 
-  /* Background Guide Columns */
+  /* Background Guide Cells */
   .gp-grid-lines {
     position: absolute;
-    inset: 0;
-    display: flex;
-    gap: var(--gp-grid-gap, var(--gp-grid-spacing, 1rem));
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.45;
+    opacity: 0.7;
+    box-sizing: border-box;
+    transition: opacity 0.15s ease;
   }
 
-  .gp-grid-col-guide {
-    flex: 1;
+  .gp-grid--dragging .gp-grid-lines,
+  .gp-grid--resizing .gp-grid-lines {
+    opacity: 0.9;
+  }
+
+  .gp-grid-cell-guide {
+    box-sizing: border-box;
+    width: 100%;
     height: 100%;
-    min-height: 200px;
     border-radius: var(--gp-radius-md, 8px);
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 15px,
-      var(--gp-color-border, rgba(148, 163, 184, 0.06)) 15px,
-      var(--gp-color-border, rgba(148, 163, 184, 0.06)) 16px
+    background: var(
+      --gp-grid-guide-background,
+      color-mix(in srgb, var(--gp-color-border, rgba(148, 163, 184, 0.25)) 18%, transparent)
     );
-    border: 1px dashed var(--gp-grid-guide-border-color, var(--gp-color-border, rgba(148, 163, 184, 0.12)));
+    border: 1px dashed var(--gp-grid-guide-border-color, var(--gp-color-border, rgba(148, 163, 184, 0.28)));
   }
 
   /* Item Wrapper */
@@ -55,13 +68,22 @@
     top: 0;
     left: 0;
     box-sizing: border-box;
+    border-radius: var(--gp-grid-widget-border-radius, var(--gp-radius-lg, 10px));
+    container-type: inline-size;
+    container-name: gp-widget;
     will-change: transform, width, height;
+
+    &:focus-visible {
+      outline: 2px solid var(--gp-color-primary, #6366f1);
+      outline-offset: 2px;
+      z-index: 20 !important;
+    }
 
     &--dragging {
       z-index: 100 !important;
       pointer-events: none;
       opacity: 0.92;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.4));
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.35));
     }
 
     &--resizing {
@@ -69,7 +91,29 @@
     }
   }
 
-  /* Corner Resize Hitbox */
+  /* Corner & Edge Resize Hitboxes */
+  .gp-grid-edge-resize-hitbox {
+    position: absolute;
+    z-index: 9;
+    touch-action: none;
+
+    &--e {
+      top: 12px;
+      right: -3px;
+      bottom: 24px;
+      width: 6px;
+      cursor: e-resize;
+    }
+
+    &--s {
+      left: 12px;
+      right: 24px;
+      bottom: -3px;
+      height: 6px;
+      cursor: s-resize;
+    }
+  }
+
   .gp-grid-corner-resize-hitbox {
     position: absolute;
     right: 0;
@@ -79,6 +123,34 @@
     cursor: se-resize;
     z-index: 10;
     touch-action: none;
+  }
+
+  @media (pointer: coarse) {
+    .gp-grid-edge-resize-hitbox {
+      &--e {
+        top: 12px;
+        bottom: 36px;
+        right: -4px;
+        width: 20px;
+      }
+
+      &--s {
+        left: 12px;
+        right: 36px;
+        bottom: -4px;
+        height: 20px;
+      }
+    }
+
+    .gp-grid-corner-resize-hitbox {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .gp-grid-item-wrapper:has(.gp-grid-corner-resize-hitbox:hover) .gp-grid-widget-resize-handle {
+    color: var(--gp-color-primary, #6366f1);
+    transform: scale(1.15);
   }
 
   /* Target Placeholder */
@@ -113,15 +185,30 @@
   .gp-grid-placeholder-warning {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.75rem;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
     border-radius: 999px;
-    background: rgba(239, 68, 68, 0.2);
+    background: color-mix(in srgb, var(--gp-color-danger, #ef4444) 18%, var(--gp-color-surface, #0f172a));
+    border: 1px solid color-mix(in srgb, var(--gp-color-danger, #ef4444) 45%, transparent);
     color: var(--gp-color-danger, #ef4444);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
+  }
+
+  .gp-grid-placeholder-hud {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gp-color-primary, #6366f1) 18%, var(--gp-color-surface, #0f172a));
+    border: 1px solid color-mix(in srgb, var(--gp-color-primary, #6366f1) 45%, transparent);
+    color: var(--gp-color-primary, #6366f1);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
   }
 
   @keyframes gpGridPulse {
@@ -130,6 +217,15 @@
     }
     100% {
       opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gp-grid-item-wrapper,
+    .gp-grid-placeholder,
+    .gp-grid-lines {
+      transition: none !important;
+      animation: none !important;
     }
   }
 

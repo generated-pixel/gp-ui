@@ -1,5 +1,49 @@
 @layer gp.components {
+  gp-form-error {
+      display: block;
+
+      &:has(.gp-form-error--inline:not(.gp-form-error--wrapper)),
+      &:has(.gp-form-error--tooltip:not(.gp-form-error--wrapper)) {
+          display: inline-flex;
+          width: auto;
+      }
+  }
+
   .gp-form-error {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      &--inline:not(&--wrapper),
+      &--tooltip:not(&--wrapper) {
+          width: auto;
+          display: inline-flex;
+      }
+
+      &__content {
+          min-width: 0;
+          width: 100%;
+
+          &[hidden] {
+              display: none;
+          }
+      }
+
+      /* Inline & tooltip placements sit side-by-side when wrapping a control */
+      &--inline,
+      &--tooltip {
+          flex-direction: row;
+          align-items: center;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+      }
+
+      &--inline &__content,
+      &--tooltip &__content {
+          flex: 1 1 12rem;
+          width: auto;
+      }
+
       &-container,
       &__container {
           display: flex;
@@ -7,6 +51,12 @@
           gap: 0.25rem;
           margin-top: 0.35rem;
           animation: gp-form-error-slide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      &--inline &-container,
+      &--inline &__container {
+          margin-top: 0;
+          flex-shrink: 0;
       }
 
       &-item,
@@ -20,10 +70,96 @@
           line-height: 1.3;
       }
 
+      &--inline &-item,
+      &--inline &__item {
+          padding: 0.25rem 0.55rem;
+          border-radius: var(--gp-radius-sm, 4px);
+          background: color-mix(in srgb, var(--gp-color-danger, #ef4444) 10%, transparent);
+          border: 1px solid color-mix(in srgb, var(--gp-color-danger, #ef4444) 28%, transparent);
+          white-space: nowrap;
+      }
+
       &-icon,
       &__icon {
           flex-shrink: 0;
           color: var(--gp-color-danger, #ef4444);
+      }
+
+      /* Tooltip / Icon-popover placement */
+      &-tooltip-wrap {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          flex-shrink: 0;
+      }
+
+      &-tooltip-trigger {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 1.75rem;
+          height: 1.75rem;
+          padding: 0;
+          border: 1px solid color-mix(in srgb, var(--gp-color-danger, #ef4444) 35%, transparent);
+          border-radius: 50%;
+          background: color-mix(in srgb, var(--gp-color-danger, #ef4444) 10%, transparent);
+          color: var(--gp-color-danger, #ef4444);
+          cursor: pointer;
+          transition:
+              background-color var(--gp-duration-normal, 150ms) ease,
+              box-shadow var(--gp-duration-normal, 150ms) ease;
+
+          &:hover,
+          &:focus-visible {
+              outline: none;
+              background: color-mix(in srgb, var(--gp-color-danger, #ef4444) 18%, transparent);
+              box-shadow: 0 0 0 3px color-mix(in srgb, var(--gp-color-danger, #ef4444) 20%, transparent);
+          }
+      }
+
+      &-tooltip-popover {
+          position: absolute;
+          bottom: calc(100% + 0.45rem);
+          right: 0;
+          z-index: 30;
+          min-width: max-content;
+          max-width: 18rem;
+          padding: 0.4rem 0.65rem;
+          border-radius: var(--gp-radius-md, 6px);
+          background: var(--gp-color-danger, #ef4444);
+          color: var(--gp-color-danger-text, #ffffff);
+          font-size: var(--gp-text-xs, 0.75rem);
+          font-weight: 500;
+          line-height: 1.35;
+          box-shadow: var(--gp-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.18));
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(4px);
+          pointer-events: none;
+          transition:
+              opacity 150ms ease,
+              transform 150ms ease,
+              visibility 150ms ease;
+
+          &::after {
+              content: '';
+              position: absolute;
+              top: 100%;
+              right: 0.55rem;
+              border: 5px solid transparent;
+              border-top-color: var(--gp-color-danger, #ef4444);
+          }
+
+          &--open {
+              opacity: 1;
+              visibility: visible;
+              transform: translateY(0);
+              pointer-events: auto;
+          }
+      }
+
+      &-tooltip-line + &-tooltip-line {
+          margin-top: 0.2rem;
       }
   }
 

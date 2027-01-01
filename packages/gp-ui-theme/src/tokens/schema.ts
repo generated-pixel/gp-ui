@@ -6,8 +6,8 @@
 export const GP_CASCADE_LAYERS = [
   'gp.reset',
   'gp.tokens',
-  'gp.theme',
   'gp.compat',
+  'gp.theme',
   'gp.components',
   'gp.utilities'
 ] as const;
@@ -53,10 +53,11 @@ export interface GpDeltaPalette {
 }
 
 export interface GpDeltaShadows {
-  sm?: GpLightDarkPair | string;
-  md?: GpLightDarkPair | string;
-  lg?: GpLightDarkPair | string;
-  xl?: GpLightDarkPair | string;
+  /** Shadow string — use `light-dark(<lightColor>, <darkColor>)` only on the color component. */
+  sm?: string;
+  md?: string;
+  lg?: string;
+  xl?: string;
 }
 
 export interface GpDeltaRadius {

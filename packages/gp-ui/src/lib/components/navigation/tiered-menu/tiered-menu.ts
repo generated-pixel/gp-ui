@@ -9,7 +9,6 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-tiered-menu',
-  standalone: true,
   imports: [RouterModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -42,7 +41,7 @@ export class GpTieredMenu extends GpMenuBase<GpMenubarItem> {
     this.activeSubItem.set(null);
   }
 
-  public onItemClick(item: GpMenuItem, event: MouseEvent): void {
-    this.handleMenuItemClick(item as GpMenubarItem, event);
+  public onItemClick(item: GpMenuItem, event: Event): void {
+    this.handleMenuItemClick(item as GpMenubarItem, event as MouseEvent);
   }
 }

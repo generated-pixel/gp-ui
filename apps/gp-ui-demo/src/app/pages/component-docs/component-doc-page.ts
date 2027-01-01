@@ -1,15 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import {
   GpAccordion,
   GpAccordionTab,
+  GpAnnouncementBar,
   GpAutoComplete,
   GpAvatar,
+  GpAvatarGroup,
   GpBadge,
   GpBlockUI,
   GpBlockUIDirective,
+  GpBottomSheet,
   GpBreadcrumb,
   GpButton,
   GpButtonGroup,
@@ -20,6 +24,8 @@ import {
   GpChip,
   GpColorPicker,
   GpColumn,
+  GpCommandItem,
+  GpCommandPalette,
   GpConfirmDialog,
   GpConfirmationService,
   GpContextMenu,
@@ -64,10 +70,13 @@ import {
   GpSplitButton,
   GpSplitter,
   GpSplitterPanel,
+  GpStatCard,
   GpStep,
   GpStepper,
   GpSwitch,
   GpTable,
+  GpTabPanel,
+  GpTabs,
   GpTag,
   GpTextarea,
   GpTimePicker,
@@ -85,6 +94,8 @@ import {
   GpFloatLabel,
   GpInsetLabel,
   GpFormField,
+  GpFormError,
+  GpFormErrorPlacement,
   GpDateRangePicker,
   GpHtmlEditor,
   GpMdEditor,
@@ -95,6 +106,7 @@ import {
   GpCopyButton,
   GpCodeBlock,
   GpSparkline,
+  GpEasterEgg,
   GpContainer,
   GpRow,
   GpCol
@@ -106,16 +118,19 @@ import { getComponentDoc } from './component-docs.data';
 
 @Component({
   selector: 'app-component-doc-page',
-  standalone: true,
   imports: [
-    CommonModule,
+    NgTemplateOutlet,
+    FormsModule,
     GpAccordion,
     GpAccordionTab,
+    GpAnnouncementBar,
     GpAutoComplete,
     GpAvatar,
+    GpAvatarGroup,
     GpBadge,
     GpBlockUI,
     GpBlockUIDirective,
+    GpBottomSheet,
     GpBreadcrumb,
     GpButton,
     GpButtonGroup,
@@ -126,6 +141,7 @@ import { getComponentDoc } from './component-docs.data';
     GpChip,
     GpColorPicker,
     GpColumn,
+    GpCommandPalette,
     GpConfirmDialog,
     GpContextMenu,
     GpDataView,
@@ -167,10 +183,13 @@ import { getComponentDoc } from './component-docs.data';
     GpSplitButton,
     GpSplitter,
     GpSplitterPanel,
+    GpStatCard,
     GpStep,
     GpStepper,
     GpSwitch,
     GpTable,
+    GpTabPanel,
+    GpTabs,
     GpTag,
     GpTextarea,
     GpTimePicker,
@@ -197,9 +216,11 @@ import { getComponentDoc } from './component-docs.data';
     GpCopyButton,
     GpCodeBlock,
     GpSparkline,
+    GpEasterEgg,
     GpContainer,
     GpRow,
     GpCol,
+    GpFormError,
     DocCode,
     DocApiTable
   ],
@@ -209,12 +230,45 @@ import { getComponentDoc } from './component-docs.data';
 export class ComponentDocPage implements OnInit {
   private confirmationService = inject(GpConfirmationService);
   private toastService = inject(GpToastService);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+  protected demoCatActive = signal(false);
 
   doc: ReturnType<typeof getComponentDoc>;
   allIconNames: string[] = Object.keys(GP_DEFAULT_ICONS);
   searchTerm = '';
   demoDialogVisible = false;
   demoDrawerVisible = false;
+  demoBottomSheetVisible = false;
+  demoCommandPaletteVisible = false;
+  demoRadioValue = 'personal';
+  demoColor = '#6366f1';
+  demoErrorPlacement: GpFormErrorPlacement = 'inline';
+
+  demoCodeBlockSnippet = `import { provideGpTheme } from '@generatedpixel/gp-ui';
+
+export const providers = [
+  provideGpTheme({ defaultTheme: 'obsidian', defaultMode: 'system' })
+];`;
+
+  demoCommandItems: GpCommandItem[] = [
+    { id: 'new-project', title: 'Create New Project', description: 'Scaffold a fresh workspace', icon: 'plus', category: 'Actions', shortcut: 'Ctrl+N' },
+    { id: 'open-grid', title: 'Open Grid Studio', description: 'Launch interactive dashboard engine', icon: 'layout-grid', category: 'Navigation' },
+    { id: 'theme-dark', title: 'Switch to Obsidian Theme', description: 'Apply dark high-contrast palette', icon: 'palette', category: 'Appearance' },
+    { id: 'export-csv', title: 'Export Table as CSV', description: 'Download current view records', icon: 'download', category: 'Actions' },
+    { id: 'docs-search', title: 'Search API Documentation', description: 'Jump to component inputs & outputs', icon: 'search', category: 'Navigation', shortcut: 'Ctrl+K' }
+  ];
+
+  demoAnnouncementActions = [
+    { label: 'Explore v1.2', icon: 'sparkles', onClick: () => this.triggerInfoToast() }
+  ];
+
+  onCommandSelected(item: GpCommandItem): void {
+    this.demoCommandPaletteVisible = false;
+    this.toastService.add({ severity: 'info', summary: 'Command Executed', detail: item.title });
+  }
 
   demoOptions = [
     { label: 'Designer', value: 'designer' },
@@ -490,6 +544,50 @@ export class ComponentDocPage implements OnInit {
     { title: 'Zero Third-Party Dependencies', desc: 'Fast, clean, high-performance architecture.' }
   ];
 
+  demoEditableGridRows = Array.from({ length: 2000 }, (_, i) => ({
+    id: `ROW-${1001 + i}`,
+    name: `Project ${i + 1}`,
+    status: i % 3 === 0 ? 'Active' : i % 3 === 1 ? 'Review' : 'Paused',
+    budget: 15000 + ((i * 3750) % 95000),
+    active: i % 4 !== 0
+  }));
+
+  demoGridStatusOptions = [
+    { label: 'Active', value: 'Active' },
+    { label: 'Review', value: 'Review' },
+    { label: 'Paused', value: 'Paused' }
+  ];
+
+  getRowActionMenu(row: any): GpMenuItem[] {
+    return [
+      {
+        label: 'Duplicate Row',
+        icon: 'copy',
+        command: () => {
+          const copy = { ...row, id: `ROW-${Date.now().toString().slice(-4)}`, name: `${row.name} (Copy)` };
+          this.demoEditableGridRows = [copy, ...this.demoEditableGridRows];
+          this.toastService.add({ severity: 'info', summary: 'Duplicated', detail: copy.name });
+        }
+      },
+      {
+        label: 'Delete Row',
+        icon: 'trash',
+        command: () => {
+          this.demoEditableGridRows = this.demoEditableGridRows.filter((r) => r.id !== row.id);
+          this.toastService.add({ severity: 'warning', summary: 'Removed', detail: row.name });
+        }
+      }
+    ];
+  }
+
+  saveGridRow(row: any): void {
+    this.toastService.add({
+      severity: 'success',
+      summary: 'Row Saved',
+      detail: `${row.name} ($${row.budget.toLocaleString()}) — ${row.status}`
+    });
+  }
+
   demoTableData = [
     { id: 'PRJ-101', name: 'Quantum UI Engine', category: 'Core Platform', status: 'Active', budget: '$48,000' },
     { id: 'PRJ-102', name: 'Nexus Cloud Sync', category: 'Infrastructure', status: 'In Review', budget: '$32,500' },
@@ -608,13 +706,6 @@ export class ComponentDocPage implements OnInit {
       this.cdr.markForCheck();
     }, 2500);
   }
-
-  constructor(
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-    private titleService: Title,
-    private metaService: Meta
-  ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {

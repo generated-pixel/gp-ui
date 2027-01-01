@@ -4,7 +4,6 @@ import { Component } from '@angular/core';
 import { vi } from 'vitest';
 
 @Component({
-  standalone: true,
   template: '<div class="inner-content">Inner Modal Content</div>'
 })
 class InnerContentComponent {}

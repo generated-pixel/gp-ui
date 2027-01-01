@@ -9,7 +9,6 @@ import { GpBusinessRule } from '../types/rule.types';
 
 @Directive({
   selector: '[gpRuleGroup]',
-  standalone: true
 })
 export class GpRuleGroupDirective {
   /** Rules registered for this entire group/form */

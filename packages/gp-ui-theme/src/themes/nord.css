@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Nord (Arctic & Frost) (nord) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='nord'],
   [data-gp-theme='nord'] {
     --gp-color-primary: light-dark(#0d9488, #88c0d0);
     --gp-color-primary-text: light-dark(#ffffff, #2e3440);

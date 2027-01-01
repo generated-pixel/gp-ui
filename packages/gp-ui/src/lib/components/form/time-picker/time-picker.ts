@@ -8,8 +8,7 @@ import {
   forwardRef,
   signal,
   computed,
-  ElementRef,
-  HostListener,
+  ElementRef, inject,
   OnInit
 } from '@angular/core';
 
@@ -21,7 +20,6 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-time-picker',
-  standalone: true,
   imports: [FormsModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -33,7 +31,11 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
     }
   ],
   templateUrl: './time-picker.html',
-  styleUrl: './time-picker.scss'
+  styleUrl: './time-picker.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpTimePicker extends GpEditableBase implements ControlValueAccessor, OnInit {
   public appendTo = input<GpAppendToTarget>('body');
@@ -55,7 +57,16 @@ export class GpTimePicker extends GpEditableBase implements ControlValueAccessor
   protected overlayVisible = signal<boolean>(false);
   public activeStepMinute = signal<number>(1);
 
-  constructor(public el: ElementRef) {
+  public el = inject(ElementRef);
+
+  protected onEscape(event: Event): void {
+    if (this.overlayVisible()) {
+      event.preventDefault();
+      this.overlayVisible.set(false);
+    }
+  }
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_timepicker_'));
   }
@@ -73,7 +84,6 @@ export class GpTimePicker extends GpEditableBase implements ControlValueAccessor
     return Math.max(1, Math.min(59, Math.round(val)));
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.el.nativeElement.contains(event.target)) {
       this.overlayVisible.set(false);

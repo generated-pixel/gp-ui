@@ -5,7 +5,6 @@ import { GpBlockUIDirective } from './block-ui.directive';
 import { GpBlockUIService } from '../../../services/block-ui.service';
 
 @Component({
-  standalone: true,
   imports: [GpBlockUI, GpBlockUIDirective],
   template: `
     <div id="testTarget" #testBox class="box">Target Content</div>

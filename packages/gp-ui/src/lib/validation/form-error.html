@@ -1,15 +1,62 @@
-@if (hasErrors()) {
-<div class="gp-form-error-container" role="alert" aria-live="polite">
-  @if (showFirstOnly() && firstErrorMessage()) {
-  <div class="gp-form-error-item">
-    <gp-icon name="alert-circle" size="0.85em" class="gp-form-error-icon" />
-    <span class="gp-form-error-text">{{ firstErrorMessage() }}</span>
+<div
+  class="gp-form-error"
+  [class.gp-form-error--wrapper]="hasProjectedContent()"
+  [class.gp-form-error--below]="placement() === 'below'"
+  [class.gp-form-error--inline]="placement() === 'inline'"
+  [class.gp-form-error--tooltip]="placement() === 'tooltip'"
+  [class.gp-form-error--invalid]="hasErrors()"
+>
+  <div class="gp-form-error__content" [hidden]="!hasProjectedContent()">
+    <ng-content />
   </div>
-  } @else { @for (err of getErrorList(); track err.message) {
-  <div class="gp-form-error-item">
-    <gp-icon name="alert-circle" size="0.85em" class="gp-form-error-icon" />
-    <span class="gp-form-error-text">{{ err.message }}</span>
-  </div>
-  } }
+
+  @if (hasErrors()) {
+    @if (placement() === 'tooltip') {
+    <div
+      class="gp-form-error-tooltip-wrap"
+      (mouseenter)="showTooltip()"
+      (mouseleave)="hideTooltip()"
+    >
+      <button
+        type="button"
+        class="gp-form-error-tooltip-trigger"
+        [attr.aria-label]="firstErrorMessage() || 'Validation error'"
+        [attr.aria-expanded]="tooltipOpen()"
+        (focus)="showTooltip()"
+        (blur)="hideTooltip()"
+        (click)="toggleTooltip()"
+      >
+        <gp-icon name="alert-circle" size="1em" class="gp-form-error-icon" />
+      </button>
+      <div
+        class="gp-form-error-tooltip-popover"
+        [class.gp-form-error-tooltip-popover--open]="tooltipOpen()"
+        role="alert"
+        aria-live="polite"
+      >
+        @if (showFirstOnly() && firstErrorMessage()) {
+        <span class="gp-form-error-text">{{ firstErrorMessage() }}</span>
+        } @else {
+          @for (err of getErrorList(); track err.message) {
+          <div class="gp-form-error-tooltip-line">{{ err.message }}</div>
+          }
+        }
+      </div>
+    </div>
+    } @else {
+    <div class="gp-form-error-container" role="alert" aria-live="polite">
+      @if (showFirstOnly() && firstErrorMessage()) {
+      <div class="gp-form-error-item">
+        <gp-icon name="alert-circle" size="0.85em" class="gp-form-error-icon" />
+        <span class="gp-form-error-text">{{ firstErrorMessage() }}</span>
+      </div>
+      } @else { @for (err of getErrorList(); track err.message) {
+      <div class="gp-form-error-item">
+        <gp-icon name="alert-circle" size="0.85em" class="gp-form-error-icon" />
+        <span class="gp-form-error-text">{{ err.message }}</span>
+      </div>
+      } }
+    </div>
+    }
+  }
 </div>
-}

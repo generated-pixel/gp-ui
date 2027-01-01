@@ -232,27 +232,40 @@ export class GpActionExecutor {
 
       case 'apiCall': {
         if (action.url) {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutMs = (action as { timeoutMs?: number }).timeoutMs ?? 15000;
+          const timer = controller && timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
           try {
             const method = action.method || 'GET';
             const headers = { 'Content-Type': 'application/json', ...(action.headers || {}) };
-            const reqInit: RequestInit = { method, headers };
-            if (method !== 'GET' && action.payload) {
+            const reqInit: RequestInit = { method, headers, signal: controller?.signal };
+            if (method !== 'GET' && action.payload !== undefined) {
               reqInit.body = typeof action.payload === 'string' ? action.payload : JSON.stringify(action.payload);
             }
             const res = await fetch(action.url, reqInit);
-            const json = await res.json();
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status} ${res.statusText}`);
+            }
 
-            if (action.responseMapping) {
-              Object.entries(action.responseMapping).forEach(([resKey, formField]) => {
-                if (json[resKey] !== undefined) {
-                  context.set(formField, json[resKey]);
-                }
-              });
+            if (action.responseMapping && res.status !== 204 && res.status !== 205) {
+              const text = await res.text();
+              const json = text ? JSON.parse(text) : null;
+              if (json && typeof json === 'object') {
+                Object.entries(action.responseMapping).forEach(([resKey, formField]) => {
+                  if (json[resKey] !== undefined) {
+                    context.set(formField, json[resKey]);
+                  }
+                });
+              }
             }
             return `apiCall(${method} ${action.url} -> ${res.status})`;
           } catch (err: any) {
             console.warn('[GpActionExecutor] apiCall failed:', err);
             return `apiCall(error: ${err?.message || err})`;
+          } finally {
+            if (timer) {
+              clearTimeout(timer);
+            }
           }
         }
         break;

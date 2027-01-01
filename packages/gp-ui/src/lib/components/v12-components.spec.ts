@@ -10,7 +10,6 @@ import { GpTable } from './data/table/table';
 import { GpColumn } from './data/column/column';
 
 @Component({
-  standalone: true,
   imports: [GpTable, GpColumn],
   template: `
     <gp-table [value]="rows" [showColumnChooser]="true" [exportable]="true" exportFilename="users">

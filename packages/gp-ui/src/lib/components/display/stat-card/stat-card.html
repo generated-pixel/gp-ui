@@ -2,7 +2,7 @@
   class="gp-stat-card"
   [class.gp-stat-card--glass]="glass()"
   [class.gp-stat-card--interactive]="interactive()"
-  [ngClass]="styleClass()"
+  [class]="styleClass()"
 >
   <!-- Header Row: Title, Icon, Badge -->
   <div class="gp-stat-card__header">
@@ -35,7 +35,7 @@
   @if (trend() || subtitle()) {
   <div class="gp-stat-card__footer">
     @if (trend()) {
-    <div class="gp-stat-card__trend" [ngClass]="'gp-stat-card__trend--' + trendSeverity()">
+    <div class="gp-stat-card__trend" [class]="'gp-stat-card__trend--' + trendSeverity()">
       <gp-icon [name]="trendIcon()" size="0.8em" />
       <span class="gp-stat-card__trend-value">{{ trend()!.value }}</span>
       @if (trend()!.label) {

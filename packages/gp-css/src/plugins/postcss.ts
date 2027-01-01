@@ -2,10 +2,10 @@
  * @generatedpixel/gp-css v1.3.0 — Zero-Dependency PostCSS Plugin
  * Works directly with Angular (`@angular/build:application`), Vite, and Webpack PostCSS pipelines.
  */
-import fs from 'node:fs';
 import path from 'node:path';
 import { compile } from '../compiler/index.js';
 import type { CompileConfig } from '../compiler/index.js';
+import { GpCssFileCache } from '../compiler/file-cache.js';
 
 export interface GpCssPostcssOptions extends Omit<CompileConfig, 'content' | 'inputCss'> {
   /** Directory roots or file paths to scan for utility class names. Defaults to `['src']`. */
@@ -14,55 +14,44 @@ export interface GpCssPostcssOptions extends Omit<CompileConfig, 'content' | 'in
   extensions?: string[];
 }
 
-function collectSourceFiles(dirs: string[], extensions: Set<string>): string[] {
-  const contents: string[] = [];
-
-  const walk = (target: string) => {
-    if (!fs.existsSync(target)) {
-      return;
-    }
-    const stat = fs.statSync(target);
-    if (stat.isFile()) {
-      if (extensions.has(path.extname(target))) {
-        contents.push(fs.readFileSync(target, 'utf8'));
-      }
-      return;
-    }
-    for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
-      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) {
-        continue;
-      }
-      walk(path.join(target, entry.name));
-    }
-  };
-
-  for (const dir of dirs) {
-    walk(path.resolve(dir));
-  }
-
-  return contents;
-}
-
 /**
- * PostCSS v8 compatible plugin factory for `@generatedpixel/gp-css`.
+ * PostCSS v8 compatible plugin factory for `@generatedpixel/gp-css` with incremental caching & watch dependencies.
  */
 export function gpCssPostcssPlugin(options: GpCssPostcssOptions = {}) {
   const contentDirs = options.contentDirs ?? ['src'];
   const extensions = new Set(options.extensions ?? ['.html', '.ts', '.tsx', '.jsx', '.vue', '.svelte']);
+  const cache = new GpCssFileCache();
 
   return {
     postcssPlugin: '@generatedpixel/gp-css',
-    Once(root: { toString: () => string; removeAll: () => void; append: (css: unknown) => void }, helpers: { parse?: (css: string) => unknown }) {
+    Once(
+      root: { toString: () => string; removeAll: () => void; append: (css: unknown) => void },
+      helpers: {
+        parse?: (css: string) => unknown;
+        result?: { opts?: { from?: string }; messages?: Array<Record<string, unknown>> };
+      }
+    ) {
       const sourceCss = root.toString();
       if (!sourceCss.includes('@gp-css') && !sourceCss.includes('@theme')) {
         return;
       }
 
-      const content = collectSourceFiles(contentDirs, extensions);
+      const { contents } = cache.collectFiles(contentDirs, extensions);
+      if (Array.isArray(helpers?.result?.messages)) {
+        for (const dir of contentDirs) {
+          helpers.result.messages.push({
+            type: 'dir-dependency',
+            plugin: '@generatedpixel/gp-css',
+            dir: path.resolve(dir),
+            parent: helpers.result.opts?.from
+          });
+        }
+      }
+
       const compiled = compile({
         ...options,
         inputCss: sourceCss,
-        content
+        content: contents
       });
 
       if (typeof helpers?.parse === 'function') {

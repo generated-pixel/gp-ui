@@ -3,9 +3,9 @@
   [style.width]="strokeWidth()"
   [style.height]="strokeWidth()"
   role="progressbar"
-  aria-label="Loading"
+  [attr.aria-label]="ariaLabel() || 'Loading'"
 >
-  <svg class="gp-progress-spinner__svg gp-progress-spinner-svg" viewBox="25 25 50 50">
+  <svg class="gp-progress-spinner__svg gp-progress-spinner-svg" viewBox="25 25 50 50" aria-hidden="true">
     <circle
       class="gp-progress-spinner__circle gp-progress-spinner-circle"
       cx="50"

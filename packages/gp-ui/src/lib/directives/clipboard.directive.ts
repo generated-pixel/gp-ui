@@ -1,9 +1,11 @@
-import { Directive, HostListener, inject, ElementRef, Renderer2, input, output } from '@angular/core';
+import { Directive, inject, ElementRef, Renderer2, input, output } from '@angular/core';
 import { GpClipboardService } from '../services/clipboard.service';
 
 @Directive({
   selector: '[gpClipboard]',
-  standalone: true
+  host: {
+    '(click)': 'handleClick($event)'
+  }
 })
 export class GpClipboardDirective {
   public textToCopy = input<string>('', { alias: 'gpClipboard' });
@@ -18,7 +20,6 @@ export class GpClipboardDirective {
   private el = inject(ElementRef);
   private renderer = inject(Renderer2);
 
-  @HostListener('click', ['$event'])
   public async handleClick(event: MouseEvent): Promise<void> {
     const native = this.el.nativeElement as HTMLElement;
     if (native.tagName === 'A' || (native.tagName === 'BUTTON' && (native as HTMLButtonElement).type !== 'button')) {

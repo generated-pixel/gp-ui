@@ -5,7 +5,6 @@ import { GpMenubarItem } from '../menubar/menubar';
 import { provideRouter } from '@angular/router';
 
 @Component({
-  standalone: true,
   imports: [GpTieredMenu],
   template: ' <gp-tiered-menu [model]="items" /> '
 })

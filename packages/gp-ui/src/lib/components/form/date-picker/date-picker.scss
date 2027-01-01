@@ -145,6 +145,10 @@
           &:hover {
               background: var(--gp-date-picker-day-hover-background, var(--gp-color-surface-hover));
           }
+
+          &:focus-visible {
+              box-shadow: var(--gp-focus-ring);
+          }
       }
 
       &-other-month {

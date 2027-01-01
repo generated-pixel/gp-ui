@@ -4,8 +4,7 @@ import {
   output,
   ChangeDetectionStrategy,
   ViewEncapsulation,
-  ElementRef,
-  HostListener,
+  ElementRef, inject,
   signal
 } from '@angular/core';
 
@@ -33,12 +32,15 @@ export interface GpMenuItem {
 
 @Component({
   selector: 'gp-split-button',
-  standalone: true,
   imports: [RouterModule, GpButton, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './split-button.html',
-  styleUrl: './split-button.scss'
+  styleUrl: './split-button.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
 })
 export class GpSplitButton extends GpButtonBase {
   public appendTo = input<GpAppendToTarget>('body');
@@ -52,18 +54,15 @@ export class GpSplitButton extends GpButtonBase {
 
   public overlayVisible = signal<boolean>(false);
 
-  constructor(public el: ElementRef) {
-    super();
-  }
+  public el = inject(ElementRef);
 
-  @HostListener('document:click', ['$event'])
+
   onDocumentClick(event: MouseEvent): void {
     if (this.overlayVisible() && !this.el.nativeElement.contains(event.target)) {
       this.close();
     }
   }
 
-  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.overlayVisible()) {
       this.close();

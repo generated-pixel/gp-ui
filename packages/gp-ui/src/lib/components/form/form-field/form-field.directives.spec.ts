@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { GpPrefixDirective, GpSuffixDirective, GpHelperDirective, GpErrorDirective } from './form-field.directives';
 
 @Component({
-  standalone: true,
   imports: [GpPrefixDirective, GpSuffixDirective, GpHelperDirective, GpErrorDirective],
   template: `
     <div>

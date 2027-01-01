@@ -6,7 +6,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-input-mask',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

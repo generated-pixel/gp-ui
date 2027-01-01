@@ -95,23 +95,25 @@
   </div>
   } @case ('float-label') {
   <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 380px; width: 100%">
-    <gp-float-label variant="on">
+    <gp-float-label
+      variant="on"
+      for="doc-fl-border"
+      text="Email Address (Border Cutout)"
+      [required]="true"
+      helpText="Used for account recovery"
+    >
       <input id="doc-fl-border" gpInputText placeholder=" " />
-      <label for="doc-fl-border">Email Address (Border Cutout)</label>
     </gp-float-label>
-    <gp-float-label variant="in">
+    <gp-float-label variant="in" for="doc-fl-in" text="User ID (Inner Top)" [optional]="true">
       <input id="doc-fl-in" gpInputText placeholder=" " />
-      <label for="doc-fl-in">User ID (Inner Top)</label>
     </gp-float-label>
   </div>
   } @case ('inset-label') {
   <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 380px; width: 100%">
-    <gp-inset-label>
-      <label for="doc-inset-first">First Name</label>
+    <gp-inset-label for="doc-inset-first" text="First Name" [required]="true" helpText="Your legal first name">
       <input id="doc-inset-first" gpInputText placeholder="Jane" />
     </gp-inset-label>
-    <gp-inset-label>
-      <label for="doc-inset-last">Last Name</label>
+    <gp-inset-label for="doc-inset-last" text="Last Name" [optional]="true">
       <input id="doc-inset-last" gpInputText placeholder="Doe" />
     </gp-inset-label>
   </div>
@@ -128,6 +130,53 @@
     <gp-form-field label="Fixed Top Label Mode" floatLabel="never" hint="Always rendered in top standard position">
       <input gpInputText placeholder="Enter details..." />
     </gp-form-field>
+  </div>
+  } @case ('form-error') {
+  <div style="display: flex; flex-direction: column; gap: 1.25rem; max-width: 520px; width: 100%">
+    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+      <span style="font-size: 0.85rem; font-weight: 600">Placement:</span>
+      <gp-button
+        label="Inline"
+        size="sm"
+        [variant]="demoErrorPlacement === 'inline' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="demoErrorPlacement = 'inline'"
+      />
+      <gp-button
+        label="Below"
+        size="sm"
+        [variant]="demoErrorPlacement === 'below' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="demoErrorPlacement = 'below'"
+      />
+      <gp-button
+        label="Tooltip"
+        size="sm"
+        [variant]="demoErrorPlacement === 'tooltip' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="demoErrorPlacement = 'tooltip'"
+      />
+    </div>
+
+    <gp-form-error
+      [placement]="demoErrorPlacement"
+      [required]="true"
+      requiredMessage="This field is required"
+    >
+      <input gpInputText placeholder="Focus and leave empty to trigger blur error..." />
+    </gp-form-error>
+
+    <div style="display: flex; flex-direction: column; gap: 0.75rem">
+      <gp-form-error placement="inline" message="Inline error beside field">
+        <input gpInputText placeholder="Inline placement preview" />
+      </gp-form-error>
+      <gp-form-error placement="below" message="Standard error below field">
+        <input gpInputText placeholder="Below placement preview" />
+      </gp-form-error>
+      <gp-form-error placement="tooltip" message="Hover or click the icon to read this error">
+        <input gpInputText placeholder="Tooltip icon placement preview" />
+      </gp-form-error>
+    </div>
   </div>
   } @case ('date-range-picker') {
   <div style="max-width: 380px; width: 100%">
@@ -162,8 +211,11 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   } @case ('checkbox') {
   <gp-checkbox label="I agree to the terms" [value]="true" />
   } @case ('radio-button') {
-  <gp-radio-button value="personal" label="Personal" />
-  <gp-radio-button value="business" label="Business" />
+  <div class="flex items-center gap-4 flex-wrap">
+    <gp-radio-button name="demoPlan" value="personal" label="Personal" [(ngModel)]="demoRadioValue" />
+    <gp-radio-button name="demoPlan" value="business" label="Business" [(ngModel)]="demoRadioValue" />
+    <gp-radio-button name="demoPlan" value="enterprise" label="Enterprise" [(ngModel)]="demoRadioValue" />
+  </div>
   } @case ('switch') {
   <gp-switch label="Push notifications" [value]="true" />
   } @case ('slider') {
@@ -172,8 +224,8 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   <gp-rating [value]="4" [max]="5" />
   } @case ('color-picker') {
   <div class="flex items-center gap-4">
-    <gp-color-picker [value]="'#6366f1'" />
-    <span class="text-sm font-mono text-secondary">#6366f1</span>
+    <gp-color-picker [value]="demoColor" (valueChange)="demoColor = $event" />
+    <span class="text-sm font-mono text-secondary">{{ demoColor }}</span>
   </div>
   } @case ('input-mask') {
   <div class="min-w-[240px]">
@@ -207,26 +259,66 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
     </gp-table>
   </div>
   } @case ('table') {
-  <div class="w-full max-w-[640px] flex flex-col gap-3">
+  <div class="w-full min-w-0 flex flex-col gap-3">
+    <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-secondary">
+      <span>
+        <strong>2,000</strong> editable rows with virtual scrolling, content-based auto-sizing (compact checkboxes &amp;
+        switches), drag/double-click column resize, and inline controls.
+      </span>
+      <div class="flex items-center gap-2">
+        <gp-button label="Auto-Size Columns" icon="sliders" size="sm" variant="outlined" (onClickEvent)="editableDemoTable.runAutoSize()" />
+        <gp-button label="Re-Sort / Refresh" icon="refresh" size="sm" variant="outlined" (onClickEvent)="editableDemoTable.refresh()" />
+      </div>
+    </div>
     <gp-table
-      [value]="demoTableData"
-      [paginator]="true"
-      [rows]="4"
+      #editableDemoTable
+      [value]="demoEditableGridRows"
+      dataKey="id"
+      [virtualScroll]="true"
+      [virtualRowHeight]="56"
+      scrollHeight="380px"
+      [autoSizeColumns]="true"
+      [resizableColumns]="true"
       [stripedRows]="true"
       [showGridlines]="true"
+      [showColumnChooser]="true"
+      [exportable]="true"
+      [globalFilterFields]="['id', 'name', 'status']"
       selectionMode="multiple"
     >
-      <gp-column field="name" header="Project" [sortable]="true" />
-      <gp-column field="category" header="Category" [sortable]="true" />
-      <gp-column field="status" header="Status" [sortable]="true">
+      <gp-column field="id" header="ID" [sortable]="true" [filterable]="true" />
+      <gp-column field="name" header="Project Name" sizeMode="fill" minWidth="140px" [sortable]="true" [filterable]="true" filterPlaceholder="Filter name...">
         <ng-template #body let-row>
-          <gp-badge
-            [value]="row.status"
-            [severity]="row.status === 'Active' ? 'success' : row.status === 'Completed' ? 'info' : 'warning'"
+          <gp-input-text [value]="row.name" (onInputEvent)="row.name = $any($event.target).value" />
+        </ng-template>
+      </gp-column>
+      <gp-column field="status" header="Status" [sortable]="true" [filterable]="true">
+        <ng-template #body let-row>
+          <gp-select [options]="demoGridStatusOptions" [value]="row.status" (onChange)="row.status = $event.value" />
+        </ng-template>
+      </gp-column>
+      <gp-column field="budget" header="Budget" [sortable]="true" align="right">
+        <ng-template #body let-row>
+          <gp-input-number [value]="row.budget" prefix="$" [step]="1000" (valueChange)="row.budget = $event ?? 0" />
+        </ng-template>
+      </gp-column>
+      <gp-column field="active" header="Live" [sortable]="true" align="center">
+        <ng-template #body let-row>
+          <gp-switch [value]="row.active" (valueChange)="row.active = $event" />
+        </ng-template>
+      </gp-column>
+      <gp-column header="Actions" [frozen]="'right'" align="right">
+        <ng-template #body let-row>
+          <gp-split-button
+            label="Save"
+            icon="check"
+            size="sm"
+            severity="primary"
+            [model]="getRowActionMenu(row)"
+            (onClick)="saveGridRow(row)"
           />
         </ng-template>
       </gp-column>
-      <gp-column field="budget" header="Budget" [sortable]="true" align="right" />
     </gp-table>
   </div>
   } @case ('tree-table') {
@@ -240,8 +332,23 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   } @case ('paginator') {
   <gp-paginator [totalRecords]="200" [rows]="10" />
   } @case ('data-view') {
-  <div class="w-full max-w-[580px]">
-    <gp-data-view [value]="demoTableData" layout="grid" />
+  <div class="w-full max-w-[640px]">
+    <gp-data-view [value]="demoTableData" layout="grid" [layoutOptions]="true" [paginator]="true" [rows]="4">
+      <ng-template #item let-project>
+        <div class="p-4 border border-surface rounded-lg bg-surface-ground flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-sm text-foreground">{{ project.name }}</strong>
+            <gp-badge
+              [value]="project.status"
+              [severity]="project.status === 'Active' ? 'success' : project.status === 'Completed' ? 'info' : 'warning'"
+              size="sm"
+            />
+          </div>
+          <span class="text-xs text-secondary">{{ project.category }} &bull; {{ project.id }}</span>
+          <span class="text-sm font-semibold text-primary">{{ project.budget }}</span>
+        </div>
+      </ng-template>
+    </gp-data-view>
   </div>
   } @case ('virtual-scroller') {
   <div class="w-full max-w-[560px] flex flex-col gap-2">
@@ -327,15 +434,50 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
     <gp-mega-menu [model]="demoMegaMenuItems" />
   </div>
   } @case ('stepper') {
-  <gp-stepper>
-    <gp-step label="Account" />
-    <gp-step label="Profile" />
-    <gp-step label="Review" />
-  </gp-stepper>
+  <div class="w-full max-w-[540px]">
+    <gp-stepper #demoStepper>
+      <gp-step label="Account">
+        <div class="p-4 text-sm text-secondary flex items-center justify-between gap-4">
+          <span>Step 1: Enter your workspace email and password.</span>
+          <gp-button label="Next" size="sm" severity="primary" (onClickEvent)="demoStepper.next()" />
+        </div>
+      </gp-step>
+      <gp-step label="Profile">
+        <div class="p-4 text-sm text-secondary flex items-center justify-between gap-4">
+          <span>Step 2: Configure your display name and team role.</span>
+          <div class="flex gap-2">
+            <gp-button label="Back" size="sm" variant="outlined" severity="secondary" (onClickEvent)="demoStepper.prev()" />
+            <gp-button label="Next" size="sm" severity="primary" (onClickEvent)="demoStepper.next()" />
+          </div>
+        </div>
+      </gp-step>
+      <gp-step label="Review">
+        <div class="p-4 text-sm text-secondary flex items-center justify-between gap-4">
+          <span>Step 3: Review your configuration and launch your workspace.</span>
+          <gp-button label="Back" size="sm" variant="outlined" severity="secondary" (onClickEvent)="demoStepper.prev()" />
+        </div>
+      </gp-step>
+    </gp-stepper>
+  </div>
   } @case ('tabs') {
-  <div class="flex gap-2 flex-wrap">
-    <gp-button label="Overview" severity="primary" />
-    <gp-button label="Details" variant="outlined" severity="secondary" />
+  <div class="w-full max-w-[540px]">
+    <gp-tabs>
+      <gp-tab-panel header="Overview" icon="home">
+        <p class="m-0 text-sm text-secondary">
+          High-level summary of active projects, deployment health, and team velocity.
+        </p>
+      </gp-tab-panel>
+      <gp-tab-panel header="Activity" icon="clock" badge="3" badgeSeverity="primary">
+        <p class="m-0 text-sm text-secondary">
+          3 recent deployments completed across US-East, EU-West, and AP-South regions.
+        </p>
+      </gp-tab-panel>
+      <gp-tab-panel header="Settings" icon="sliders">
+        <p class="m-0 text-sm text-secondary">
+          Configure workspace permissions, notifications, and webhook integrations.
+        </p>
+      </gp-tab-panel>
+    </gp-tabs>
   </div>
   } @case ('dock') {
   <div class="relative h-[110px] w-full flex items-end justify-center bg-surface-ground rounded-lg pb-2">
@@ -420,7 +562,7 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
       />
       <gp-button
         [label]="demoBlockUiDirective ? 'Unblock Directive Container' : 'Block Directive Container'"
-        [icon]="demoBlockUiDirective ? 'unlock' : 'lock'"
+        [icon]="demoBlockUiDirective ? 'lock-open' : 'lock'"
         [severity]="demoBlockUiDirective ? 'danger' : 'info'"
         (onClickEvent)="demoBlockUiDirective = !demoBlockUiDirective"
       />
@@ -480,7 +622,17 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   } @case ('divider') {
   <div class="min-w-[220px]"><gp-divider /></div>
   } @case ('scroll-panel') {
-  <gp-scroll-panel height="8rem">Scrollable content preview.</gp-scroll-panel>
+  <div class="w-full max-w-[460px]">
+    <gp-scroll-panel height="9rem">
+      <div class="flex flex-col gap-2 p-2 text-sm text-secondary">
+        <p class="m-0"><strong>v1.2.0</strong> — Zoneless Angular 22.3 signals, OKLCH seed themes, and bento grids.</p>
+        <p class="m-0"><strong>v1.1.0</strong> — Added gp-grid layout engine with locked anchors and collision resolution.</p>
+        <p class="m-0"><strong>v1.0.5</strong> — Introduced gp-rules CSP-safe expression evaluator and visual rule builder.</p>
+        <p class="m-0"><strong>v1.0.0</strong> — Initial enterprise release with 75+ standalone Angular components.</p>
+        <p class="m-0"><strong>v0.9.0</strong> — Added gp-css zero-dependency utility engine and theme compiler.</p>
+      </div>
+    </gp-scroll-panel>
+  </div>
   } @case ('splitter') {
   <gp-splitter [style]="{ 'min-width': '320px' }">
     <gp-splitter-panel>Navigation</gp-splitter-panel>
@@ -560,17 +712,107 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   } @case ('code-block') {
   <div class="w-full max-w-[520px]">
     <gp-code-block
-      code="import { provideGpTheme } from '@generatedpixel/gp-ui';\nexport const providers = [provideGpTheme({ defaultTheme: 'obsidian' })];"
+      [code]="demoCodeBlockSnippet"
       filename="app.config.ts"
       language="ts"
       [showLineNumbers]="true"
     />
   </div>
+  } @case ('stat-card') {
+  <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+    <gp-stat-card
+      title="Monthly Recurring Revenue"
+      value="148,920"
+      prefix="$"
+      icon="dollar-sign"
+      badge="Live"
+      badgeSeverity="success"
+      [trend]="{ value: '+18.4%', direction: 'up', label: 'vs last month' }"
+      [progress]="78"
+    />
+    <gp-stat-card
+      title="Active Workspaces"
+      value="2,418"
+      icon="users"
+      subtitle="99.98% uptime SLA"
+      [trend]="{ value: '+6.2%', direction: 'up', label: 'this week' }"
+    />
+  </div>
+  } @case ('announcement-bar') {
+  <div class="w-full">
+    <gp-announcement-bar
+      title="gp-ui v1.2 is live!"
+      message="Explore Zoneless Angular 22 signals, OKLCH theming, and upgraded data tables."
+      badge="NEW"
+      severity="primary"
+      [actions]="demoAnnouncementActions"
+    />
+  </div>
+  } @case ('bottom-sheet') {
+  <div>
+    <gp-button label="Open Bottom Sheet" icon="chevron-up" severity="primary" (onClickEvent)="demoBottomSheetVisible = true" />
+    <gp-bottom-sheet
+      title="Quick Actions"
+      [visible]="demoBottomSheetVisible"
+      (visibleChange)="demoBottomSheetVisible = $event"
+    >
+      <div class="p-4 flex flex-col gap-3">
+        <p class="m-0 text-sm text-secondary">
+          Mobile-friendly bottom sheet with swipe-to-dismiss and backdrop click support.
+        </p>
+        <div class="flex gap-2 flex-wrap">
+          <gp-button label="Share Link" icon="share-alt" severity="primary" size="sm" (onClickEvent)="demoBottomSheetVisible = false" />
+          <gp-button label="Download Report" icon="download" severity="secondary" variant="outlined" size="sm" (onClickEvent)="demoBottomSheetVisible = false" />
+        </div>
+      </div>
+    </gp-bottom-sheet>
+  </div>
+  } @case ('command-palette') {
+  <div>
+    <gp-button
+      label="Open Command Palette (Ctrl+K)"
+      icon="search"
+      severity="primary"
+      (onClickEvent)="demoCommandPaletteVisible = true"
+    />
+    <gp-command-palette
+      [items]="demoCommandItems"
+      [(visible)]="demoCommandPaletteVisible"
+      (onSelect)="onCommandSelected($event)"
+    />
+  </div>
+  } @case ('avatar-group') {
+  <gp-avatar-group>
+    <gp-avatar label="AM" shape="circle" bgColor="#6366f1" textColor="#ffffff" />
+    <gp-avatar label="LC" shape="circle" bgColor="#0ea5e9" textColor="#ffffff" />
+    <gp-avatar label="NP" shape="circle" bgColor="#10b981" textColor="#ffffff" />
+    <gp-avatar label="SR" shape="circle" bgColor="#f59e0b" textColor="#ffffff" />
+    <gp-avatar label="+5" shape="circle" />
+  </gp-avatar-group>
   } @case ('sparkline') {
   <div class="flex items-center gap-6">
     <gp-sparkline [data]="[12, 24, 19, 35, 42, 39, 54]" type="area" severity="success" />
     <gp-sparkline [data]="[44, 38, 30, 26, 22, 18]" type="line" severity="info" />
     <gp-sparkline [data]="[6, 12, 9, 15, 11, 18]" type="bar" severity="primary" />
+  </div>
+  } @case ('easter-egg') {
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <gp-button
+        [label]="demoCatActive() ? 'Dismiss Gemma' : 'Summon Gemma 🐾'"
+        severity="primary"
+        (onClickEvent)="demoCatActive.set(!demoCatActive())"
+      />
+      @if (demoCatActive()) {
+      <gp-button label="Pet Gemma (Shoot Rainbows!) 🏳️‍🌈" severity="secondary" (onClickEvent)="docCat.pet()" />
+      <gp-button label="Do Random Cat Thing" variant="outlined" (onClickEvent)="docCat.doCatThing()" />
+      }
+    </div>
+    <p class="text-sm text-muted m-0">
+      Tip: You can also type <code>meow</code> or enter the Konami code anywhere on the site! Click Gemma to shoot
+      Pride &amp; Trans rainbows.
+    </p>
+    <gp-easter-egg #docCat spriteSrc="/gp-cat.png" [(active)]="demoCatActive" />
   </div>
   } @case ('layout') {
   <gp-container maxWidth="lg" padding="none">

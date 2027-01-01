@@ -4,7 +4,6 @@ import { DocCode } from '../../shared/doc-code';
 
 @Component({
   selector: 'app-gp-css-page',
-  standalone: true,
   imports: [DocCode, DocApiTable],
   templateUrl: './gp-css.html',
   styleUrl: './gp-css.scss'

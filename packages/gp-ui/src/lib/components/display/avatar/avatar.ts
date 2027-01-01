@@ -8,7 +8,6 @@ export type GpAvatarShape = 'square' | 'circle';
 
 @Component({
   selector: 'gp-avatar-group',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -19,7 +18,6 @@ export class GpAvatarGroup extends GpBase {}
 
 @Component({
   selector: 'gp-avatar',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -10,11 +10,13 @@
   [attr.aria-expanded]="overlayVisible()"
   [attr.aria-haspopup]="'listbox'"
   [attr.aria-controls]="overlayVisible() ? listboxId() : null"
+  [attr.aria-activedescendant]="overlayVisible() && activeIndex() >= 0 ? listboxId() + '_opt_' + activeIndex() : null"
   [attr.aria-label]="ariaLabel() || placeholder() || 'Multi-Select'"
   [attr.aria-labelledby]="ariaLabelledBy() || null"
   [attr.aria-describedby]="ariaDescribedBy() || null"
   [attr.aria-required]="required()"
   [attr.aria-invalid]="isInvalid()"
+  (keydown)="onKeyDown($event)"
 >
   <div class="gp-multi-select__label-container gp-multiselect-label-container">
     @if (selectedOptions().length > 0) { @if (display() === 'chip') {
@@ -59,11 +61,7 @@
 
   @if (overlayVisible()) {
   <div
-    [id]="listboxId()"
     class="gp-select-overlay gp-multiselect-overlay"
-    role="listbox"
-    aria-multiselectable="true"
-    [attr.aria-label]="ariaLabel() || placeholder() || 'Options'"
     (click)="$event.stopPropagation()"
     [gpAppendTo]="appendTo()"
     [gpConnectedTo]="selectHostEl"
@@ -110,17 +108,26 @@
     }
 
     <!-- ITEMS -->
-    <ul class="gp-select-items">
+    <ul
+      [id]="listboxId()"
+      class="gp-select-items"
+      role="listbox"
+      aria-multiselectable="true"
+      [attr.aria-label]="ariaLabel() || placeholder() || 'Options'"
+    >
       @for (opt of filteredOptions(); track opt.value) {
       <li
+        [id]="listboxId() + '_opt_' + $index"
         class="gp-select-item gp-multiselect-item"
         [class.gp-select-item-selected]="isSelected(opt)"
+        [class.gp-select-item-active]="activeIndex() === $index"
         [class.gp-select-item-disabled]="opt.disabled"
         role="option"
         [attr.aria-selected]="isSelected(opt)"
+        [attr.aria-disabled]="opt.disabled || null"
         (click)="toggleOption(opt, $event)"
       >
-        <gp-checkbox [binary]="true" [checked]="isSelected(opt)" [value]="isSelected(opt)" />
+        <gp-checkbox [binary]="true" [checked]="isSelected(opt)" [value]="isSelected(opt)" [tabindex]="-1" aria-hidden="true" />
         <span>{{ opt.label }}</span>
       </li>
       } @empty {

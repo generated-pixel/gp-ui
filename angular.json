@@ -3,6 +3,34 @@
   "version": 1,
   "newProjectRoot": "packages",
   "projects": {
+    "gp-ui-icons": {
+      "projectType": "library",
+      "root": "packages/gp-ui-icons",
+      "sourceRoot": "packages/gp-ui-icons/src",
+      "prefix": "gp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/gp-ui-icons/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-ui-icons",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "README.md", "input": "packages/gp-ui-icons", "output": "." }]
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "packages/gp-ui-icons/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
+            },
+            "development": {
+              "tsConfig": "packages/gp-ui-icons/tsconfig.lib.json",
+              "compilationMode": "partial"
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
     "gp-ui": {
       "projectType": "library",
       "root": "packages/gp-ui",
@@ -105,6 +133,34 @@
             "tsConfig": "packages/gp-rules/tsconfig.spec.json",
             "runner": "vitest"
           }
+        }
+      }
+    },
+    "gp-analytics": {
+      "projectType": "library",
+      "root": "packages/gp-analytics",
+      "sourceRoot": "packages/gp-analytics/src",
+      "prefix": "gp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/gp-analytics/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-analytics",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "README.md", "input": "packages/gp-analytics", "output": "." }]
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "packages/gp-analytics/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
+            },
+            "development": {
+              "tsConfig": "packages/gp-analytics/tsconfig.lib.json",
+              "compilationMode": "partial"
+            }
+          },
+          "defaultConfiguration": "production"
         }
       }
     },

@@ -14,7 +14,6 @@ import { GpIcon } from '../../../icons/icon';
 
 @Component({
   selector: 'gp-accordion-tab',
-  standalone: true,
   imports: [],
   templateUrl: './accordion-tab.html',
   styleUrl: './accordion-tab.scss'
@@ -26,7 +25,6 @@ export class GpAccordionTab extends GpBase {
 
 @Component({
   selector: 'gp-accordion',
-  standalone: true,
   imports: [NgTemplateOutlet, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

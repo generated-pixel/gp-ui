@@ -46,8 +46,8 @@
     [disabled]="disabled() || loading()"
     [iconOnly]="true"
     [ariaLabel]="'Toggle menu options'"
-    [attr.aria-haspopup]="'menu'"
-    [attr.aria-expanded]="overlayVisible()"
+    [ariaHasPopup]="'menu'"
+    [ariaExpanded]="overlayVisible()"
     (onClickEvent)="toggleOverlay($event)"
     class="gp-split-button__dropdown gp-split-button-dropdown"
   />
@@ -67,13 +67,17 @@
       <li
         class="gp-menu-item"
         [class.gp-menu-item-disabled]="item.disabled"
-        role="menuitem"
-        (click)="onItemClick(item, $event)"
+        role="none"
       >
+        @if (item.url || item.routerLink) {
         <a
           [routerLink]="item.routerLink"
           [attr.href]="item.url || null"
           [attr.target]="item.target || null"
+          role="menuitem"
+          [attr.aria-disabled]="item.disabled ? 'true' : null"
+          [attr.tabindex]="item.disabled ? -1 : 0"
+          (click)="onItemClick(item, $event)"
           class="gp-menu-item-link"
         >
           @if (item.icon) {
@@ -84,6 +88,24 @@
           <span class="gp-menu-item-badge">{{ item.badge }}</span>
           }
         </a>
+        } @else {
+        <button
+          type="button"
+          role="menuitem"
+          [disabled]="item.disabled"
+          [attr.aria-disabled]="item.disabled ? 'true' : null"
+          (click)="onItemClick(item, $event)"
+          class="gp-menu-item-link"
+        >
+          @if (item.icon) {
+          <gp-icon [name]="item.icon" class="gp-menu-item-icon" />
+          }
+          <span class="gp-menu-item-text">{{ item.label }}</span>
+          @if (item.badge) {
+          <span class="gp-menu-item-badge">{{ item.badge }}</span>
+          }
+        </button>
+        }
       </li>
       } }
     </ul>

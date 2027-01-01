@@ -77,6 +77,18 @@ export class GpThemeService {
   /** Active UI density ('compact' | 'comfortable' | 'spacious') */
   public readonly density = this._density.asReadonly();
 
+  /** Numeric scale multiplier corresponding to active UI density (0.85 | 1 | 1.15) */
+  public readonly densityScale = computed<number>(() => {
+    switch (this._density()) {
+      case 'compact':
+        return 0.85;
+      case 'spacious':
+        return 1.15;
+      default:
+        return 1;
+    }
+  });
+
   /** Effective resolved color scheme ('light' | 'dark') */
   public readonly activeMode = computed<'light' | 'dark'>(() => {
     const mode = this._mode();

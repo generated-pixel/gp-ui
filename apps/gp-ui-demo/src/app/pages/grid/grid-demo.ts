@@ -1,8 +1,20 @@
-import { Component, signal, computed, ViewChild } from '@angular/core';
+import { Component, signal, computed, viewChild } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { GpGrid, GpGridWidget, GpGridItem, GpGridChangeEvent, GpGridCompactType } from 'gp-grid';
-import { GpButton, GpBadge, GpCheckbox, GpSelect, GpSwitch, GpTag, GpProgressBar } from 'gp-ui';
+import {
+  GpGrid,
+  GpGridWidget,
+  GpGridItem,
+  GpGridChangeEvent,
+  GpGridOptionsCloseEvent,
+  GpGridCompactType,
+  GpGridWidgetOptionsMode,
+  GpGridDeviceMode,
+  GpGridResponsiveLayoutDocument,
+  GpGridItemRule,
+  GpGridEngine
+} from 'gp-grid';
+import { GpButton, GpCheckbox, GpSelect, GpSwitch, GpSegmentedControl, GpSegmentedOption } from 'gp-ui';
 import { GpIcon } from 'gp-ui-icons';
 import { DocCode } from '../../shared/doc-code';
 import { DocApiTable, DocApiProperty } from '../../shared/doc-api-table';
@@ -22,26 +34,55 @@ export interface WidgetPayload {
 
 @Component({
   selector: 'app-grid-demo',
-  standalone: true,
-  imports: [FormsModule, GpGrid, GpGridWidget, GpButton, GpCheckbox, GpSelect, GpSwitch, GpIcon, DocCode, DocApiTable],
+  imports: [
+    FormsModule,
+    GpGrid,
+    GpGridWidget,
+    GpButton,
+    GpCheckbox,
+    GpSelect,
+    GpSwitch,
+    GpSegmentedControl,
+    GpIcon,
+    DocCode,
+    DocApiTable
+  ],
   templateUrl: './grid-demo.html',
   styleUrl: './grid-demo.scss'
 })
 export class GridDemo {
-  @ViewChild(GpGrid) public gridComponent?: GpGrid;
+  public gridComponent = viewChild(GpGrid);
 
   // --- GRID CONTROLS SIGNALS ---
   public columns = signal<number>(12);
   public rowHeight = signal<number>(85);
   public gap = signal<number>(16);
   public compactMode = signal<GpGridCompactType>('vertical');
+  public optionsMode = signal<GpGridWidgetOptionsMode>('modal');
+  public deviceMode = signal<GpGridDeviceMode>('desktop');
+  public responsiveLayouts = signal<GpGridResponsiveLayoutDocument | null>(null);
+  public alertRulesEnabled = signal<boolean>(false);
+  public respectDensity = signal<boolean>(true);
+  public importJsonDraft = signal<string>('');
   public showGridLines = signal<boolean>(true);
   public animateTransitions = signal<boolean>(true);
   public isReadonly = signal<boolean>(false);
   public activeTab = signal<'demo' | 'api'>('demo');
   public addMenuOpen = signal<boolean>(false);
   public showInspector = signal<boolean>(false);
-  public lastEventLog = signal<string>('Grid initialized with signals. Drag widgets to test realignment.');
+  public lastEventLog = signal<string>('Grid initialized. Switch between Desktop, Tablet & Mobile to author per-device layouts!');
+
+  public deviceModeOptions: GpSegmentedOption<GpGridDeviceMode>[] = [
+    { label: 'Desktop', value: 'desktop' },
+    { label: 'Tablet', value: 'tablet' },
+    { label: 'Mobile', value: 'mobile' },
+    { label: 'Auto', value: 'auto' }
+  ];
+
+  public optionsModeOptions = [
+    { label: 'Modal Dialog', value: 'modal' },
+    { label: 'Event Only', value: 'event' }
+  ];
 
   public columnOptions = [
     { label: '6 Cols', value: 6 },
@@ -166,7 +207,8 @@ export class GridDemo {
     ];
 
     this.widgets.set(defaultWidgets);
-    this.logEvent('Preset loaded with 5 sample widgets (including a locked anchor widget).');
+    this.responsiveLayouts.set(GpGridEngine.createResponsiveDocument(defaultWidgets));
+    this.logEvent('Preset loaded with 5 sample widgets (v3 multi-device layout ready).');
   }
 
   public clearAllWidgets(): void {
@@ -295,8 +337,9 @@ export class GridDemo {
         break;
     }
 
-    if (this.gridComponent) {
-      const added = this.gridComponent.addWidget(itemConfig as any, itemConfig.w || 4, itemConfig.h || 2);
+    const grid = this.gridComponent();
+    if (grid) {
+      const added = grid.addWidget(itemConfig as any, itemConfig.w || 4, itemConfig.h || 2);
       this.logEvent(`Added widget "${added.title}" at position (${added.x}, ${added.y}) [${added.w}x${added.h}].`);
     }
   }
@@ -306,6 +349,54 @@ export class GridDemo {
     const updated = this.widgets().map((it) => (it.id === item.id ? { ...it, locked: nextLocked } : it));
     this.widgets.set(updated);
     this.logEvent(`Widget "${item.title || item.id}" locked state changed to ${nextLocked}.`);
+  }
+
+  public updateItemTitle(item: GpGridItem, title: string): void {
+    const updated = this.widgets().map((it) => (it.id === item.id ? { ...it, title } : it));
+    this.widgets.set(updated);
+  }
+
+  public applySizePreset(item: GpGridItem, w: number, h: number): void {
+    const maxW = Math.min(this.columns(), Math.max(item.minW ?? 1, w));
+    const maxH = Math.max(item.minH ?? 1, h);
+    const clampedX = Math.max(0, Math.min(this.columns() - maxW, item.x));
+    const updated = this.widgets().map((it) => (it.id === item.id ? { ...it, x: clampedX, w: maxW, h: maxH } : it));
+    this.widgets.set(updated);
+    this.logEvent(`Resized "${item.title || item.id}" to ${maxW}×${maxH}.`);
+  }
+
+  public duplicateWidget(item: GpGridItem): void {
+    const grid = this.gridComponent();
+    if (!grid) {
+      return;
+    }
+    const copy = grid.addWidget(
+      {
+        ...item,
+        id: `${item.id}-copy-${Date.now().toString().slice(-3)}`,
+        title: `${item.title || item.id} (Copy)`,
+        locked: false,
+        fixed: false,
+        draggable: true,
+        resizable: true,
+        closeable: true
+      },
+      item.w,
+      item.h
+    );
+    this.logEvent(`Duplicated widget as "${copy.title}".`);
+  }
+
+  public undoGrid(): void {
+    if (this.gridComponent()?.undo()) {
+      this.logEvent('Undid last layout change.');
+    }
+  }
+
+  public redoGrid(): void {
+    if (this.gridComponent()?.redo()) {
+      this.logEvent('Redid layout change.');
+    }
   }
 
   public onItemMoved(e: GpGridChangeEvent): void {
@@ -324,10 +415,98 @@ export class GridDemo {
     this.logEvent(`Options button clicked for widget "${e.item.title || e.item.id}".`);
   }
 
+  public onOptionsClosed(e: GpGridOptionsCloseEvent): void {
+    const label = e.item?.title || e.item?.id || 'Widget';
+    this.logEvent(`Options modal closed for "${label}": ${e.summary}`);
+  }
+
   public compactGrid(): void {
-    this.gridComponent?.compact();
+    this.gridComponent()?.compact();
     this.logEvent('Grid compacted vertically.');
   }
+
+  public activeItemRules = computed<GpGridItemRule[]>(() => {
+    if (!this.alertRulesEnabled()) {
+      return [];
+    }
+    return [
+      {
+        id: 'demo-server-alert',
+        itemId: 'w-kpi-srv',
+        when: () => true,
+        apply: { badge: 'ALERT > 85%', badgeSeverity: 'danger' }
+      }
+    ];
+  });
+
+  public hiddenCountOnActiveDevice = computed<number>(() => {
+    const dev = this.gridComponent()?.activeDevice() || 'desktop';
+    const doc = this.responsiveLayouts();
+    if (!doc || !doc.layouts[dev]) {
+      return 0;
+    }
+    return doc.layouts[dev].filter((p) => p.hidden).length;
+  });
+
+  public toggleHideOnDevice(item: GpGridItem): void {
+    const dev = this.gridComponent()?.activeDevice() || 'desktop';
+    this.gridComponent()?.toggleWidgetVisibilityOnDevice(item.id, dev);
+    const hidden = this.gridComponent()?.isWidgetHiddenOnDevice(item.id, dev);
+    this.logEvent(`Widget "${item.title || item.id}" ${hidden ? 'hidden' : 'shown'} on "${dev}".`);
+  }
+
+  public showAllHiddenOnDevice(): void {
+    const dev = this.gridComponent()?.activeDevice() || 'desktop';
+    const doc = this.responsiveLayouts();
+    if (!doc || !doc.layouts[dev]) {
+      return;
+    }
+    for (const p of doc.layouts[dev]) {
+      if (p.hidden) {
+        this.gridComponent()?.toggleWidgetVisibilityOnDevice(p.id, dev);
+      }
+    }
+    this.logEvent(`Restored all hidden widgets on "${dev}".`);
+  }
+
+  public applyImportedJson(): void {
+    const raw = this.importJsonDraft().trim();
+    if (!raw) {
+      return;
+    }
+    const ok = this.gridComponent()?.importResponsiveLayout(raw);
+    if (ok) {
+      this.importJsonDraft.set('');
+      this.logEvent('Imported external layout JSON successfully (v3 multi-device applied).');
+    } else {
+      this.logEvent('Import failed: invalid layout JSON format.');
+    }
+  }
+
+  public onDeviceModeChange(mode: GpGridDeviceMode): void {
+    this.deviceMode.set(mode);
+    this.gridComponent()?.setDeviceMode(mode);
+    this.logEvent(`Switched authoring viewport to "${mode}".`);
+  }
+
+  public resetActiveDevice(): void {
+    const dev = this.gridComponent()?.activeDevice() || 'desktop';
+    this.gridComponent()?.resetDeviceLayout(dev);
+    this.logEvent(`Reset "${dev}" layout to auto-cascade from larger breakpoint.`);
+  }
+
+  public copyResponsiveJson(): void {
+    const json = this.formattedResponsiveJson();
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(json);
+    }
+    this.logEvent('Copied v3 multi-device layout JSON to clipboard (ready for external storage).');
+  }
+
+  public formattedResponsiveJson = computed(() => {
+    const doc = this.responsiveLayouts() ?? GpGridEngine.createResponsiveDocument(this.widgets());
+    return GpGridEngine.serializeResponsiveLayout(doc, true);
+  });
 
   public formattedJson = computed(() => {
     return JSON.stringify(
@@ -359,7 +538,6 @@ export class GridDemo {
 
   public usageCode = `@Component({
   selector: 'app-dashboard',
-  standalone: true,
   imports: [GpGrid, GpGridWidget],
   template: \`
     <gp-grid
@@ -449,7 +627,19 @@ export class Dashboard {
       name: 'showGridLines',
       type: 'input<boolean>',
       default: 'false',
-      description: 'Displays subtle column guide lines overlay.'
+      description: 'Displays aligned column and row guide cells overlay.'
+    },
+    {
+      name: 'optionsMode',
+      type: "input<'event' | 'modal'>",
+      default: "'event'",
+      description: 'Controls widget options UX: emit event only or open a gp-dialog modal.'
+    },
+    {
+      name: 'showLockButton',
+      type: 'input<boolean>',
+      default: 'false',
+      description: 'Renders an interactive lock/unlock toggle button in widget headers.'
     }
   ];
 
@@ -477,6 +667,12 @@ export class Dashboard {
       type: 'output<{ event: MouseEvent; item: GpGridItem }>',
       default: '-',
       description: 'Emitted when a widget options button is clicked.'
+    },
+    {
+      name: 'itemOptionsClose',
+      type: 'output<GpGridOptionsCloseEvent>',
+      default: '-',
+      description: 'Emitted when a widget options modal closes, including a diff of any changes made while open.'
     },
     {
       name: 'itemNavigate',

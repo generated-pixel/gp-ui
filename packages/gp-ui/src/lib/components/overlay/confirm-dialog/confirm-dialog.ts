@@ -11,7 +11,6 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-confirm-dialog',
-  standalone: true,
   imports: [GpIcon, GpDialog, GpButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

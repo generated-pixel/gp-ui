@@ -12,11 +12,11 @@ import {
 import { GpOverlayBase } from '../../../base/gp-overlay-base';
 import { GpIcon } from '../../../icons/icon';
 import { GpAppendToDirective } from '../../../overlay/append-to.directive';
+import { GpFocusTrapDirective } from '../../../overlay/focus-trap.directive';
 
 @Component({
   selector: 'gp-bottom-sheet',
-  standalone: true,
-  imports: [GpIcon, GpAppendToDirective],
+  imports: [GpIcon, GpAppendToDirective, GpFocusTrapDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './bottom-sheet.html',

@@ -2,7 +2,6 @@ import { Directive, ElementRef, Renderer2, effect, inject, input } from '@angula
 
 @Directive({
   selector: '[gpThemeScope]',
-  standalone: true
 })
 export class GpThemeScopeDirective {
   public themeName = input<string | undefined>(undefined, { alias: 'gpThemeScope' });

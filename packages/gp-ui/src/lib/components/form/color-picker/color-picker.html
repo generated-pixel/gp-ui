@@ -31,6 +31,7 @@
         [class.gp-color-picker-swatch-selected]="internalValue() === c"
         role="button"
         tabindex="0"
+        [attr.aria-pressed]="internalValue() === c"
         [attr.aria-label]="'Select color ' + c"
         (click)="selectColor(c)"
         (keydown.enter)="selectColor(c)"

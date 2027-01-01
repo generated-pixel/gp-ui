@@ -5,7 +5,6 @@ import { GpPanelBase } from '../../../base/gp-panel-base';
 
 @Component({
   selector: 'gp-fieldset',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

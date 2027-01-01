@@ -4,7 +4,7 @@
       <gp-tag [value]="'v' + version" severity="primary" [rounded]="true" />
       <gp-tag value="100% Angular Signals" severity="success" [rounded]="true" />
       <gp-tag value="Standalone Components" severity="info" [rounded]="true" />
-      <gp-tag value="6 Modular Packages" severity="contrast" [rounded]="true" />
+      <gp-tag value="6 Core Packages (+ v1.4 BI Preview)" severity="contrast" [rounded]="true" />
     </div>
     <h1 class="getting-started-page__hero-title">&#64;generatedpixel Suite</h1>
     <p class="getting-started-page__hero-subtitle">
@@ -16,7 +16,7 @@
 
     <div class="getting-started-page__hero-actions">
       <a routerLink="/component/button">
-        <gp-button label="Explore 80+ Components" icon="chevron-right" iconPos="right" severity="primary" size="lg" />
+        <gp-button label="Explore 93 Components" icon="chevron-right" iconPos="right" severity="primary" size="lg" />
       </a>
       <a href="#all-packages">
         <gp-button
@@ -89,8 +89,9 @@
           <div class="getting-started-page__bundle-badge">RECOMMENDED FOR ENTERPRISE</div>
           <h3 class="getting-started-page__bundle-title">Complete &#64;generatedpixel Suite</h3>
           <p class="getting-started-page__bundle-desc">
-            Installs all 6 packages: UI components, design tokens/theming, icon registry, business rules engine,
-            dashboard grid layout, and the utility CSS compiler.
+            Installs all 6 v1.3.0 GA packages: UI components, design tokens/theming, icon registry, business rules
+            engine, dashboard grid layout, and the utility CSS compiler. (<code>gp-analytics</code> BI suite arrives in
+            v1.4.0.)
           </p>
         </div>
         <doc-code [code]="fullSuiteCmd()" language="bash" />

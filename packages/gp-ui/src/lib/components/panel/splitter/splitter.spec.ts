@@ -3,7 +3,6 @@ import { GpSplitter, GpSplitterPanel } from './splitter';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpSplitter, GpSplitterPanel],
   template: `
     <gp-splitter layout="horizontal">

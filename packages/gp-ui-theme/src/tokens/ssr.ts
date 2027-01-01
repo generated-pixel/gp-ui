@@ -28,7 +28,7 @@ export function getThemeBootstrapScript(options: GpThemeBootstrapOptions = {}): 
     densityStorageKey = 'gp-theme-density'
   } = options;
 
-  const safe = (v: string) => JSON.stringify(v);
+  const safe = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-  return `(function(){try{var d=document.documentElement,s=localStorage;var t=s.getItem(${safe(themeStorageKey)})||${safe(defaultTheme)};var m=s.getItem(${safe(modeStorageKey)})||${safe(defaultMode)};var n=s.getItem(${safe(densityStorageKey)})||${safe(defaultDensity)};var dark=m==='dark'||m==='gp-dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-gp-theme',t);d.setAttribute('data-gp-mode',dark?'dark':'light');d.setAttribute('data-gp-density',n);d.classList.toggle('gp-dark',dark);d.classList.toggle('gp-light',!dark);}catch(e){}})();`;
+  return `(function(){try{var d=document.documentElement,s=localStorage;var t=s.getItem(${safe(themeStorageKey)})||${safe(defaultTheme)};var m=s.getItem(${safe(modeStorageKey)})||s.getItem('gp-theme-preference')||${safe(defaultMode)};var n=s.getItem(${safe(densityStorageKey)})||${safe(defaultDensity)};var dark=m==='dark'||m==='gp-dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-gp-theme',t);d.setAttribute('data-gp-mode',dark?'dark':'light');d.setAttribute('data-gp-density',n);d.classList.add('gp-theme-'+t);d.classList.toggle('gp-dark',dark);d.classList.toggle('gp-light',!dark);}catch(e){}})();`;
 }

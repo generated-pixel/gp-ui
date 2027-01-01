@@ -1,4 +1,13 @@
-<div class="gp-carousel" role="region" aria-roledescription="carousel" [attr.aria-label]="ariaLabel() || 'Carousel'">
+<div
+  class="gp-carousel"
+  role="region"
+  aria-roledescription="carousel"
+  [attr.aria-label]="ariaLabel() || 'Carousel'"
+  (mouseenter)="onHoverOrFocusPause()"
+  (mouseleave)="onHoverOrFocusResume()"
+  (focusin)="onHoverOrFocusPause()"
+  (focusout)="onHoverOrFocusResume()"
+>
   <div class="gp-carousel__content gp-carousel-content">
     <button
       type="button"
@@ -38,6 +47,17 @@
 
   @if (showIndicators() && value().length > 1) {
   <div class="gp-carousel__indicators gp-carousel-indicators">
+    @if (autoplayInterval() > 0) {
+    <button
+      type="button"
+      class="gp-carousel__nav-btn gp-carousel-autoplay-btn"
+      (click)="toggleAutoplay()"
+      [attr.aria-pressed]="paused()"
+      [attr.aria-label]="paused() ? 'Play carousel' : 'Pause carousel'"
+    >
+      <gp-icon [name]="paused() ? 'play' : 'pause'" size="0.9em" />
+    </button>
+    }
     @for (item of value(); track $index) {
     <button
       type="button"

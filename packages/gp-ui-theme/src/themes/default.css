@@ -1,11 +1,12 @@
 /* @generatedpixel/gp-ui-theme — Default (Indigo) (default) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
   :root,
+  :root[data-gp-theme='default'],
   [data-gp-theme='default'] {
     --gp-color-primary: light-dark(#4f46e5, #818cf8);
     --gp-color-primary-text: light-dark(#ffffff, #0f172a);
-    --gp-color-secondary: light-dark(#0ea5e9, #38bdf8);
+    --gp-color-secondary: light-dark(#0369a1, #38bdf8);
     --gp-color-secondary-text: light-dark(#ffffff, #082f49);
     --gp-color-bg: light-dark(#f8fafc, #0b0f19);
     --gp-color-surface: light-dark(#ffffff, #151c2c);
@@ -13,7 +14,7 @@
     --gp-color-surface-overlay: light-dark(#ffffff, #1e293b);
     --gp-color-text: light-dark(#1e293b, #f8fafc);
     --gp-color-text-secondary: light-dark(#475569, #cbd5e1);
-    --gp-color-text-muted: light-dark(#64748b, #94a3b8);
+    --gp-color-text-muted: light-dark(#526071, #94a3b8);
     --gp-color-border: light-dark(#e2e8f0, #2a3548);
     --gp-color-contrast: light-dark(#0f172a, #f8fafc);
     --gp-color-contrast-text: light-dark(#ffffff, #0f172a);

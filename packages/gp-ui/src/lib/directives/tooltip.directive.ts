@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, input, OnDestroy, inject } from '@angular/core';
+import { Directive, ElementRef, input, OnDestroy, inject } from '@angular/core';
 import { ZIndexService } from '../overlay/z-index.service';
 import { GpAppendToTarget } from '../overlay/append-to.interface';
 
@@ -6,7 +6,12 @@ export type GpTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 
 @Directive({
   selector: '[gpTooltip]',
-  standalone: true
+  host: {
+    '(mouseenter)': 'onMouseEnter()',
+    '(mouseleave)': 'onMouseLeave()',
+    '(focus)': 'onFocus()',
+    '(blur)': 'onBlur()'
+  }
 })
 export class GpTooltipDirective implements OnDestroy {
   private el = inject(ElementRef);
@@ -23,7 +28,6 @@ export class GpTooltipDirective implements OnDestroy {
   private showTimeout: any;
   private hideTimeout: any;
 
-  @HostListener('mouseenter')
   onMouseEnter(): void {
     if (this.tooltipDisabled() || !this.gpTooltip()) {
       return;
@@ -32,18 +36,15 @@ export class GpTooltipDirective implements OnDestroy {
     this.showTimeout = setTimeout(() => this.show(), this.showDelay());
   }
 
-  @HostListener('mouseleave')
   onMouseLeave(): void {
     clearTimeout(this.showTimeout);
     this.hideTimeout = setTimeout(() => this.hide(), this.hideDelay());
   }
 
-  @HostListener('focus')
   onFocus(): void {
     this.onMouseEnter();
   }
 
-  @HostListener('blur')
   onBlur(): void {
     this.onMouseLeave();
   }

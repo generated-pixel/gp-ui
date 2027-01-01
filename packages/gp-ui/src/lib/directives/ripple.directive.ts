@@ -1,9 +1,11 @@
-import { Directive, ElementRef, HostListener, input, inject, booleanAttribute } from '@angular/core';
+import { Directive, ElementRef, input, inject, booleanAttribute } from '@angular/core';
 import { GpConfig } from '../config/gp-config.service';
 
 @Directive({
   selector: '[gpRipple]',
-  standalone: true
+  host: {
+    '(click)': 'onClick($event)'
+  }
 })
 export class GpRippleDirective {
   private el = inject(ElementRef);
@@ -11,7 +13,6 @@ export class GpRippleDirective {
 
   public gpRipple = input<boolean, unknown>(true, { transform: booleanAttribute });
 
-  @HostListener('click', ['$event'])
   onClick(event: MouseEvent): void {
     if (!this.config.ripple() || !this.gpRipple()) {
       return;

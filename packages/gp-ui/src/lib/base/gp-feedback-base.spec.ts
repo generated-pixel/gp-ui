@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GpFeedbackBase } from './gp-feedback-base';
 
 @Component({
-  standalone: true,
   template: '<div>{{ severity() }} - {{ defaultIcon() }}</div>'
 })
 class TestFeedbackHost extends GpFeedbackBase {}

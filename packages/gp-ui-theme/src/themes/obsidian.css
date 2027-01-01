@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Obsidian (Crisp Monochrome) (obsidian) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='obsidian'],
   [data-gp-theme='obsidian'] {
     --gp-color-primary: light-dark(#18181b, #a78bfa);
     --gp-color-primary-text: light-dark(#ffffff, #09090b);

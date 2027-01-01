@@ -11,7 +11,7 @@ import {
   ChangeDetectorRef,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpCheckbox } from '../../form/checkbox/checkbox';
 import { GpInputText } from '../../form/input-text/input-text';
@@ -21,8 +21,7 @@ export type GpTreeSelectionMode = 'single' | 'multiple' | 'checkbox' | null;
 
 @Component({
   selector: 'gp-tree',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpCheckbox, GpInputText],
+  imports: [NgTemplateOutlet, GpIcon, GpCheckbox, GpInputText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './tree.html',

@@ -6,7 +6,6 @@ import { GpStack } from './stack/stack';
 import { GpBentoGrid, GpBentoItem } from './bento-grid/bento-grid';
 
 @Component({
-  standalone: true,
   imports: [GpContainer, GpRow, GpCol, GpStack, GpBentoGrid, GpBentoItem],
   template: `
     <gp-container maxWidth="lg" padding="lg">

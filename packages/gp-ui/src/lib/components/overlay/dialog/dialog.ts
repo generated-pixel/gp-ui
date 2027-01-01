@@ -7,7 +7,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-dialog',
-  standalone: true,
   imports: [GpIcon, GpFocusTrapDirective, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -1,10 +1,11 @@
 <div
   class="gp-grid-kpi-widget"
-  [class.gp-grid-kpi-widget--clickable]="!!effectiveRouterLink() || !!kpiClick"
+  [class.gp-grid-kpi-widget--clickable]="!!effectiveRouterLink() || !!normalizedData().onClick"
   (click)="onClick($event)"
   (keydown.enter)="onClick($event)"
-  tabindex="0"
-  role="region"
+  (keydown.space)="$event.preventDefault(); onClick($event)"
+  [attr.tabindex]="effectiveRouterLink() || normalizedData().onClick ? 0 : null"
+  [attr.role]="effectiveRouterLink() || normalizedData().onClick ? 'button' : 'region'"
   [attr.aria-label]="effectiveLabel()"
 >
   @if (isLoading()) {

@@ -10,10 +10,12 @@
 
 ## Key Features
 
-- **50+ High-Performance Components**: Form controls, Buttons, Data presentation, Trees, Navigation, Dialogs/Overlays, Panels, Feedback, and Media display.
-- **Utility-First CSS Engine (`@generatedpixel/gp-css`)**: Modern JIT utility scanner & compiler featuring direct `gp-theme` design token integration, glassmorphism (`glass`), glow effects (`glow`), state modifiers (`hover:`, `focus:`, `dark:`, responsive breakpoints), and `@gp-css` directives.
-- **Design-Token Theming Engine (`@generatedpixel/gp-ui-theme`)**: Full multi-theme architecture where every theme (Default, Ocean, Emerald, Sunset, Amethyst, Rose, Nord, Cyberpunk) includes both Light and Dark modes, CSS variables, runtime theme switching, and dynamic palette injection.
-- **Icon Infrastructure (`gp-ui-icons` & `<gp-icon>`)**: Lightweight, tree-shakeable SVG registry with 40+ built-in utility icons.
+- **93 High-Performance Components**: Form controls, Buttons, Data presentation (`<gp-table>` with virtual scroll), Trees, Navigation, Dialogs/Overlays, Panels, Layout primitives, Feedback, and Media display.
+- **Utility-First CSS Engine (`@generatedpixel/gp-css`)**: v2 JIT utility scanner & compiler featuring CSS-first `@theme`, `color-mix(in oklch, ...)`, `@container` & logical utilities, incremental caching, and PostCSS/Vite/esbuild/theme-manifest plugins.
+- **Design-Token Theming Engine (`@generatedpixel/gp-ui-theme`)**: CSS-first OKLCH & `light-dark()` delta theming (~1–2 KB per theme) with unified `@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities`, 5 core + 11 extended themes, SSR zero-FOUC bootstrap, and `@generatedpixel/components` token bridge.
+- **Icon Infrastructure (`@generatedpixel/gp-ui-icons` & `<gp-icon>`)**: Single-registry, reactive, SVG-sanitized icon system with 177 strictly typed (`GpIconName`) icons and opt-in minimal bundles via `provideGpIcons(..., { includeDefaults: false })`.
+- **Unified Functional Bootstrap (`provideGpUI()`)**: Configure theme, global config, i18n namespaces, icons, and RTL direction in one call alongside `GpOverlayStackService`, `GpPlatformService` (SSR), `GpLiveAnnouncerService`, and `@generatedpixel/gp-ui/testing` harnesses.
+- **BI, Reporting & Dashboards (`@generatedpixel/gp-analytics` & `@generatedpixel/gp-grid`)**: Multi-device dashboard studio (v3 JSON) and modular BI suite (semantic datasets, pivot grids, calculated measures).
 - **Internationalization (i18n) & Bidirectional RTL**: Configurable translation bundles, date/number formatting, and instant RTL layout support.
 - **Modern Angular Architecture**: Standalone components, `ChangeDetectionStrategy.OnPush`, Angular Signals, and typed Reactive Forms (`ControlValueAccessor`).
 - **Accessibility (a11y)**: Built-in WCAG 2.1 compliance, ARIA roles, and Focus Trap infrastructure.
@@ -31,14 +33,18 @@ npm install @generatedpixel/gp-ui @generatedpixel/gp-ui-theme @generatedpixel/gp
 
 Detailed package guides:
 
-- [`@generatedpixel/gp-ui`](packages/gp-ui/README.md): Enterprise Angular UI component framework with 50+ standalone components.
-- [`@generatedpixel/gp-grid`](packages/gp-grid/README.md): Reactive draggable/resizable grid and dashboard layout engine with collision resolution.
-- [`@generatedpixel/gp-rules`](packages/gp-rules/README.md): Dynamic, reactive Business Rules Engine and event automation for Angular and `gp-ui`.
-- [`@generatedpixel/gp-ui-theme`](packages/gp-ui-theme/README.md): Design token architecture, built-in themes (Light & Dark), runtime switching, and CSS variables.
-- [`@generatedpixel/gp-css`](packages/gp-css/README.md): Utility-first JIT CSS engine, `@gp-css` directives, utility scanner, and compiler.
-- [`@generatedpixel/gp-ui-icons`](packages/gp-ui-icons/README.md): Lightweight, tree-shakeable SVG icon system with 40+ built-in icons and `<gp-icon>`.
+- [`@generatedpixel/gp-ui`](packages/gp-ui/README.md): Enterprise Angular UI component framework with 93 standalone components (`./testing` and `./data` secondary entrypoints).
+- [`@generatedpixel/gp-grid`](packages/gp-grid/README.md): Multi-device reactive draggable/resizable grid and dashboard layout engine with v3 JSON persistence.
+- [`@generatedpixel/gp-rules`](packages/gp-rules/README.md): CSP-safe Business Rules Engine (`./core` headless entrypoint), Decision Tables, and schema-driven visual builder/inspector.
+- [`@generatedpixel/gp-analytics`](packages/gp-analytics/README.md) *(Coming in v1.4.0)*: Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on `gp-ui`, `gp-grid`, and `gp-rules`.
+- `@generatedpixel/gp-a11y` *(Planned for v1.4.0)*: First-party native Accessibility Widget & Suite (our token-driven, zero-overlay alternative to accessiBe) with one-click accessibility profiles, typography/spacing scaling, dyslexia mode, contrast palettes, reading guide, and persistent preferences.
+- [`@generatedpixel/gp-ui-theme`](packages/gp-ui-theme/README.md): CSS-first OKLCH delta theming, 16 built-in themes, SSR bootstrap, and `@generatedpixel/components` bridge.
+- [`@generatedpixel/gp-css`](packages/gp-css/README.md): Utility-first JIT CSS engine v2 with `@theme`, PostCSS/Vite/esbuild plugins, and incremental caching.
+- [`@generatedpixel/gp-ui-icons`](packages/gp-ui-icons/README.md): Single-registry SVG icon system with 177 typed icons (`GpIconName`) and `<gp-icon>`.
 
-> Note: `gp-analytics` and `@generatedpixel/gp-blocks` were deprecated and removed from the active workspace in v1.2.0 (full source history remains in git). `gp-analytics` is planned to return once its future direction is finalized.
+### Release Notes & Enterprise CI/CD Integration
+- See [docs/RELEASE_1.3.0.md](docs/RELEASE_1.3.0.md) for full **v1.3.0 Release Notes & 1.2.0 → 1.3.0 Migration Guide**.
+- See [docs/CICD_INTEGRATION.md](docs/CICD_INTEGRATION.md) for copy-pasteable **Azure Pipelines**, **Jenkins**, and **TeamCity** pipeline templates.
 
 ---
 
@@ -72,7 +78,7 @@ Import preset themes into your `styles.scss`:
 
 ```scss
 /* styles.scss */
-@import '@generatedpixel/gp-ui-theme/src/index.css';
+@import '@generatedpixel/gp-ui-theme/index.css';
 ```
 
 Or switch themes and modes in TypeScript at runtime:
@@ -133,12 +139,13 @@ export class MyView {
 ## Monorepo Packages
 
 ### Active Packages
-- **`@generatedpixel/gp-ui`**: Enterprise component library with 50+ standalone Angular components.
-- **`@generatedpixel/gp-grid`**: Signal-driven draggable/resizable grid and dashboard layout engine.
-- **`@generatedpixel/gp-rules`**: Dynamic, reactive Business Rules Engine with visual builder and inspector.
-- **`@generatedpixel/gp-ui-theme`**: Multi-theme tokens, CSS variables, and dynamic theme manager.
-- **`@generatedpixel/gp-css`**: Utility-first CSS engine & JIT compiler with native token bridge.
-- **`@generatedpixel/gp-ui-icons`**: Lightweight SVG icon registry and `<gp-icon>` component.
+- **`@generatedpixel/gp-ui`**: Enterprise component library with 93 standalone Angular components (`./testing` and `./data` secondary entrypoints).
+- **`@generatedpixel/gp-grid`**: Multi-device signal-driven draggable/resizable grid and dashboard layout engine.
+- **`@generatedpixel/gp-rules`**: CSP-safe Business Rules Engine (`./core` headless entrypoint), Decision Tables, and visual builder/inspector.
+- **`@generatedpixel/gp-analytics`**: Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite (`./core` headless engine).
+- **`@generatedpixel/gp-ui-theme`**: CSS-first OKLCH delta theming, 16 built-in themes, SSR bootstrap, and `@generatedpixel/components` bridge.
+- **`@generatedpixel/gp-css`**: Utility-first CSS engine v2 & JIT compiler with `@theme`, incremental caching, and PostCSS/Vite/esbuild plugins.
+- **`@generatedpixel/gp-ui-icons`**: Single-registry SVG icon system with 177 typed icons (`GpIconName`) and `<gp-icon>`.
 
 ---
 

@@ -4,14 +4,16 @@ import {
   ViewEncapsulation,
   signal,
   Type,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
-  Injector
+  Injector,
+  inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { GpBase } from '../../../base/gp-base';
 import { GpIcon } from '../../../icons/icon';
 import { GpFocusTrapDirective } from '../../../overlay/focus-trap.directive';
+import { GpOverlayStackService } from '../../../overlay/overlay-stack.service';
+import { ZIndexService } from '../../../overlay/z-index.service';
 import {
   GpDialogRef,
   GpDynamicDialogConfig,
@@ -22,34 +24,56 @@ import {
 
 @Component({
   selector: 'gp-dynamic-dialog',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpFocusTrapDirective],
+  imports: [GpIcon, GpFocusTrapDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './dynamic-dialog.html',
-  styleUrl: './dynamic-dialog.scss'
+  styleUrl: './dynamic-dialog.scss',
+  host: {
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpDynamicDialog extends GpBase {
-  @ViewChild('contentHost', { read: ViewContainerRef }) contentHost!: ViewContainerRef;
+  private overlayStack = inject(GpOverlayStackService);
+  private zIndexService = inject(ZIndexService);
+
+  public contentHost = viewChild('contentHost', { read: ViewContainerRef });
 
   public childComponentType!: Type<any>;
   public config!: GpDynamicDialogConfig;
   public dialogRef!: GpDialogRef;
 
   public maximized = signal<boolean>(false);
+  public zIndex = signal<number>(1050);
+
+  public override onInit(): void {
+    this.zIndex.set(this.zIndexService.get('modal'));
+    this.overlayStack.push(this.id(), () => this.close());
+  }
+
+  public override onDestroy(): void {
+    this.overlayStack.pop(this.id());
+  }
+
+  public onEscape(event?: Event): void {
+    if (this.config?.closable !== false && this.overlayStack.consumeEscape(this.id(), event)) {
+      this.close();
+    }
+  }
 
   override onAfterViewInit(): void {
-    if (this.childComponentType && this.contentHost) {
+    const host = this.contentHost();
+    if (this.childComponentType && host) {
       const customInjector = Injector.create({
         providers: [
           { provide: GP_DIALOG_CONFIG, useValue: this.config },
           { provide: GP_DIALOG_DATA, useValue: this.config.data },
           { provide: GP_DIALOG_REF, useValue: this.dialogRef }
         ],
-        parent: this.contentHost.injector
+        parent: host.injector
       });
 
-      this.contentHost.createComponent(this.childComponentType, {
+      host.createComponent(this.childComponentType, {
         injector: customInjector
       });
     }

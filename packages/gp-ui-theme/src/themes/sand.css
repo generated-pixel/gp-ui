@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Warm Sand (Editorial) (sand) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='sand'],
   [data-gp-theme='sand'] {
     --gp-color-primary: light-dark(#c2410c, #fb923c);
     --gp-color-primary-text: light-dark(#ffffff, #1c1917);

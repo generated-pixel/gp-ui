@@ -8,15 +8,14 @@ import {
   ChangeDetectorRef,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpColumn } from '../column/column';
 import { GpTreeNode } from '../../tree/tree-node/tree-node.interface';
 
 @Component({
   selector: 'gp-tree-table',
-  standalone: true,
-  imports: [CommonModule, GpIcon],
+  imports: [NgTemplateOutlet, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './tree-table.html',

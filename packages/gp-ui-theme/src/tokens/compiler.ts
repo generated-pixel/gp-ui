@@ -552,14 +552,13 @@ export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOpt
   const isDefault = theme.id === 'default' || theme.id === 'gp';
 
   const lightSelectors = isDefault
-    ? `:root,
+    ? `:root:not([data-gp-theme]),
 :root[data-gp-theme="default"],
 :root[data-gp-theme="gp"],
 [data-gp-theme="default"],
 [data-gp-theme="gp"],
 .gp-theme-default,
 .gp-theme-gp,
-.gp-light,
 [data-gp-theme="gp-light"]`
     : `:root[data-gp-theme="${theme.id}"],
 [data-gp-theme="${theme.id}"],
@@ -568,14 +567,13 @@ export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOpt
 .gp-theme-${theme.id}.gp-light`;
 
   const darkSelectors = isDefault
-    ? `:root[data-gp-mode="dark"],
+    ? `:root:not([data-gp-theme])[data-gp-mode="dark"],
 :root[data-gp-theme="default"][data-gp-mode="dark"],
 :root[data-gp-theme="gp"][data-gp-mode="dark"],
 [data-gp-theme="default"][data-gp-mode="dark"],
 [data-gp-theme="gp"][data-gp-mode="dark"],
 .gp-theme-default.gp-dark,
 .gp-theme-gp.gp-dark,
-.gp-dark,
 [data-gp-theme="gp-dark"]`
     : `:root[data-gp-theme="${theme.id}"][data-gp-mode="dark"],
 [data-gp-theme="${theme.id}"][data-gp-mode="dark"],
@@ -583,7 +581,7 @@ export function themeToCss(theme: GpThemeDefinition, options?: GpThemeCompileOpt
 [data-gp-theme="${theme.id}"].gp-dark`;
 
   const mediaSelectors = isDefault
-    ? `  :root:not([data-gp-mode="light"]):not([data-gp-theme="gp-light"]),
+    ? `  :root:not([data-gp-theme]):not([data-gp-mode="light"]):not([data-gp-theme="gp-light"]),
   :root[data-gp-theme="default"]:not([data-gp-mode="light"]),
   :root[data-gp-theme="gp"]:not([data-gp-mode="light"]),
   [data-gp-theme="default"]:not([data-gp-mode="light"]),
@@ -667,7 +665,7 @@ ${densityAndMotionBlock}`;
 `;
 
   if (options?.useLayer) {
-    const layerName = options.layerName || 'gp-theme';
+    const layerName = options.layerName || 'gp.theme';
     return `${header}@layer ${layerName} {\n${cssBody}\n}\n`;
   }
 
@@ -844,7 +842,6 @@ import { ${varName} } from './custom-theme';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   template: '<router-outlet></router-outlet>'
 })
 export class App implements OnInit {

@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Slate Corporate (slate) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='slate'],
   [data-gp-theme='slate'] {
     --gp-color-primary: light-dark(#1d4ed8, #60a5fa);
     --gp-color-primary-text: light-dark(#ffffff, #0f172a);

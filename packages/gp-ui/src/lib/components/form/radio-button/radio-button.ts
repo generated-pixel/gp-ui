@@ -7,7 +7,6 @@ import { GpCheckableBase } from '../../../base/gp-checkable-base';
 
 @Component({
   selector: 'gp-radio-button',
-  standalone: true,
   imports: [GpRippleDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

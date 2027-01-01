@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, forwardRef } from '@angular/core';
+import { Component, input, effect, ChangeDetectionStrategy, ViewEncapsulation, forwardRef } from '@angular/core';
 
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { UniqueId } from '../../../utils/unique-id';
@@ -6,7 +6,6 @@ import { GpCheckableBase } from '../../../base/gp-checkable-base';
 
 @Component({
   selector: 'gp-switch',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -26,6 +25,12 @@ export class GpSwitch extends GpCheckableBase implements ControlValueAccessor {
   constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_switch_'));
+    effect(() => {
+      const val = this.valueInput();
+      if (this.binary() && val !== null && val !== undefined) {
+        this.checked.set(!!val);
+      }
+    });
   }
 
   public toggle(event: Event): void {

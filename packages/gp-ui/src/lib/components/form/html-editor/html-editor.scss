@@ -135,6 +135,11 @@
           &:hover:not(:disabled) {
               border-color: var(--gp-color-primary, #6366f1);
           }
+
+          &:focus-visible {
+              border-color: var(--gp-color-primary, #6366f1);
+              box-shadow: var(--gp-focus-ring);
+          }
       }
 
       /* Color Dropdowns */

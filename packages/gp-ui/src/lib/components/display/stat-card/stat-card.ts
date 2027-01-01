@@ -1,5 +1,4 @@
 import { Component, computed, input, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpBadge } from '../../feedback/badge/badge';
 import { GpProgressBar } from '../../feedback/progress-bar/progress-bar';
@@ -7,8 +6,7 @@ import { GpStatTrendDirection } from './stat-card.interface';
 
 @Component({
   selector: 'gp-stat-card',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpBadge, GpProgressBar],
+  imports: [GpIcon, GpBadge, GpProgressBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './stat-card.html',

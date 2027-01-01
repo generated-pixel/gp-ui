@@ -3,7 +3,6 @@ import { GpHotkeyService, GpHotkeyOptions } from '../services/hotkey.service';
 
 @Directive({
   selector: '[gpHotkey]',
-  standalone: true
 })
 export class GpHotkeyDirective implements OnInit, OnDestroy {
   public keys = input<string>('', { alias: 'gpHotkey' });

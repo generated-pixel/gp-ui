@@ -5,7 +5,6 @@ export type GpSkeletonShape = 'rectangle' | 'circle';
 
 @Component({
   selector: 'gp-skeleton',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

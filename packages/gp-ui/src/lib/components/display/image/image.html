@@ -9,6 +9,7 @@
 
   @if (preview()) {
   <div
+    #previewTrigger
     class="gp-image-preview-mask"
     (click)="showPreview()"
     (keydown.enter)="showPreview()"
@@ -24,6 +25,7 @@
     class="gp-image__mask gp-image-mask"
     role="dialog"
     aria-modal="true"
+    [gpFocusTrap]="previewVisible()"
     [attr.aria-label]="translationService.get('aria')?.preview || 'Image Preview'"
     [style.z-index]="zIndex()"
     (click)="hidePreview()"

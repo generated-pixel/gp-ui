@@ -15,7 +15,6 @@ type PackageFilter = 'all' | UpcomingPackage;
 
 @Component({
   selector: 'app-whats-coming-page',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule, GpButton, GpTag, GpSegmentedControl, GpIcon, DocCode],
   templateUrl: './whats-coming.html',
@@ -38,6 +37,8 @@ export class WhatsComingPage {
     { label: 'gp-ui-theme', value: 'gp-ui-theme' },
     { label: 'gp-css', value: 'gp-css' },
     { label: 'gp-ui', value: 'gp-ui' },
+    { label: 'gp-grid', value: 'gp-grid' },
+    { label: 'gp-rules', value: 'gp-rules' },
     { label: 'Ecosystem', value: 'ecosystem' }
   ];
 

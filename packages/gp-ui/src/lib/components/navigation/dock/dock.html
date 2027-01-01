@@ -10,6 +10,9 @@
         [gpTooltip]="item.label || ''"
         [tooltipPosition]="dockPosition() === 'bottom' ? 'top' : 'bottom'"
         (click)="onItemClick(item, $event)"
+        (keydown.enter)="onItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); onItemClick(item, $event)"
+        tabindex="0"
         role="button"
       >
         @if (item.icon) {

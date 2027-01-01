@@ -5,7 +5,6 @@ import { GpMenuItem } from '../../button/split-button/split-button';
 import { provideRouter } from '@angular/router';
 
 @Component({
-  standalone: true,
   imports: [GpContextMenu],
   template: ' <gp-context-menu [model]="items" #cm /> '
 })

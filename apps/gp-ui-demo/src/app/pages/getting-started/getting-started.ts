@@ -1,5 +1,4 @@
 import { Component, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { GpButton, GpTag, GpIcon, GP_UI_VERSION } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
@@ -18,8 +17,7 @@ interface GpPackageItem {
 
 @Component({
   selector: 'app-getting-started',
-  standalone: true,
-  imports: [CommonModule, RouterModule, GpButton, GpTag, GpIcon, DocCode],
+  imports: [RouterModule, GpButton, GpTag, GpIcon, DocCode],
   templateUrl: './getting-started.html',
   styleUrl: './getting-started.scss'
 })
@@ -72,73 +70,85 @@ export class GettingStarted {
       name: 'Core UI Components',
       npmName: '@generatedpixel/gp-ui',
       description:
-        '80+ enterprise-grade standalone Angular 19+ UI components built 100% with native Signals (input, output, model). Includes buttons, form controls, tables, trees, dialogs, drawers, and menus.',
+        '93 enterprise-grade standalone Angular 22.3 UI components built 100% with native Signals, provideGpUI() bootstrap, GpPlatformService (SSR), GpOverlayStackService, and secondary /testing & /data entrypoints.',
       category: 'UI Library',
       icon: 'layers',
       isDev: false,
       demoRoute: '/component/button',
-      demoLabel: 'Browse 80+ Components',
-      tags: ['80+ Components', '100% Signals', 'OnPush Default', 'Zero 3rd-Party Deps']
+      demoLabel: 'Browse 93 Components',
+      tags: ['93 Components', '100% Signals', 'SSR Safe', 'Testing Harnesses']
     },
     {
       name: 'Design Tokens & Theming',
       npmName: '@generatedpixel/gp-ui-theme',
       description:
-        'System-wide CSS variables, 8 preset palettes (Default, Ocean, Emerald, Sunset, Amethyst, Rose, Nord, Cyberpunk), dark/light modes, WCAG AAA high-contrast modes, and runtime GpThemeManager.',
+        'CSS-first OKLCH & light-dark() delta theming (~1–2 KB/theme) with 5 core + 11 extended presets, unified @layer gp.* cascade, SSR zero-FOUC bootstrap, and @generatedpixel/components bridge.',
       category: 'Design System',
       icon: 'palette',
       isDev: false,
       demoRoute: '/theming',
       demoLabel: 'Theming Studio',
-      tags: ['8 Color Palettes', 'CSS Variables', 'Light & Dark', 'WCAG AAA']
+      tags: ['16 Delta Themes', 'OKLCH & light-dark()', 'Zero-FOUC SSR', 'WCAG AAA']
     },
     {
       name: 'High-Performance Utility CSS Engine',
       npmName: '@generatedpixel/gp-css',
       description:
-        'Zero-runtime utility CSS engine and compiler CLI with atomic rule generation, sub-15ms project scanning, @gp-css directives, and design token integration.',
+        'Zero-runtime utility CSS engine v2 with @theme, color-mix(), @container, incremental file caching, and PostCSS/Vite/esbuild/theme-manifest plugins.',
       category: 'Build Tool',
       icon: 'code',
       isDev: true,
       demoRoute: '/gp-css',
       demoLabel: 'gp-css Documentation',
-      tags: ['Zero Runtime', 'CLI Compiler', 'Sub-15ms Scans', 'Token Integration']
+      tags: ['v2 @theme', 'PostCSS / Vite / esbuild', 'Incremental Cache', 'Token Sync']
     },
     {
       name: 'Vector Icon Registry',
       npmName: '@generatedpixel/gp-ui-icons',
       description:
-        'Lightweight, tree-shakeable SVG icon collection and registry system. Includes GpIcon with automatic size scaling, semantic color inheritance, and dynamic SVG sprite loading.',
+        'Single-registry, reactive, SVG-sanitized icon system with 177 strictly typed (GpIconName) icons and opt-in minimal bundles via provideGpIcons(..., { includeDefaults: false }).',
       category: 'Icons',
       icon: 'sparkles',
       isDev: false,
       demoRoute: '/component/icon',
       demoLabel: 'Icon Components',
-      tags: ['500+ Vector Icons', 'SVG Registry', 'Tree-Shakeable', 'Auto Sizing']
+      tags: ['177 Typed Icons', 'Single Registry', 'SVG Sanitized', 'Minimal Bundles']
     },
     {
       name: 'Dynamic Business Rules Engine',
       npmName: '@generatedpixel/gp-rules',
       description:
-        'Declarative reactive business logic and validation rules engine. Triggers actions on keypress (with configurable debounce), blur, change, or button clicks with formula calculations and simulator.',
+        'CSP-safe reactive business logic engine with headless /core entrypoint, topological dependsOn execution, LRU token cache, Decision Tables, gp-ui bridges, and schema-driven Rule Builder.',
       category: 'Logic Engine',
       icon: 'sliders',
       isDev: false,
       demoRoute: '/rules',
       demoLabel: 'Rules Engine & Simulator',
-      tags: ['Debounced Keypress', 'Formula Eval', 'Field Comparison', 'Dry-Run Simulator']
+      tags: ['Headless /core', 'Decision Tables', 'Schema Builder', 'gp-ui Bridges']
     },
     {
       name: 'Dashboard Grid & Widgets',
       npmName: '@generatedpixel/gp-grid',
       description:
-        'Interactive drag-and-drop dashboard grid layout manager. Features responsive column snapping, resizable widgets, serialized layout persistence, and widget data resolvers.',
+        'Multi-device (Desktop/Tablet/Mobile) drag-and-drop dashboard studio with v3 JSON persistence, widget catalog, coarse-pointer touch resizing, and diff-aware modal options.',
       category: 'Layout & Data',
       icon: 'grid',
       isDev: false,
       demoRoute: '/grid',
       demoLabel: 'Dashboard Grid Demo',
-      tags: ['Drag & Drop', 'Resizable Widgets', 'State Persistence', 'Responsive Snapping']
+      tags: ['Multi-Device v3', 'Widget Catalog', 'Touch Resizing', 'External Persistence']
+    },
+    {
+      name: 'BI, Reporting & Analytics (v1.4.0 Preview)',
+      npmName: '@generatedpixel/gp-analytics',
+      description:
+        'Modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules (releasing in v1.4.0; live preview available now).',
+      category: 'Coming in v1.4.0',
+      icon: 'bar-chart',
+      isDev: false,
+      demoRoute: '/analytics',
+      demoLabel: 'Try v1.4.0 Preview',
+      tags: ['Coming in v1.4.0', 'Pivot Grid', 'Semantic Datasets', 'Formula Measures']
     }
   ];
 
@@ -147,7 +157,6 @@ import { GpInputText, GpButton, GpSelect } from '@generatedpixel/gp-ui';
 
 @Component({
   selector: 'app-user-profile',
-  standalone: true,
   imports: [GpInputText, GpButton, GpSelect],
   template: \`
     <!-- Two-way Signal Model Binding -->
@@ -194,7 +203,6 @@ import { GpButton, GpInputText, GpTable } from '@generatedpixel/gp-ui';
 
 @Component({
   selector: 'app-my-view',
-  standalone: true,
   imports: [GpButton, GpInputText, GpTable],
   template: \`
     <gp-button label="Save Changes" severity="primary" (onClickEvent)="onSave()" />

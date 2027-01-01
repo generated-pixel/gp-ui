@@ -3,7 +3,6 @@ import { GpPanel } from './panel';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpPanel],
   template: `
     <gp-panel header="System Status" [toggleable]="true">

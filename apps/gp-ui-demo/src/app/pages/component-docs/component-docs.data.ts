@@ -905,22 +905,52 @@ export const componentDocs: ComponentDocDefinition[] = [
         description: 'Enables interactive click-to-sort column ordering.'
       },
       {
+        name: 'sortBy',
+        type: 'input<(row: any) => string | number | boolean | Date | null | undefined>',
+        default: 'undefined',
+        description: 'Optional custom value extractor for sorting complex or formatted cell values.'
+      },
+      {
         name: 'filterable',
         type: 'input<boolean>',
         default: 'false',
-        description: 'Enables filtering inputs inside the column header.'
+        description: 'Renders a per-column filter input inside the table header filter row.'
       },
       {
         name: 'filterMatchMode',
         type: 'input<string>',
         default: "'contains'",
-        description: 'Comparison matching mode (contains, startsWith, equals).'
+        description: 'Comparison matching mode (contains, startsWith, endsWith, equals, gt, lt).'
+      },
+      {
+        name: 'filterPlaceholder',
+        type: 'input<string>',
+        default: "'Filter...'",
+        description: 'Placeholder text for the per-column filter input.'
       },
       {
         name: 'width',
         type: 'input<string>',
         default: "''",
         description: 'Explicit CSS column width (e.g. 200px or 25%).'
+      },
+      {
+        name: 'sizeMode',
+        type: "input<'auto' | 'compact' | 'fit' | 'fill' | 'fixed'>",
+        default: "'auto'",
+        description: "Content sizing strategy: 'compact' shrinks checkboxes/switches/icons, 'fit' measures content, 'fill' absorbs remaining width."
+      },
+      {
+        name: 'minWidth',
+        type: 'input<string>',
+        default: "''",
+        description: 'Minimum column width constraint (e.g. 52px) during auto-sizing and manual resizing.'
+      },
+      {
+        name: 'maxWidth',
+        type: 'input<string>',
+        default: "''",
+        description: 'Maximum column width constraint (e.g. 420px) during auto-sizing and manual resizing.'
       },
       {
         name: 'frozen',
@@ -1957,11 +1987,48 @@ export const componentDocs: ComponentDocDefinition[] = [
     name: 'Table',
     category: 'Data Presentation',
     icon: 'bars',
-    description: 'Structured table with sorting, pagination, and custom columns.',
+    description:
+      'High-performance editable data grid with built-in virtual scrolling, per-column filtering, custom sorting, inline input/button cells, frozen columns, and CSV/JSON export.',
     importStatement: "import { GpTable, GpColumn } from '@generatedpixel/gp-ui';",
     exampleCode:
-      '<gp-table [value]="rows">\n  <gp-column field="name" header="Name" />\n  <gp-column field="status" header="Status" />\n</gp-table>',
+      '<gp-table [value]="rows" dataKey="id" [virtualScroll]="true" [virtualRowHeight]="56" scrollHeight="400px">\n  <gp-column field="name" header="Project" [sortable]="true" [filterable]="true">\n    <ng-template #body let-row>\n      <gp-input-text [(ngModel)]="row.name" />\n    </ng-template>\n  </gp-column>\n  <gp-column header="Actions" [frozen]="\'right\'">\n    <ng-template #body let-row>\n      <gp-split-button label="Save" [model]="rowActions(row)" size="sm" />\n    </ng-template>\n  </gp-column>\n</gp-table>',
     properties: [
+      {
+        name: 'virtualScroll',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Enables DOM virtual scrolling for smoothly rendering 10,000+ editable rows.'
+      },
+      {
+        name: 'virtualRowHeight',
+        type: 'input<number>',
+        default: '48',
+        description: 'Row height in pixels used to compute virtual scroll viewport windows.'
+      },
+      {
+        name: 'virtualOverscan',
+        type: 'input<number>',
+        default: '6',
+        description: 'Extra buffer rows rendered above and below the visible viewport.'
+      },
+      {
+        name: 'autoSizeColumns',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Automatically computes optimal column widths from header text, sampled row values, and control types (shrinking checkbox/switch columns).'
+      },
+      {
+        name: 'autoSizeStrategy',
+        type: "input<'fit' | 'content'>",
+        default: "'fit'",
+        description: "'fit' reserves widths for compact/fixed/frozen/action columns first and flexes remaining columns to fit the container; 'content' sizes each column independently."
+      },
+      {
+        name: 'resizableColumns',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Enables drag-to-resize column header dividers and double-click to auto-fit individual columns.'
+      },
       {
         name: 'stripedRows',
         type: 'input<boolean>',
@@ -2247,7 +2314,7 @@ export const componentDocs: ComponentDocDefinition[] = [
     description: 'Animated floating label container that moves smoothly when child input receives focus or has value.',
     importStatement: "import { GpFloatLabel } from '@generatedpixel/gp-ui';",
     exampleCode:
-      '<gp-float-label variant="on">\n  <input id="email" gpInputText placeholder=" " />\n  <label for="email">Email Address</label>\n</gp-float-label>',
+      '<gp-float-label variant="on" for="email" text="Email Address" [required]="true" helpText="Work email">\n  <input id="email" gpInputText placeholder=" " />\n</gp-float-label>',
     properties: [
       {
         name: 'variant',
@@ -2261,6 +2328,61 @@ export const componentDocs: ComponentDocDefinition[] = [
         type: 'input<boolean>',
         default: 'false',
         description: 'Forces the label to stay permanently floated in the active position.'
+      },
+      {
+        name: 'for',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Target input ID bound to the built-in label element.'
+      },
+      {
+        name: 'text',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Built-in label text rendered via gp-label (optional when projecting a custom <label>).'
+      },
+      {
+        name: 'icon',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Leading icon name rendered inside the label.'
+      },
+      {
+        name: 'required',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Whether to display a required asterisk marker.'
+      },
+      {
+        name: 'optional',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Whether to display an optional badge marker.'
+      },
+      {
+        name: 'optionalText',
+        type: 'input<string>',
+        default: "'(optional)'",
+        description: 'Custom optional text indicator.'
+      },
+      { name: 'size', type: "input<'sm' | 'md' | 'lg'>", default: "'md'", description: 'Label and input scale.' },
+      {
+        name: 'severity',
+        type: "input<'default' | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'danger'>",
+        default: "'default'",
+        description: 'Color severity state.'
+      },
+      {
+        name: 'helpText',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Tooltip help text shown when hovering over the info icon.'
+      },
+      {
+        name: 'disabled',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Disabled presentation state.'
       }
     ]
   },
@@ -2272,15 +2394,136 @@ export const componentDocs: ComponentDocDefinition[] = [
     description: 'Embedded top-left inset label container with integrated input padding and focus accent color shifts.',
     importStatement: "import { GpInsetLabel } from '@generatedpixel/gp-ui';",
     exampleCode:
-      '<gp-inset-label>\n  <label for="firstname">First Name</label>\n  <input id="firstname" gpInputText placeholder="Jane" />\n</gp-inset-label>',
+      '<gp-inset-label for="firstname" text="First Name" [required]="true">\n  <input id="firstname" gpInputText placeholder="Jane" />\n</gp-inset-label>',
     properties: [
+      {
+        name: 'for',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Target input ID bound to the built-in label element.'
+      },
+      {
+        name: 'text',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Built-in label text rendered via gp-label (optional when projecting a custom <label>).'
+      },
+      {
+        name: 'icon',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Leading icon name rendered inside the label.'
+      },
+      {
+        name: 'required',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Whether to display a required asterisk marker.'
+      },
+      {
+        name: 'optional',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Whether to display an optional badge marker.'
+      },
+      {
+        name: 'optionalText',
+        type: 'input<string>',
+        default: "'(optional)'",
+        description: 'Custom optional text indicator.'
+      },
       {
         name: 'size',
         type: "input<'sm' | 'md' | 'lg'>",
         default: "'md'",
         description: 'Inset container scale and padding dimensions.'
       },
+      {
+        name: 'severity',
+        type: "input<'default' | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'danger'>",
+        default: "'default'",
+        description: 'Color severity state.'
+      },
+      {
+        name: 'helpText',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Tooltip help text shown when hovering over the info icon.'
+      },
       { name: 'disabled', type: 'input<boolean>', default: 'false', description: 'Disabled presentation state.' }
+    ]
+  },
+  {
+    slug: 'form-error',
+    name: 'Form Error',
+    category: 'Form Controls',
+    icon: 'alert-circle',
+    description:
+      'Standalone validation error control that attaches to any native input or gp-ui component (via wrapper, [target], for, or [control]), automatically validates empty required fields on blur, and supports below, inline, and tooltip placements.',
+    importStatement: "import { GpFormError } from '@generatedpixel/gp-ui';",
+    exampleCode:
+      '<gp-form-error placement="inline" [required]="true" requiredMessage="Email is required">\n  <input gpInputText placeholder="Work email..." />\n</gp-form-error>',
+    properties: [
+      {
+        name: 'control',
+        type: 'input<GpEditableBase | undefined>',
+        default: 'undefined',
+        description: 'Reference to a GpEditableBase control instance to automatically display its validation errors.'
+      },
+      {
+        name: 'target',
+        type: 'input<HTMLElement | undefined>',
+        default: 'undefined',
+        description: 'Native input/textarea/select or wrapper element to attach blur required validation to.'
+      },
+      {
+        name: 'for',
+        type: 'input<string | undefined>',
+        default: 'undefined',
+        description: 'Element ID of a native control to attach blur required validation to.'
+      },
+      {
+        name: 'placement',
+        type: "input<'below' | 'inline' | 'tooltip'>",
+        default: "'below'",
+        description: 'Where to render the error relative to the field: below, inline beside it, or as an icon popover.'
+      },
+      {
+        name: 'required',
+        type: 'input<boolean>',
+        default: 'false',
+        description: 'Treat the attached/wrapped field as required on blur (also auto-detected from HTML required or control.required).'
+      },
+      {
+        name: 'requiredMessage',
+        type: 'input<string>',
+        default: "'This field is required'",
+        description: 'Error message shown when a required field is left empty on blur.'
+      },
+      {
+        name: 'validateOnBlur',
+        type: 'input<boolean>',
+        default: 'true',
+        description: 'Automatically validate empty required fields when focus leaves the field.'
+      },
+      {
+        name: 'errors',
+        type: 'input<GpValidationError[] | string[] | null | undefined>',
+        default: 'undefined',
+        description: 'Explicit array of error messages or validation error objects to display.'
+      },
+      {
+        name: 'message',
+        type: 'input<string | null | undefined>',
+        default: 'undefined',
+        description: 'Single error message string override to display.'
+      },
+      {
+        name: 'showFirstOnly',
+        type: 'input<boolean>',
+        default: 'true',
+        description: 'Whether to show only the first error message or list all active errors.'
+      }
     ]
   },
   {
@@ -2876,6 +3119,24 @@ export const componentDocs: ComponentDocDefinition[] = [
         description: 'Semantic theme color.'
       },
       { name: 'showEndDot', type: 'input<boolean>', default: 'true', description: 'Highlight the final point.' }
+    ]
+  },
+  {
+    slug: 'easter-egg',
+    name: 'Easter Egg (Gemma)',
+    category: 'Display',
+    icon: 'sparkles',
+    description:
+      'Meet Gemma — our playful roaming pixel-cat companion who walks, naps, gets zoomies, chases the cursor, and stays still while shooting Pride & Trans rainbows when petted. Activates via secretWord ("meow"), Konami code, or [(active)].',
+    importStatement: "import { GpEasterEgg } from '@generatedpixel/gp-ui';",
+    exampleCode: '<gp-easter-egg spriteSrc="/gp-cat.png" secretWord="meow" [(active)]="catActive" />',
+    properties: [
+      { name: 'active', type: 'model<boolean>', default: 'false', description: 'Two-way binding controlling whether the cat is roaming.' },
+      { name: 'spriteSrc', type: 'input<string>', default: "''", description: 'Optional custom sprite URL (defaults to built-in crisp pixel-art SVG).' },
+      { name: 'secretWord', type: 'input<string>', default: "'meow'", description: 'Case-insensitive word typed outside inputs to summon the cat.' },
+      { name: 'konamiCode', type: 'input<boolean>', default: 'true', description: 'Enable Konami code (↑↑↓↓←→←→BA) toggle.' },
+      { name: 'chaseCursor', type: 'input<boolean>', default: 'true', description: 'Allow the cat to playfully stalk and pounce toward the cursor.' },
+      { name: 'catSize', type: 'input<number>', default: '64', description: 'Sprite dimensions in pixels.' }
     ]
   },
   {

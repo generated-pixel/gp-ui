@@ -5,7 +5,6 @@ import { GpSelect, GpSelectItem } from '../components/form/select/select';
 import { GpCheckbox } from '../components/form/checkbox/checkbox';
 
 @Component({
-  standalone: true,
   imports: [GpInputText, GpSelect, GpCheckbox],
   template: `
     <gp-input-text

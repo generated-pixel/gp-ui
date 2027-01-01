@@ -1,6 +1,6 @@
 import { GpBase } from '../../../base/gp-base';
 import { Component, input, contentChild, TemplateRef, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 
 export interface GpTimelineEvent {
@@ -14,8 +14,7 @@ export interface GpTimelineEvent {
 
 @Component({
   selector: 'gp-timeline',
-  standalone: true,
-  imports: [CommonModule, GpIcon],
+  imports: [NgTemplateOutlet, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './timeline.html',

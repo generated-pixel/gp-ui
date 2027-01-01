@@ -1,4 +1,4 @@
-import { Directive, input, output, signal, computed, ElementRef, HostListener, inject } from '@angular/core';
+import { Directive, input, output, signal, computed, ElementRef, inject } from '@angular/core';
 import { GpEditableBase } from './gp-editable-base';
 import { GpAppendToTarget } from '../overlay/append-to.interface';
 import { UniqueId } from '../utils/unique-id';
@@ -18,7 +18,12 @@ export type GpSelectVariant = 'outlined' | 'filled';
  * Base class for all select, dropdown, and listbox form components (Select, MultiSelect, Listbox, CascadeSelect, TreeSelect).
  * Provides option normalization, search/filtering, overlay management, outside-click dismissal, and keyboard accessibility.
  */
-@Directive()
+@Directive({
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
+})
 export abstract class GpSelectBase<T = any> extends GpEditableBase<T> {
   public selectHostEl = inject(ElementRef);
 
@@ -99,7 +104,6 @@ export abstract class GpSelectBase<T = any> extends GpEditableBase<T> {
   public overlayVisible = signal<boolean>(false);
   public filterText = signal<string>('');
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (
       this.overlayVisible() &&
@@ -110,7 +114,6 @@ export abstract class GpSelectBase<T = any> extends GpEditableBase<T> {
     }
   }
 
-  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.overlayVisible()) {
       this.hideOverlay();

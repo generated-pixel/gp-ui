@@ -1534,11 +1534,20 @@ export const warmSandTheme: GpThemeDefinition = extendTheme({
   }
 });
 
+export const highContrastTheme: GpThemeDefinition = {
+  ...highContrastLightTheme,
+  id: 'high-contrast',
+  name: 'High Contrast (WCAG AAA)',
+  description: 'Maximum accessibility contrast theme meeting WCAG AAA guidelines in both light and dark modes.',
+  dark: highContrastDarkTheme.dark
+};
+
 export const builtInThemes: GpThemeDefinition[] = [
   defaultTheme,
   prismTheme,
   prideTheme,
   obsidianTheme,
+  highContrastTheme,
   slateCorporateTheme,
   warmSandTheme,
   oceanTheme,

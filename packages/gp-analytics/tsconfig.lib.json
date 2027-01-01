@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/lib",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "paths": {
+      "@generatedpixel/gp-ui": ["dist/packages/gp-ui/types/generatedpixel-gp-ui.d.ts", "dist/packages/gp-ui"],
+      "@generatedpixel/gp-ui-icons": [
+        "dist/packages/gp-ui-icons/types/generatedpixel-gp-ui-icons.d.ts",
+        "dist/packages/gp-ui-icons"
+      ],
+      "@generatedpixel/gp-grid": ["dist/packages/gp-grid/types/generatedpixel-gp-grid.d.ts", "dist/packages/gp-grid"],
+      "@generatedpixel/gp-rules": ["dist/packages/gp-rules/types/generatedpixel-gp-rules.d.ts", "dist/packages/gp-rules"],
+      "@generatedpixel/gp-rules/core": [
+        "dist/packages/gp-rules/types/generatedpixel-gp-rules-core.d.ts",
+        "dist/packages/gp-rules/core"
+      ]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

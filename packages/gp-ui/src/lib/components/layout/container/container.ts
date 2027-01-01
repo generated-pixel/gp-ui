@@ -24,7 +24,6 @@ const PADDING_MAP: Record<string, string> = {
 
 @Component({
   selector: 'gp-container',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',

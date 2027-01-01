@@ -8,7 +8,6 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-menu',
-  standalone: true,
   imports: [RouterModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -18,7 +17,7 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 export class GpMenu extends GpMenuBase<GpMenuItem> {
   public appendTo = input<GpAppendToTarget>('body');
 
-  public onItemClick(item: GpMenuItem, event: MouseEvent): void {
-    this.handleMenuItemClick(item, event);
+  public onItemClick(item: GpMenuItem, event: Event): void {
+    this.handleMenuItemClick(item, event as MouseEvent);
   }
 }

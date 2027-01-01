@@ -7,6 +7,7 @@
     [attr.inputmode]="integerOnly() ? 'numeric' : 'text'"
     [attr.autocomplete]="idx === 0 ? 'one-time-code' : 'off'"
     [attr.aria-label]="'Digit ' + (idx + 1) + ' of ' + length()"
+    [attr.aria-invalid]="invalid() || null"
     [attr.maxlength]="1"
     [placeholder]="placeholder()"
     [disabled]="isDisabled()"

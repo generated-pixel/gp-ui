@@ -68,7 +68,12 @@
           padding: 0.25rem 0.5rem;
           color: var(--gp-color-text);
           font-size: var(--gp-text-xs);
-          outline: none;
+
+          &:focus-visible {
+              border-color: var(--gp-color-primary);
+              box-shadow: var(--gp-focus-ring);
+              outline: none;
+          }
       }
   }
 }

@@ -1,13 +1,15 @@
 @if (isVisible()) {
 <div
   class="gp-command-palette gp-command-palette__backdrop gp-command-palette-backdrop"
+  [style.z-index]="zIndex()"
   [gpAppendTo]="appendTo()"
+  [gpOverlayZIndex]="zIndex()"
   (click)="onBackdropClick($event)"
   role="dialog"
   aria-modal="true"
   aria-label="Command Palette"
 >
-  <div class="gp-command-palette__container gp-command-palette-container" (click)="$event.stopPropagation()">
+  <div class="gp-command-palette__container gp-command-palette-container" [gpFocusTrap]="true" (click)="$event.stopPropagation()">
     <!-- Header & Search Input -->
     <div class="gp-command-palette__header gp-command-palette-header">
       <gp-icon name="search" class="gp-command-palette__search-icon gp-command-search-icon" />

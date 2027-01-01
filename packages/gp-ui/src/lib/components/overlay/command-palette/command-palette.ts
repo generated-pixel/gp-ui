@@ -22,15 +22,21 @@ import { GpIcon } from '../../../icons/icon';
 import { GpBadge } from '../../feedback/badge/badge';
 import { GpAppendToDirective } from '../../../overlay/append-to.directive';
 import { GpAppendToTarget } from '../../../overlay/append-to.interface';
+import { GpFocusTrapDirective } from '../../../overlay/focus-trap.directive';
+import { GpOverlayStackService } from '../../../overlay/overlay-stack.service';
+import { ZIndexService } from '../../../overlay/z-index.service';
+import { GpLiveAnnouncerService } from '../../../services/live-announcer.service';
 
 @Component({
   selector: 'gp-command-palette',
-  standalone: true,
-  imports: [FormsModule, GpIcon, GpBadge, GpAppendToDirective],
+  imports: [FormsModule, GpIcon, GpBadge, GpAppendToDirective, GpFocusTrapDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './command-palette.html',
-  styleUrl: './command-palette.scss'
+  styleUrl: './command-palette.scss',
+  host: {
+    '(document:keydown.escape)': 'onGlobalEscape($event)'
+  }
 })
 export class GpCommandPalette extends GpBase {
   public appendTo = input<GpAppendToTarget>('body');
@@ -46,11 +52,23 @@ export class GpCommandPalette extends GpBase {
 
   private commandService = inject(GpCommandPaletteService);
   private hotkeyService = inject(GpHotkeyService);
+  private overlayStack = inject(GpOverlayStackService);
+  private zIndexService = inject(ZIndexService);
+  private liveAnnouncer = inject(GpLiveAnnouncerService);
   private unregisterHotkey?: () => void;
 
+  public zIndex = signal(1050);
   public internalVisible = signal(false);
   public searchQuery = signal('');
   public activeItemId = signal<string | null>(null);
+
+  protected onGlobalEscape(event: Event): void {
+    if (this.internalVisible() && this.overlayStack.consumeEscape(this.id(), event)) {
+      event.preventDefault();
+      this.close();
+    }
+  }
+
   public activeParent = signal<GpCommandItem | null>(null);
 
   public isVisible = computed(() => {
@@ -107,6 +125,8 @@ export class GpCommandPalette extends GpBase {
     super();
     effect(() => {
       if (this.isVisible()) {
+        this.zIndex.set(this.zIndexService.get('modal'));
+        this.overlayStack.push(this.id(), () => this.close());
         setTimeout(() => {
           this.searchInputEl()?.nativeElement?.focus();
           const first = this.filteredItems()[0];
@@ -115,6 +135,7 @@ export class GpCommandPalette extends GpBase {
           }
         }, 50);
       } else {
+        this.overlayStack.pop(this.id());
         this.searchQuery.set('');
         this.activeParent.set(null);
       }
@@ -134,6 +155,7 @@ export class GpCommandPalette extends GpBase {
   }
 
   override onDestroy(): void {
+    this.overlayStack.pop(this.id(), false);
     if (this.unregisterHotkey) {
       this.unregisterHotkey();
     }
@@ -165,8 +187,10 @@ export class GpCommandPalette extends GpBase {
 
   public onSearchChange(val: string): void {
     this.searchQuery.set(val);
-    const first = this.filteredItems()[0];
+    const items = this.filteredItems();
+    const first = items[0];
     this.activeItemId.set(first ? first.id : null);
+    this.liveAnnouncer.announce(`${items.length} ${items.length === 1 ? 'command' : 'commands'} available`);
   }
 
   public setActiveItem(id: string): void {

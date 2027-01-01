@@ -7,19 +7,25 @@ import {
   ViewEncapsulation,
   signal,
   ElementRef,
-  HostListener
+  inject
 } from '@angular/core';
 import { GpAppendToDirective } from '../../../overlay/append-to.directive';
 import { GpAppendToTarget } from '../../../overlay/append-to.interface';
+import { GpOverlayStackService } from '../../../overlay/overlay-stack.service';
+import { ZIndexService } from '../../../overlay/z-index.service';
+import { GpPlatformService } from '../../../services/platform.service';
 
 @Component({
   selector: 'gp-popover',
-  standalone: true,
   imports: [GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './popover.html',
-  styleUrl: './popover.scss'
+  styleUrl: './popover.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpPopover extends GpBase {
   public appendTo = input<GpAppendToTarget>('body');
@@ -29,21 +35,23 @@ export class GpPopover extends GpBase {
   protected visible = signal<boolean>(false);
   protected top = signal<number>(0);
   protected left = signal<number>(0);
+  protected zIndex = signal<number>(1060);
 
-  constructor(private el: ElementRef) {
-    super();
-  }
+  private el = inject(ElementRef);
+  private overlayStack = inject(GpOverlayStackService);
+  private zIndexService = inject(ZIndexService);
+  private platform = inject(GpPlatformService);
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.el.nativeElement.contains(event.target)) {
       this.hide();
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.hide();
+  onEscape(event?: Event): void {
+    if (this.visible() && this.overlayStack.consumeEscape(this.id(), event)) {
+      this.hide();
+    }
   }
 
   public toggle(event: MouseEvent, target?: HTMLElement): void {
@@ -57,11 +65,14 @@ export class GpPopover extends GpBase {
 
   public show(event: MouseEvent, target?: HTMLElement): void {
     const targetEl = target || (event.currentTarget as HTMLElement);
+    const win = this.platform.window;
     if (targetEl) {
       const rect = targetEl.getBoundingClientRect();
-      this.top.set(rect.bottom + window.scrollY + 6);
-      this.left.set(rect.left + window.scrollX);
+      this.top.set(rect.bottom + (win?.scrollY ?? 0) + 6);
+      this.left.set(rect.left + (win?.scrollX ?? 0));
     }
+    this.zIndex.set(this.zIndexService.get('overlay'));
+    this.overlayStack.push(this.id(), () => this.hide(), targetEl);
     this.visible.set(true);
     this.onShow.emit();
   }
@@ -69,7 +80,12 @@ export class GpPopover extends GpBase {
   public hide(): void {
     if (this.visible()) {
       this.visible.set(false);
+      this.overlayStack.pop(this.id());
       this.onHide.emit();
     }
+  }
+
+  public override onDestroy(): void {
+    this.overlayStack.pop(this.id(), false);
   }
 }

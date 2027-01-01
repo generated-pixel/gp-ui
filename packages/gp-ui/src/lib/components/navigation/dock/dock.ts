@@ -10,7 +10,6 @@ export type GpDockPosition = 'bottom' | 'top' | 'left' | 'right';
 
 @Component({
   selector: 'gp-dock',
-  standalone: true,
   imports: [RouterModule, GpIcon, GpTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -20,7 +19,7 @@ export type GpDockPosition = 'bottom' | 'top' | 'left' | 'right';
 export class GpDock extends GpMenuBase<GpMenuItem> {
   public dockPosition = input<GpDockPosition>('bottom', { alias: 'position' });
 
-  public onItemClick(item: GpMenuItem, event: MouseEvent): void {
-    this.handleMenuItemClick(item, event);
+  public onItemClick(item: GpMenuItem, event: Event): void {
+    this.handleMenuItemClick(item, event as MouseEvent);
   }
 }

@@ -4,7 +4,6 @@ import { GpPanelBase } from '../../../base/gp-panel-base';
 
 @Component({
   selector: 'gp-card',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

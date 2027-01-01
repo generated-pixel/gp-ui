@@ -9,7 +9,6 @@ import { ZIndexService } from '../../../overlay/z-index.service';
 
 @Component({
   selector: 'gp-toast',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

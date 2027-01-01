@@ -24,7 +24,6 @@ import { GpBlockUIService } from '../../../services/block-ui.service';
  */
 @Directive({
   selector: '[gpBlockUI],[blockUIName]',
-  standalone: true
 })
 export class GpBlockUIDirective implements OnDestroy {
   private el = inject(ElementRef);

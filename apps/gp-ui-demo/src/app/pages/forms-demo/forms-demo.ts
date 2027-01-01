@@ -30,6 +30,7 @@ import {
   GpValidators,
   GpFormDirective,
   GpFormError,
+  GpFormErrorPlacement,
   GpFormField,
   GpPrefixDirective,
   GpSuffixDirective,
@@ -47,7 +48,6 @@ import { DocApiTable, DocApiProperty } from '../../shared/doc-api-table';
 
 @Component({
   selector: 'app-forms-demo',
-  standalone: true,
   imports: [
     FormsModule,
     ReactiveFormsModule,
@@ -416,25 +416,63 @@ export class MyForm {
     }
   ];
 
+  errorPlacementDemo: GpFormErrorPlacement = 'inline';
+
   formErrorProperties: DocApiProperty[] = [
     {
       name: 'control',
       type: 'GpEditableBase',
-      default: 'null',
+      default: 'undefined',
       description: 'Reference to a GpEditableBase control instance to automatically display its validation errors.'
+    },
+    {
+      name: 'target',
+      type: 'HTMLElement',
+      default: 'undefined',
+      description: 'Native input/textarea/select or wrapper element to attach blur required validation to.'
+    },
+    {
+      name: 'for',
+      type: 'string',
+      default: 'undefined',
+      description: 'Element ID of a native control to attach blur required validation to.'
+    },
+    {
+      name: 'placement',
+      type: "'below' | 'inline' | 'tooltip'",
+      default: "'below'",
+      description: 'Where to render the error message relative to the control: below, inline beside it, or as an icon popover.'
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Treat the attached/wrapped field as required on blur (also auto-detected from HTML required or control.required).'
+    },
+    {
+      name: 'requiredMessage',
+      type: 'string',
+      default: "'This field is required'",
+      description: 'Error message shown when a required field is left empty on blur.'
+    },
+    {
+      name: 'validateOnBlur',
+      type: 'boolean',
+      default: 'true',
+      description: 'Automatically validate empty required fields when focus leaves the field.'
     },
     {
       name: 'errors',
       type: 'GpValidationError[] | string[]',
-      default: '[]',
+      default: 'undefined',
       description: 'Explicit array of error messages or validation error objects to display.'
     },
-    { name: 'message', type: 'string', default: "''", description: 'Single error message string to display.' },
+    { name: 'message', type: 'string', default: 'undefined', description: 'Single error message string override to display.' },
     {
-      name: 'showIcon',
+      name: 'showFirstOnly',
       type: 'boolean',
       default: 'true',
-      description: 'Whether to render the warning alert icon before the error message.'
+      description: 'Whether to show only the first error message or list all active errors.'
     }
   ];
 

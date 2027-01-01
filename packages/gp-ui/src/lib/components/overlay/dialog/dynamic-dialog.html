@@ -1,5 +1,6 @@
 <div
   class="gp-dialog__mask gp-dialog-mask gp-dialog__mask--visible gp-dialog-mask-visible"
+  [style.z-index]="zIndex()"
   (click)="onMaskClick($event)"
   [attr.aria-hidden]="false"
 >
@@ -7,7 +8,7 @@
     class="gp-dialog"
     [class.gp-dialog--maximized]="maximized()"
     [class.gp-dialog-maximized]="maximized()"
-    [ngClass]="config.styleClass || ''"
+    [class]="config.styleClass || ''"
     [style.width]="maximized() ? '100vw' : config.width || '36rem'"
     [style.maxWidth]="maximized() ? '100vw' : config.maxWidth || '90vw'"
     [style.height]="maximized() ? '100vh' : config.height || 'auto'"
@@ -46,7 +47,7 @@
     }
 
     <!-- Dynamic Component Host Content -->
-    <div class="gp-dialog__content gp-dialog-content" [ngStyle]="config.contentStyle || {}">
+    <div class="gp-dialog__content gp-dialog-content" [style]="config.contentStyle || {}">
       <ng-template #contentHost></ng-template>
     </div>
   </div>

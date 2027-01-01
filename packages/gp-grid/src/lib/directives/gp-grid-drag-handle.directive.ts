@@ -5,7 +5,6 @@ import { Directive, ElementRef, inject } from '@angular/core';
  */
 @Directive({
   selector: '[gpGridDragHandle]',
-  standalone: true,
   host: {
     class: 'gp-grid-drag-handle',
     '[style.touch-action]': '"none"',

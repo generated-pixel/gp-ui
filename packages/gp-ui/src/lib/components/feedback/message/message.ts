@@ -6,7 +6,6 @@ export type GpMessageSeverity = GpFeedbackSeverity;
 
 @Component({
   selector: 'gp-message',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

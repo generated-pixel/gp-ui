@@ -99,7 +99,13 @@
       </h3>
       <div class="forms-demo-page__grid">
         <div class="forms-demo-page__field">
-          <gp-float-label variant="on">
+          <gp-float-label
+            variant="on"
+            for="fl-username"
+            text="Username (On-Border)"
+            [required]="true"
+            helpText="Your unique login handle"
+          >
             <input
               id="fl-username"
               gpInputText
@@ -107,12 +113,11 @@
               [(ngModel)]="floatUsername"
               [ngModelOptions]="{ standalone: true }"
             />
-            <label for="fl-username">Username (On-Border)</label>
           </gp-float-label>
         </div>
 
         <div class="forms-demo-page__field">
-          <gp-float-label variant="in">
+          <gp-float-label variant="in" for="fl-email" text="Email Address (In-Edge)" [optional]="true">
             <input
               id="fl-email"
               gpInputText
@@ -120,12 +125,11 @@
               [(ngModel)]="floatEmail"
               [ngModelOptions]="{ standalone: true }"
             />
-            <label for="fl-email">Email Address (In-Edge)</label>
           </gp-float-label>
         </div>
 
         <div class="forms-demo-page__field">
-          <gp-float-label variant="over">
+          <gp-float-label variant="over" [required]="true">
             <input
               id="fl-city"
               gpInputText
@@ -143,22 +147,19 @@
       </h3>
       <div class="forms-demo-page__grid">
         <div class="forms-demo-page__field">
-          <gp-inset-label>
-            <label for="inset-first-name">First Name</label>
+          <gp-inset-label for="inset-first-name" text="First Name" [required]="true" helpText="Legal first name">
             <input id="inset-first-name" gpInputText placeholder="John" />
           </gp-inset-label>
         </div>
 
         <div class="forms-demo-page__field">
-          <gp-inset-label>
-            <label for="inset-last-name">Last Name</label>
+          <gp-inset-label for="inset-last-name" text="Last Name" [optional]="true">
             <input id="inset-last-name" gpInputText placeholder="Doe" />
           </gp-inset-label>
         </div>
 
         <div class="forms-demo-page__field">
-          <gp-inset-label>
-            <label for="inset-role">Role Title</label>
+          <gp-inset-label for="inset-role" text="Role Title" icon="briefcase" severity="primary">
             <input id="inset-role" gpInputText placeholder="Lead Architect" />
           </gp-inset-label>
         </div>
@@ -570,6 +571,75 @@
       </div>
       }
     </form>
+  </div>
+
+  <!-- Standalone Error Control & Placements -->
+  <div class="forms-demo-page__section">
+    <h2 class="forms-demo-page__section-title">
+      Standalone Error Control &amp; Placements (<code>gp-form-error</code>)
+    </h2>
+    <p class="forms-demo-page__section-desc">
+      Attach <code>&lt;gp-form-error&gt;</code> to any native input or <code>gp-ui</code> component (via wrapper,
+      <code>[target]</code>, <code>for</code>, or <code>[control]</code>) without needing <code>gp-label</code>.
+      Focus any required field below and leave it empty to see blur validation in action.
+    </p>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap">
+      <span style="font-size: 0.85rem; font-weight: 600">Try placement:</span>
+      <gp-button
+        label="Inline (Next to Field)"
+        size="sm"
+        [variant]="errorPlacementDemo === 'inline' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="errorPlacementDemo = 'inline'"
+      />
+      <gp-button
+        label="Below"
+        size="sm"
+        [variant]="errorPlacementDemo === 'below' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="errorPlacementDemo = 'below'"
+      />
+      <gp-button
+        label="Tooltip Icon"
+        size="sm"
+        [variant]="errorPlacementDemo === 'tooltip' ? 'filled' : 'outlined'"
+        severity="primary"
+        (onClickEvent)="errorPlacementDemo = 'tooltip'"
+      />
+    </div>
+
+    <div style="max-width: 34rem; margin-bottom: 1.5rem">
+      <gp-form-error
+        [placement]="errorPlacementDemo"
+        [required]="true"
+        requiredMessage="Please enter your full name"
+      >
+        <input gpInputText placeholder="Focus and leave empty to test placement..." />
+      </gp-form-error>
+    </div>
+
+    <div class="forms-demo-page__grid">
+      <div class="forms-demo-page__field">
+        <label for="err-demo-inline">Inline (Wrapped Native Input)</label>
+        <gp-form-error placement="inline" [required]="true" requiredMessage="Required">
+          <input id="err-demo-inline" gpInputText placeholder="Leave empty &amp; blur..." />
+        </gp-form-error>
+      </div>
+
+      <div class="forms-demo-page__field">
+        <label for="err-demo-below">Below (Attached via [target])</label>
+        <input #errBelowInput id="err-demo-below" gpInputText required placeholder="Leave empty &amp; blur..." />
+        <gp-form-error [target]="errBelowInput" placement="below" requiredMessage="Company name is required" />
+      </div>
+
+      <div class="forms-demo-page__field">
+        <label for="err-demo-tooltip">Tooltip Icon (Hover / Click Alert)</label>
+        <gp-form-error placement="tooltip" [required]="true" requiredMessage="Phone number is required">
+          <input id="err-demo-tooltip" gpInputText placeholder="Leave empty &amp; blur..." />
+        </gp-form-error>
+      </div>
+    </div>
   </div>
 
   <!-- Usage Code Example -->

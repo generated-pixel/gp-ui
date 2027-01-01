@@ -22,9 +22,9 @@ function checkFiles(dir) {
       }
 
       if (content.includes('@Component(')) {
-        // Rule 1: Must be standalone: true
-        if (!content.includes('standalone: true')) {
-          console.error(`❌ [Lint Error] Component must be standalone: ${fullPath}`);
+        // Rule 1: Must be standalone (Angular 19+ defaults to standalone: true; forbid standalone: false)
+        if (/standalone:\s*false/.test(content)) {
+          console.error(`❌ [Lint Error] Component must be standalone (do not set standalone: false): ${fullPath}`);
           errors++;
         }
         // Rule 2: Must use OnPush ChangeDetection
@@ -35,6 +35,11 @@ function checkFiles(dir) {
         // Rule 3: Must not import from third-party component libraries
         if (content.includes('primeng') || content.includes('@angular/material')) {
           console.error(`❌ [Lint Error] Component must not depend on third-party UI libraries: ${fullPath}`);
+          errors++;
+        }
+        // Rule 4: Use modern Angular signal APIs and host metadata instead of legacy decorators
+        if (/@(Input|Output|ViewChild|ViewChildren|ContentChild|ContentChildren|HostListener|HostBinding)\(/.test(content)) {
+          console.error(`❌ [Lint Error] Use signal APIs (input/output/viewChild/contentChild) and host metadata instead of legacy decorators: ${fullPath}`);
           errors++;
         }
       }
@@ -48,6 +53,19 @@ if (fs.existsSync(path.join(__dirname, '../packages/gp-grid/src/lib'))) {
 }
 if (fs.existsSync(path.join(__dirname, '../packages/gp-rules/src/lib'))) {
   checkFiles(path.join(__dirname, '../packages/gp-rules/src/lib'));
+}
+if (fs.existsSync(path.join(__dirname, '../packages/gp-analytics/src/lib'))) {
+  checkFiles(path.join(__dirname, '../packages/gp-analytics/src/lib'));
+}
+if (fs.existsSync(path.join(__dirname, '../packages/gp-ui-icons/src'))) {
+  checkFiles(path.join(__dirname, '../packages/gp-ui-icons/src'));
+}
+
+// Rule 5: Verify theme tokens manifest is present for gp-css / tooling sync
+const manifestPath = path.join(__dirname, '../packages/gp-ui-theme/src/tokens-manifest.json');
+if (!fs.existsSync(manifestPath)) {
+  console.error(`❌ [Lint Error] Missing theme tokens manifest: ${manifestPath}`);
+  errors++;
 }
 
 const architecturePassed = errors === 0;

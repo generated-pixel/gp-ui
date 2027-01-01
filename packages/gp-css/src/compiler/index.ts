@@ -29,8 +29,15 @@ export function compile(config: CompileConfig = {}): CompileResult {
   const baseTokens = config.tokens || defaultTokens;
   const rawInputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
   const themeExtraction = extractThemeDirective(rawInputCss, baseTokens, Boolean(config.useLayer));
-  const tokens = themeExtraction.tokens;
-  const generator = new GpCssGenerator({ tokens, prefix: config.prefix });
+  const tokens: GpThemeTokens =
+    config.plugins && config.plugins.length > 0
+      ? {
+          ...themeExtraction.tokens,
+          colors: { ...themeExtraction.tokens.colors },
+          spacing: { ...themeExtraction.tokens.spacing },
+          borderRadius: { ...themeExtraction.tokens.borderRadius }
+        }
+      : themeExtraction.tokens;
   const candidates = new Set<string>();
 
   const customUtilities = new Map<string, string>();
@@ -45,6 +52,8 @@ export function compile(config: CompileConfig = {}): CompileResult {
       });
     }
   }
+
+  const generator = new GpCssGenerator({ tokens, prefix: config.prefix });
 
   if (config.content) {
     for (const src of config.content) {

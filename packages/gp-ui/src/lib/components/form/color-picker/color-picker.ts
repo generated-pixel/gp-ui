@@ -7,8 +7,7 @@ import {
   ViewEncapsulation,
   forwardRef,
   signal,
-  ElementRef,
-  HostListener
+  ElementRef, inject
 } from '@angular/core';
 
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -18,7 +17,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-color-picker',
-  standalone: true,
   imports: [GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -30,7 +28,11 @@ import { UniqueId } from '../../../utils/unique-id';
     }
   ],
   templateUrl: './color-picker.html',
-  styleUrl: './color-picker.scss'
+  styleUrl: './color-picker.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpColorPicker extends GpEditableBase implements ControlValueAccessor {
   public appendTo = input<GpAppendToTarget>('body');
@@ -59,12 +61,20 @@ export class GpColorPicker extends GpEditableBase implements ControlValueAccesso
 
   protected overlayVisible = signal<boolean>(false);
 
-  constructor(public hostElementRef: ElementRef) {
+  public hostElementRef = inject(ElementRef);
+
+  protected onEscape(event: Event): void {
+    if (this.overlayVisible()) {
+      event.preventDefault();
+      this.overlayVisible.set(false);
+    }
+  }
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_colorpicker_'));
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.hostElementRef.nativeElement.contains(event.target)) {
       this.overlayVisible.set(false);

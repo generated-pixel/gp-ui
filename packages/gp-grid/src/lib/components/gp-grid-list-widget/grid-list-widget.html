@@ -37,11 +37,12 @@
     @for (item of effectiveItems(); track item.id || $index) {
     <div
       class="gp-grid-list-item"
-      [class.gp-grid-list-item--clickable]="!!item.routerLink || !!itemClick"
+      [class.gp-grid-list-item--clickable]="!!item.routerLink || !!item.onClick || !!normalizedData().onItemClick"
       (click)="onItemClicked(item, $event)"
       (keydown.enter)="onItemClicked(item, $event)"
-      tabindex="0"
-      role="button"
+      (keydown.space)="$event.preventDefault(); onItemClicked(item, $event)"
+      [attr.tabindex]="item.routerLink || item.onClick || normalizedData().onItemClick ? 0 : null"
+      [attr.role]="item.routerLink || item.onClick || normalizedData().onItemClick ? 'button' : null"
     >
       <div class="gp-grid-list-item-main">
         @if (item.avatar) {

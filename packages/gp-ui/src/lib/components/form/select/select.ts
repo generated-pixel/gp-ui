@@ -4,10 +4,11 @@ import {
   ViewEncapsulation,
   forwardRef,
   computed,
+  signal,
   contentChild,
   TemplateRef
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { GpIcon } from '../../../icons/icon';
 import { ObjectUtils } from '../../../utils/object-utils';
@@ -19,8 +20,7 @@ export { GpSelectItem };
 
 @Component({
   selector: 'gp-select',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpIcon, GpAppendToDirective],
+  imports: [NgTemplateOutlet, FormsModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -35,6 +35,7 @@ export { GpSelectItem };
 })
 export class GpSelect extends GpSelectBase<any> implements ControlValueAccessor {
   public itemTemplate = contentChild<TemplateRef<any>>('item');
+  protected activeIndex = signal<number>(-1);
 
   constructor() {
     super();
@@ -57,7 +58,7 @@ export class GpSelect extends GpSelectBase<any> implements ControlValueAccessor 
     this.internalValue.set(value);
   }
 
-  public selectItem(opt: GpSelectItem, event: MouseEvent): void {
+  public selectItem(opt: GpSelectItem, event: Event): void {
     if (opt.disabled) {
       return;
     }
@@ -75,11 +76,42 @@ export class GpSelect extends GpSelectBase<any> implements ControlValueAccessor 
     if (this.isEffectivelyDisabled()) {
       return;
     }
-    if (event.key === 'Enter' || event.key === ' ') {
+    const opts = this.filteredOptions();
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.toggleOverlay();
+      if (!this.overlayVisible()) {
+        this.showOverlay();
+        this.activeIndex.set(opts.length > 0 ? 0 : -1);
+      } else if (opts.length > 0) {
+        this.activeIndex.set((this.activeIndex() + 1) % opts.length);
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!this.overlayVisible()) {
+        this.showOverlay();
+        this.activeIndex.set(opts.length - 1);
+      } else if (opts.length > 0) {
+        this.activeIndex.set((this.activeIndex() - 1 + opts.length) % opts.length);
+      }
+    } else if (event.key === 'Home' && this.overlayVisible() && opts.length > 0) {
+      event.preventDefault();
+      this.activeIndex.set(0);
+    } else if (event.key === 'End' && this.overlayVisible() && opts.length > 0) {
+      event.preventDefault();
+      this.activeIndex.set(opts.length - 1);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (this.overlayVisible() && this.activeIndex() >= 0 && this.activeIndex() < opts.length) {
+        this.selectItem(opts[this.activeIndex()], event);
+      } else {
+        this.toggleOverlay();
+      }
     } else if (event.key === 'Escape') {
-      this.hideOverlay();
+      if (this.overlayVisible()) {
+        event.preventDefault();
+        this.hideOverlay();
+        this.activeIndex.set(-1);
+      }
     }
   }
 }

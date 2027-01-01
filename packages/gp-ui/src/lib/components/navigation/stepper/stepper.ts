@@ -14,10 +14,15 @@ import { GpIcon } from '../../../icons/icon';
 
 @Component({
   selector: 'gp-step',
-  standalone: true,
   imports: [],
   templateUrl: './step.html',
-  styleUrl: './step.scss'
+  styleUrl: './step.scss',
+  host: {
+    role: 'tabpanel',
+    '[attr.id]': 'id()',
+    '[attr.aria-label]': 'label() || null',
+    '[attr.hidden]': '!active() ? true : null'
+  }
 })
 export class GpStep extends GpBase {
   public label = input<string>('');
@@ -28,7 +33,6 @@ export class GpStep extends GpBase {
 
 @Component({
   selector: 'gp-stepper',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -55,10 +59,34 @@ export class GpStepper extends GpBase {
   }
 
   public selectStep(idx: number): void {
+    const target = this.steps()[idx];
+    if (!target || target.disabled()) {
+      return;
+    }
     if (this.linear() && idx > this.activeStep() + 1) {
       return;
     }
     this.activeStep.set(idx);
+  }
+
+  public onStepKeydown(event: KeyboardEvent, idx: number): void {
+    const isVert = this.orientation() === 'vertical';
+    const nextKey = isVert ? 'ArrowDown' : 'ArrowRight';
+    const prevKey = isVert ? 'ArrowUp' : 'ArrowLeft';
+    const total = this.steps().length;
+    if (event.key === nextKey) {
+      event.preventDefault();
+      this.selectStep((idx + 1) % total);
+    } else if (event.key === prevKey) {
+      event.preventDefault();
+      this.selectStep((idx - 1 + total) % total);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.selectStep(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.selectStep(total - 1);
+    }
   }
 
   public next(): void {

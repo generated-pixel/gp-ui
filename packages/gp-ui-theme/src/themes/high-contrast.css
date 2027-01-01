@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — High Contrast (WCAG AAA) (high-contrast) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='high-contrast'],
   [data-gp-theme='high-contrast'] {
     --gp-color-primary: light-dark(#0000cc, #ffff00);
     --gp-color-primary-text: light-dark(#ffffff, #000000);
@@ -16,6 +17,6 @@
     --gp-color-border: light-dark(#000000, #ffffff);
     --gp-color-contrast: light-dark(#000000, #ffffff);
     --gp-color-contrast-text: light-dark(#ffffff, #000000);
-    --gp-focus-ring: light-dark(0 0 0 3px #0000cc, 0 0 0 3px #ffff00);
+    --gp-focus-ring: 0 0 0 3px light-dark(#0000cc, #ffff00);
   }
 }

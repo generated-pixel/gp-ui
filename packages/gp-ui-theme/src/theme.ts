@@ -39,7 +39,7 @@ export class GpThemeManager {
   private static currentTheme = 'default';
   private static currentMode: GpThemeMode = 'system';
   private static currentDensity: GpThemeDensity = 'comfortable';
-  private static compileOptions: GpThemeCompileOptions | undefined;
+  private static compileOptions: GpThemeCompileOptions | undefined = { useLayer: true, layerName: 'gp.theme' };
   private static systemDarkQuery: MediaQueryList | null = null;
   private static initialized = false;
   private static listeners: Set<(state: GpThemeState) => void> = new Set();
@@ -282,6 +282,10 @@ export class GpThemeManager {
         localStorage.setItem('gp-theme-name', delta.id);
       }
       document.documentElement.setAttribute('data-gp-theme', delta.id);
+      Array.from(document.documentElement.classList)
+        .filter((cls) => cls.startsWith('gp-theme-'))
+        .forEach((cls) => document.documentElement.classList.remove(cls));
+      document.documentElement.classList.add(`gp-theme-${delta.id}`);
       const state = GpThemeManager.getState();
       GpThemeManager.listeners.forEach((listener) => {
         try {

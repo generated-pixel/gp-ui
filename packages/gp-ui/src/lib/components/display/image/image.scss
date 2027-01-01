@@ -31,8 +31,16 @@
       }
 
       &:hover &__preview-mask,
-      &:hover &-preview-mask {
+      &:hover &-preview-mask,
+      &__preview-mask:focus-visible,
+      &-preview-mask:focus-visible {
           opacity: 1;
+      }
+
+      &__preview-mask:focus-visible,
+      &-preview-mask:focus-visible {
+          outline: 2px solid var(--gp-color-primary);
+          outline-offset: -2px;
       }
 
       &__mask,

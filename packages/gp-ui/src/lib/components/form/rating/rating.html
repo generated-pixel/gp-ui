@@ -7,6 +7,9 @@
   [attr.aria-label]="ariaLabel() || 'Rating'"
   [attr.aria-labelledby]="ariaLabelledBy() || null"
   [attr.aria-describedby]="ariaDescribedBy() || null"
+  [attr.aria-invalid]="isInvalid()"
+  [attr.aria-required]="required()"
+  [attr.aria-disabled]="isEffectivelyDisabled() || null"
 >
   @if (cancel() && !readonly() && !isEffectivelyDisabled()) {
   <button

@@ -346,4 +346,6 @@
   </footer>
 
   <gp-command-palette [items]="commandPaletteItems" (onSelect)="onCommandSelected($event)" />
+  <gp-devtools />
+  <gp-easter-egg spriteSrc="/gp-cat.png" [(active)]="catActive" />
 </div>

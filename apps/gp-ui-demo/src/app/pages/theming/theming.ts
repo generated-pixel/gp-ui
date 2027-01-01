@@ -33,7 +33,6 @@ import { ThemeEditorService } from './theme-editor.service';
 
 @Component({
   selector: 'app-theming-page',
-  standalone: true,
   imports: [
     FormsModule,
     GpButton,

@@ -96,6 +96,9 @@ function copyDir(src, dest) {
   }
   const entries = fs.readdirSync(src, { withFileTypes: true });
   for (const entry of entries) {
+    if (entry.name.endsWith('.spec.ts')) {
+      continue;
+    }
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
@@ -105,6 +108,27 @@ function copyDir(src, dest) {
     }
   }
 }
+
+// Step 2: Compile ESM .js and .d.ts artifacts into dist/packages/gp-ui-theme/dist/
+const esmDistDir = path.join(distDir, 'dist');
+fs.rmSync(esmDistDir, { recursive: true, force: true });
+const esmProgram = ts.createProgram(
+  [
+    path.join(srcDir, 'index.ts'),
+    path.join(srcDir, 'tokens/index.ts'),
+    path.join(srcDir, 'tokens/schema.ts')
+  ],
+  {
+    module: ts.ModuleKind.ES2022,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    declaration: true,
+    skipLibCheck: true,
+    esModuleInterop: true,
+    outDir: esmDistDir
+  }
+);
+esmProgram.emit();
 
 copyDir(srcDir, path.join(distDir, 'src'));
 fs.copyFileSync(path.join(rootDir, 'packages/gp-ui-theme/package.json'), path.join(distDir, 'package.json'));

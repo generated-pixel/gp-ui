@@ -14,7 +14,6 @@ export { GpButtonVariant, GpButtonSeverity, GpButtonSize, GpIconPosition };
 
 @Component({
   selector: 'gp-button',
-  standalone: true,
   imports: [GpIcon, GpRippleDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

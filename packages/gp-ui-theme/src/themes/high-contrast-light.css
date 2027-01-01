@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — High Contrast Light (WCAG AAA) (high-contrast-light) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='high-contrast-light'],
   [data-gp-theme='high-contrast-light'] {
     --gp-color-primary: light-dark(#000000, #ffffff);
     --gp-color-primary-text: light-dark(#ffffff, #000000);

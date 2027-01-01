@@ -167,6 +167,10 @@
           &:hover {
               background: var(--gp-color-surface-raised, #f1f5f9);
           }
+
+          &:focus-visible {
+              box-shadow: var(--gp-focus-ring);
+          }
       }
 
       &__weekdays {
@@ -201,6 +205,10 @@
 
           &:hover {
               background: var(--gp-color-surface-raised, #f1f5f9);
+          }
+
+          &:focus-visible {
+              box-shadow: var(--gp-focus-ring);
           }
 
           &--other-month {

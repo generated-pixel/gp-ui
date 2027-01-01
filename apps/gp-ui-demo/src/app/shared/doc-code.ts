@@ -4,7 +4,6 @@ import { GpButton } from 'gp-ui';
 
 @Component({
   selector: 'doc-code',
-  standalone: true,
   imports: [GpButton],
   templateUrl: './doc-code.html',
   styleUrl: './doc-code.scss'

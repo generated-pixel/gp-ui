@@ -6,18 +6,20 @@ import {
   OnDestroy,
   AfterViewInit,
   inject,
-  DOCUMENT,
   effect
 } from '@angular/core';
 import { GpAppendToTarget, GpOverlayPlacement } from './append-to.interface';
+import { GpPlatformService } from '../services/platform.service';
 
 @Directive({
   selector: '[gpAppendTo]',
-  standalone: true
 })
 export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
   private el = inject(ElementRef);
-  private document = inject(DOCUMENT);
+  private platform = inject(GpPlatformService);
+  private get document(): Document {
+    return this.platform.document;
+  }
 
   /** Target container where this overlay should be appended */
   public gpAppendTo = input<GpAppendToTarget>('body');
@@ -39,6 +41,7 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
 
   private targetContainer: HTMLElement | null = null;
   private isAppended = false;
+  private appliedScopeAttrs: string[] = [];
   private scrollListener: (() => void) | null = null;
   private resizeListener: (() => void) | null = null;
   private rafId: number | null = null;
@@ -83,6 +86,9 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private mountOverlay(): void {
+    if (!this.platform.isBrowser) {
+      return;
+    }
     const target = this.resolveTarget();
     const elem = this.el.nativeElement as HTMLElement;
 
@@ -91,24 +97,31 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (target) {
+      this.propagateThemeScope(elem);
       this.targetContainer = target;
       target.appendChild(elem);
       this.isAppended = true;
-      elem.style.position = 'absolute';
-      elem.style.margin = '0';
-      elem.style.boxSizing = 'border-box';
 
-      this.reposition();
-      this.rafId = requestAnimationFrame(() => {
+      if (this.gpConnectedTo()) {
+        elem.style.position = 'absolute';
+        elem.style.margin = '0';
+        elem.style.boxSizing = 'border-box';
+
         this.reposition();
-      });
+        const win = this.platform.window;
+        if (win && typeof win.requestAnimationFrame === 'function') {
+          this.rafId = win.requestAnimationFrame(() => {
+            this.reposition();
+          });
+        }
 
-      // Bind window listeners for positioning sync
-      this.scrollListener = () => this.reposition();
-      this.resizeListener = () => this.reposition();
+        // Bind window listeners for positioning sync
+        this.scrollListener = () => this.reposition();
+        this.resizeListener = () => this.reposition();
 
-      window.addEventListener('scroll', this.scrollListener, true);
-      window.addEventListener('resize', this.resizeListener);
+        win?.addEventListener('scroll', this.scrollListener, true);
+        win?.addEventListener('resize', this.resizeListener);
+      }
     }
   }
 
@@ -220,11 +233,13 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     const maxAllowedWidth = Math.max(160, viewportWidth - 24);
     overlay.style.maxWidth = `min(${Math.floor(maxAllowedWidth)}px, 95vw)`;
 
-    if (left + overlayWidth > scrollX + viewportWidth - 12) {
-      left = Math.max(scrollX + 12, scrollX + viewportWidth - overlayWidth - 12);
+    const minLeft = scrollX + 12 - targetOffsetX;
+    const maxLeft = scrollX + viewportWidth - overlayWidth - 12 - targetOffsetX;
+    if (left > maxLeft) {
+      left = Math.max(minLeft, maxLeft);
     }
-    if (left < scrollX + 12) {
-      left = scrollX + 12;
+    if (left < minLeft) {
+      left = minLeft;
     }
 
     overlay.style.top = `${Math.round(top)}px`;
@@ -232,22 +247,51 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private unmountOverlay(): void {
+    const win = this.platform.window;
     if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
+      win?.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
     if (this.scrollListener) {
-      window.removeEventListener('scroll', this.scrollListener, true);
+      win?.removeEventListener('scroll', this.scrollListener, true);
       this.scrollListener = null;
     }
     if (this.resizeListener) {
-      window.removeEventListener('resize', this.resizeListener);
+      win?.removeEventListener('resize', this.resizeListener);
       this.resizeListener = null;
     }
 
     if (this.isAppended && this.el.nativeElement && this.el.nativeElement.parentNode) {
+      for (const attr of this.appliedScopeAttrs) {
+        (this.el.nativeElement as HTMLElement).removeAttribute(attr);
+      }
+      this.appliedScopeAttrs = [];
       this.el.nativeElement.parentNode.removeChild(this.el.nativeElement);
       this.isAppended = false;
+    }
+  }
+
+  private propagateThemeScope(overlay: HTMLElement): void {
+    const triggerRaw = this.gpConnectedTo();
+    const trigger = triggerRaw instanceof ElementRef ? triggerRaw.nativeElement : triggerRaw;
+    const anchor: HTMLElement | null = trigger instanceof HTMLElement ? trigger : overlay.parentElement;
+    if (!anchor) {
+      return;
+    }
+
+    const scopeAttrs = ['data-gp-theme', 'data-gp-mode', 'data-gp-density'] as const;
+    for (const attr of scopeAttrs) {
+      if (overlay.hasAttribute(attr)) {
+        continue;
+      }
+      const scopedAncestor = anchor.closest(`[${attr}]`);
+      if (scopedAncestor && scopedAncestor !== this.document.documentElement) {
+        const val = scopedAncestor.getAttribute(attr);
+        if (val) {
+          overlay.setAttribute(attr, val);
+          this.appliedScopeAttrs.push(attr);
+        }
+      }
     }
   }
 }

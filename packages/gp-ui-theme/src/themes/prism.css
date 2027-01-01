@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Prism (GP Spectrum) (prism) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='prism'],
   [data-gp-theme='prism'] {
     --gp-color-primary: light-dark(#c27803, #f5b74f);
     --gp-color-primary-text: light-dark(#ffffff, #070913);

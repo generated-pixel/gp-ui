@@ -1,6 +1,7 @@
 /* @generatedpixel/gp-ui-theme — Rose (Ruby & Rose) (rose) [delta CSS] */
-@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
 @layer gp.theme {
+  :root[data-gp-theme='rose'],
   [data-gp-theme='rose'] {
     --gp-color-primary: light-dark(#e11d48, #fb7185);
     --gp-color-primary-text: light-dark(#ffffff, #4c0519);

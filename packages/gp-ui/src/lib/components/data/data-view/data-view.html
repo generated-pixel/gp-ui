@@ -17,6 +17,7 @@
         type="button"
         class="gp-data-view__layout-btn gp-dataview-layout-btn"
         [class.gp-data-view__layout-btn--active]="layout() === 'list'"
+        [attr.aria-pressed]="layout() === 'list'"
         (click)="setLayout('list')"
         aria-label="List view"
       >
@@ -26,6 +27,7 @@
         type="button"
         class="gp-data-view__layout-btn gp-dataview-layout-btn"
         [class.gp-data-view__layout-btn--active]="layout() === 'grid'"
+        [attr.aria-pressed]="layout() === 'grid'"
         (click)="setLayout('grid')"
         aria-label="Grid view"
       >

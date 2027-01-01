@@ -6,7 +6,6 @@ export type GpBadgeSize = GpFeedbackSize;
 
 @Component({
   selector: 'gp-badge',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
