@@ -224,6 +224,8 @@ export interface GpAnalyticsFilter {
 
 export interface GpQuerySelectedField {
   field: string;
+  /** Optional source table ID for multi-table pick-and-choose queries. */
+  tableId?: string;
   label?: string;
   aggregation?: GpAggregationType;
 }

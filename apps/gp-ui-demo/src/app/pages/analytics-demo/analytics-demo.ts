@@ -155,6 +155,8 @@ export class AnalyticsDemoPage {
   private readonly ticketsTableId = generateAnalyticsId();
   private readonly customersTableId = generateAnalyticsId();
   private readonly ordersCustomerFieldId = generateAnalyticsId();
+  private readonly subscriptionsCustomerFieldId = generateAnalyticsId();
+  private readonly ticketsCustomerFieldId = generateAnalyticsId();
   private readonly customersIdFieldId = generateAnalyticsId();
 
   protected readonly catalog = signal<GpAnalyticsCatalog>(
@@ -206,15 +208,16 @@ export class AnalyticsDemoPage {
               fields: [
                 { id: generateAnalyticsId(), field: 'plan', label: 'Plan Tier', dataType: 'string' },
                 { id: generateAnalyticsId(), field: 'region', label: 'Region', dataType: 'string' },
+                { id: this.subscriptionsCustomerFieldId, field: 'customerId', label: 'Customer ID', dataType: 'string' },
                 { id: generateAnalyticsId(), field: 'mrr', label: 'MRR', dataType: 'currency', defaultAggregation: 'sum' },
                 { id: generateAnalyticsId(), field: 'seats', label: 'Active Seats', dataType: 'number', defaultAggregation: 'sum' },
                 { id: generateAnalyticsId(), field: 'autoRenew', label: 'Auto Renew', dataType: 'boolean' }
               ],
               rows: [
-                { plan: 'Enterprise', region: 'North America', mrr: 18500, seats: 240, autoRenew: true },
-                { plan: 'Pro', region: 'Europe', mrr: 9200, seats: 145, autoRenew: true },
-                { plan: 'Enterprise', region: 'APAC', mrr: 14100, seats: 190, autoRenew: true },
-                { plan: 'Starter', region: 'North America', mrr: 3400, seats: 68, autoRenew: false }
+                { plan: 'Enterprise', region: 'North America', customerId: 'cust-1', mrr: 18500, seats: 240, autoRenew: true },
+                { plan: 'Pro', region: 'Europe', customerId: 'cust-3', mrr: 9200, seats: 145, autoRenew: true },
+                { plan: 'Enterprise', region: 'APAC', customerId: 'cust-4', mrr: 14100, seats: 190, autoRenew: true },
+                { plan: 'Starter', region: 'North America', customerId: 'cust-2', mrr: 3400, seats: 68, autoRenew: false }
               ]
             }
           ]
@@ -230,14 +233,15 @@ export class AnalyticsDemoPage {
               fields: [
                 { id: generateAnalyticsId(), field: 'priority', label: 'Priority', dataType: 'string' },
                 { id: generateAnalyticsId(), field: 'team', label: 'Team', dataType: 'string' },
+                { id: this.ticketsCustomerFieldId, field: 'customerId', label: 'Customer ID', dataType: 'string' },
                 { id: generateAnalyticsId(), field: 'resolutionHours', label: 'Resolution (hrs)', dataType: 'number', defaultAggregation: 'avg' },
                 { id: generateAnalyticsId(), field: 'csat', label: 'CSAT Score', dataType: 'percent', defaultAggregation: 'avg' }
               ],
               rows: [
-                { priority: 'Critical', team: 'Platform', resolutionHours: 1.5, csat: 0.96 },
-                { priority: 'High', team: 'UI Core', resolutionHours: 3.2, csat: 0.94 },
-                { priority: 'Medium', team: 'BI & Data', resolutionHours: 6.4, csat: 0.92 },
-                { priority: 'Low', team: 'Docs', resolutionHours: 12.0, csat: 0.98 }
+                { priority: 'Critical', team: 'Platform', customerId: 'cust-1', resolutionHours: 1.5, csat: 0.96 },
+                { priority: 'High', team: 'UI Core', customerId: 'cust-2', resolutionHours: 3.2, csat: 0.94 },
+                { priority: 'Medium', team: 'BI & Data', customerId: 'cust-3', resolutionHours: 6.4, csat: 0.92 },
+                { priority: 'Low', team: 'Docs', customerId: 'cust-4', resolutionHours: 12.0, csat: 0.98 }
               ]
             },
             {
@@ -263,7 +267,7 @@ export class AnalyticsDemoPage {
       relations: [
         {
           id: generateAnalyticsId(),
-          name: 'Customers (LEFT JOIN)',
+          name: 'Orders ↔ Customers',
           fromTableId: this.ordersTableId,
           fromField: 'customerId',
           fromFieldId: this.ordersCustomerFieldId,
@@ -272,6 +276,32 @@ export class AnalyticsDemoPage {
           toFieldId: this.customersIdFieldId,
           joinType: 'left',
           cardinality: 'many-to-one',
+          bidirectional: true
+        },
+        {
+          id: generateAnalyticsId(),
+          name: 'Customers ↔ Subscriptions',
+          fromTableId: this.customersTableId,
+          fromField: 'id',
+          fromFieldId: this.customersIdFieldId,
+          toTableId: this.subscriptionsTableId,
+          toField: 'customerId',
+          toFieldId: this.subscriptionsCustomerFieldId,
+          joinType: 'left',
+          cardinality: 'one-to-many',
+          bidirectional: true
+        },
+        {
+          id: generateAnalyticsId(),
+          name: 'Customers ↔ Support Tickets',
+          fromTableId: this.customersTableId,
+          fromField: 'id',
+          fromFieldId: this.customersIdFieldId,
+          toTableId: this.ticketsTableId,
+          toField: 'customerId',
+          toFieldId: this.ticketsCustomerFieldId,
+          joinType: 'left',
+          cardinality: 'one-to-many',
           bidirectional: true
         }
       ]

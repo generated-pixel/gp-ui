@@ -135,19 +135,75 @@ describe('@generatedpixel/gp-analytics', () => {
     expect(fixture.nativeElement.textContent).toContain('Standalone Total Profit');
   });
 
-  it('renders <gp-analytics-designer> with schema tree, tabular output, and widget builder', () => {
+  it('starts <gp-analytics-designer> empty and disables tables not directly joined to selected tables', () => {
+    const fourTableCatalog: GpAnalyticsCatalog = {
+      id: generateAnalyticsId(),
+      name: '4-Table Chain',
+      groups: [
+        {
+          id: generateAnalyticsId(),
+          name: 'Core',
+          tables: [
+            { id: 'A', name: 'Table A', fields: [{ id: generateAnalyticsId(), field: 'bId', label: 'B ID', dataType: 'string' }, { id: generateAnalyticsId(), field: 'val', label: 'Val', dataType: 'number' }], rows: [{ bId: '1', val: 10 }] },
+            { id: 'B', name: 'Table B', fields: [{ id: generateAnalyticsId(), field: 'id', label: 'ID', dataType: 'string' }, { id: generateAnalyticsId(), field: 'name', label: 'Name', dataType: 'string' }], rows: [{ id: '1', name: 'Beta' }] },
+            { id: 'C', name: 'Table C', fields: [{ id: generateAnalyticsId(), field: 'bId', label: 'B ID', dataType: 'string' }, { id: generateAnalyticsId(), field: 'tag', label: 'Tag', dataType: 'string' }], rows: [{ bId: '1', tag: 'Gamma' }] },
+            { id: 'D', name: 'Table D', fields: [{ id: generateAnalyticsId(), field: 'bId', label: 'B ID', dataType: 'string' }, { id: generateAnalyticsId(), field: 'score', label: 'Score', dataType: 'number' }], rows: [{ bId: '1', score: 99 }] }
+          ]
+        }
+      ],
+      relations: [
+        { id: generateAnalyticsId(), fromTableId: 'A', fromField: 'bId', toTableId: 'B', toField: 'id' },
+        { id: generateAnalyticsId(), fromTableId: 'B', fromField: 'id', toTableId: 'C', toField: 'bId' },
+        { id: generateAnalyticsId(), fromTableId: 'B', fromField: 'id', toTableId: 'D', toField: 'bId' }
+      ]
+    };
+
     TestBed.configureTestingModule({
       imports: [GpAnalyticsDesigner]
     });
 
     const fixture = TestBed.createComponent(GpAnalyticsDesigner);
-    fixture.componentRef.setInput('catalog', SAMPLE_CATALOG);
+    fixture.componentRef.setInput('catalog', fourTableCatalog);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance;
+
+    // 1. Initially nothing selected and all 4 tables enabled
+    expect(fixture.nativeElement.querySelector('.gp-analytics-empty-state')).toBeTruthy();
+    expect(cmp.isTableEnabled('A')).toBe(true);
+    expect(cmp.isTableEnabled('B')).toBe(true);
+    expect(cmp.isTableEnabled('C')).toBe(true);
+    expect(cmp.isTableEnabled('D')).toBe(true);
+
+    // 2. Expanding Table A does NOT add any fields
+    cmp.toggleTableExpand('A');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.gp-analytics-empty-state')).toBeTruthy();
+
+    // 3. Picking a field from Table A enables ONLY A and B; C and D are disabled
+    const tableA = GpAnalyticsEngine.findTable(fourTableCatalog, 'A')!;
+    const tableB = GpAnalyticsEngine.findTable(fourTableCatalog, 'B')!;
+    cmp.addFieldFromTable(tableA, tableA.fields[1]);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Sales & Finance');
-    expect(fixture.nativeElement.textContent).toContain('Orders');
+    expect(cmp.isTableEnabled('A')).toBe(true);
+    expect(cmp.isTableEnabled('B')).toBe(true);
+    expect(cmp.isTableEnabled('C')).toBe(false);
+    expect(cmp.isTableEnabled('D')).toBe(false);
     expect(fixture.nativeElement.querySelector('.gp-analytics-tabular-table')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('gp-analytics-widget')).toBeTruthy();
+
+    // 4. Picking a field from Table B now unlocks C and D (directly joined to B)
+    cmp.addFieldFromTable(tableB, tableB.fields[1]);
+    fixture.detectChanges();
+
+    expect(cmp.isTableEnabled('C')).toBe(true);
+    expect(cmp.isTableEnabled('D')).toBe(true);
+
+    // 5. Clearing all fields unlocks all 4 tables again
+    cmp.clearAll();
+    fixture.detectChanges();
+    expect(cmp.isTableEnabled('A')).toBe(true);
+    expect(cmp.isTableEnabled('C')).toBe(true);
+    expect(cmp.isTableEnabled('D')).toBe(true);
   });
 
   it('supports cross-filtering via GpAnalyticsQueryService and renders <gp-dashboard-designer>', () => {

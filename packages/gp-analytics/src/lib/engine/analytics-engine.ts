@@ -116,8 +116,35 @@ export class GpAnalyticsEngine {
   }
 
   /**
+   * Computes which table IDs are eligible for field selection given the set of currently
+   * selected table IDs.
+   * - When `selectedTableIds` is empty, ALL tables in the catalog are enabled.
+   * - Otherwise, only tables already in `selectedTableIds` AND tables directly joined to
+   *   at least one table in `selectedTableIds` (via `catalog.relations`) are enabled.
+   */
+  public static getEnabledTableIds(
+    catalog: GpAnalyticsCatalog | null | undefined,
+    selectedTableIds: Iterable<string>
+  ): Set<string> {
+    const allTables = this.getAllTables(catalog);
+    const selected = new Set(selectedTableIds);
+    if (selected.size === 0) {
+      return new Set(allTables.map((t) => t.id));
+    }
+
+    const enabled = new Set<string>(selected);
+    for (const tableId of selected) {
+      const rels = this.getRelationsForTable(catalog, tableId);
+      for (const rel of rels) {
+        enabled.add(rel.toTableId);
+      }
+    }
+    return enabled;
+  }
+
+  /**
    * Materializes a virtual `GpAnalyticsTable` by joining selected relations onto `baseTableId`.
-   * Only joins tables where a declared link exists in `catalog.relations` (supporting bidirectional traversal).
+   * Supports multi-hop joins (e.g. A -> B -> C) as long as each hop is connected via `catalog.relations`.
    * Joined columns are prefixed with `<toTableId>.<field>` to prevent collisions.
    */
   public static resolveJoinedTable(
@@ -133,56 +160,67 @@ export class GpAnalyticsEngine {
       return base;
     }
 
-    const activeRelations = this.getRelationsForTable(catalog, baseTableId).filter((r) => joinIds.includes(r.id));
-    if (activeRelations.length === 0) {
-      return base;
-    }
-
+    const remainingIds = new Set(joinIds);
+    const joinedTables = new Set<string>([baseTableId]);
     const mergedFields: GpAnalyticsField[] = [...base.fields];
     let workingRows: Record<string, any>[] = base.rows.map((r) => ({ ...r }));
 
-    for (const rel of activeRelations) {
-      const targetTable = this.findTable(catalog, rel.toTableId);
-      if (!targetTable) {
-        continue;
-      }
+    let progress = true;
+    while (progress && remainingIds.size > 0) {
+      progress = false;
+      for (const currentTableId of Array.from(joinedTables)) {
+        const candidates = this.getRelationsForTable(catalog, currentTableId).filter(
+          (r) => remainingIds.has(r.id) && !joinedTables.has(r.toTableId)
+        );
 
-      // Build lookup index on target table
-      const lookup = new Map<string, Record<string, any>>();
-      for (const tRow of targetTable.rows) {
-        const key = tRow[rel.toField];
-        if (key !== null && key !== undefined && !lookup.has(String(key))) {
-          lookup.set(String(key), tRow);
-        }
-      }
+        for (const rel of candidates) {
+          const targetTable = this.findTable(catalog, rel.toTableId);
+          remainingIds.delete(rel.id);
+          if (!targetTable) {
+            continue;
+          }
 
-      // Append prefixed target fields
-      for (const tf of targetTable.fields) {
-        const prefixedField = `${targetTable.id}.${tf.field}`;
-        if (!mergedFields.some((f) => f.field === prefixedField)) {
-          mergedFields.push({
-            ...tf,
-            field: prefixedField,
-            label: `${targetTable.name}: ${tf.label}`,
-            formula: undefined
-          });
-        }
-      }
+          // Build lookup index on target table
+          const lookup = new Map<string, Record<string, any>>();
+          for (const tRow of targetTable.rows) {
+            const key = tRow[rel.toField];
+            if (key !== null && key !== undefined && !lookup.has(String(key))) {
+              lookup.set(String(key), tRow);
+            }
+          }
 
-      const nextRows: Record<string, any>[] = [];
-      for (const row of workingRows) {
-        const fk = row[rel.fromField];
-        const match = fk !== null && fk !== undefined ? lookup.get(String(fk)) : undefined;
-        if (!match && rel.joinType === 'inner') {
-          continue;
+          // Append prefixed target fields
+          for (const tf of targetTable.fields) {
+            const prefixedField = `${targetTable.id}.${tf.field}`;
+            if (!mergedFields.some((f) => f.field === prefixedField)) {
+              mergedFields.push({
+                ...tf,
+                field: prefixedField,
+                label: `${targetTable.name}: ${tf.label}`,
+                formula: undefined
+              });
+            }
+          }
+
+          const fromKey = currentTableId === baseTableId ? rel.fromField : `${currentTableId}.${rel.fromField}`;
+          const nextRows: Record<string, any>[] = [];
+          for (const row of workingRows) {
+            const fk = row[fromKey];
+            const match = fk !== null && fk !== undefined ? lookup.get(String(fk)) : undefined;
+            if (!match && rel.joinType === 'inner') {
+              continue;
+            }
+            const merged: Record<string, any> = { ...row };
+            for (const tf of targetTable.fields) {
+              merged[`${targetTable.id}.${tf.field}`] = match ? match[tf.field] : null;
+            }
+            nextRows.push(merged);
+          }
+          workingRows = nextRows;
+          joinedTables.add(targetTable.id);
+          progress = true;
         }
-        const merged: Record<string, any> = { ...row };
-        for (const tf of targetTable.fields) {
-          merged[`${targetTable.id}.${tf.field}`] = match ? match[tf.field] : null;
-        }
-        nextRows.push(merged);
       }
-      workingRows = nextRows;
     }
 
     return {
