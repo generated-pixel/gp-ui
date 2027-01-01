@@ -17,6 +17,7 @@ import {
 } from 'gp-ui';
 import { GpThemeManager } from 'gp-ui-theme';
 import { GpIcon } from 'gp-ui-icons';
+import { GpA11yWidget, GpA11ySkipLinks } from '@generatedpixel/gp-a11y';
 import { ThemeEditorDialog } from './pages/theming/theme-editor-dialog';
 import { ThemeEditorService } from './pages/theming/theme-editor.service';
 
@@ -48,6 +49,8 @@ export interface ComponentCatalogueItem {
     GpCommandPalette,
     GpDevTools,
     GpEasterEgg,
+    GpA11yWidget,
+    GpA11ySkipLinks,
     ThemeEditorDialog
   ],
   templateUrl: './app.html',
@@ -101,7 +104,8 @@ export class App {
       badge: 'v1.3'
     },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
-    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'New' },
+    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'v1.4' },
+    { name: 'Accessibility Suite', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },

@@ -54,7 +54,8 @@ $PackagePaths = @(
   (Join-Path $ScriptDir "packages/gp-css/package.json"),
   (Join-Path $ScriptDir "packages/gp-grid/package.json"),
   (Join-Path $ScriptDir "packages/gp-rules/package.json"),
-  (Join-Path $ScriptDir "packages/gp-analytics/package.json")
+  (Join-Path $ScriptDir "packages/gp-analytics/package.json"),
+  (Join-Path $ScriptDir "packages/gp-a11y/package.json")
 )
 
 # 1. Version Handling
@@ -141,8 +142,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Copy package-specific Readme to corresponding output packages
-# Dependency-safe order for v1.3.0 GA (gp-analytics is scheduled for v1.4.0)
-$PackageNames = @("gp-ui-theme", "gp-ui-icons", "gp-css", "gp-ui", "gp-grid", "gp-rules")
+# Dependency-safe order for v1.4.0 GA (all 8 packages)
+$PackageNames = @("gp-ui-theme", "gp-ui-icons", "gp-css", "gp-ui", "gp-grid", "gp-rules", "gp-analytics", "gp-a11y")
 $DistPackages = @()
 
 foreach ($pkg in $PackageNames) {
@@ -219,6 +220,8 @@ if (-not $SkipPublish) {
   Write-Host "  - @generatedpixel/gp-css@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-grid@$NewVersion" -ForegroundColor Cyan
   Write-Host "  - @generatedpixel/gp-rules@$NewVersion" -ForegroundColor Cyan
+  Write-Host "  - @generatedpixel/gp-analytics@$NewVersion" -ForegroundColor Cyan
+  Write-Host "  - @generatedpixel/gp-a11y@$NewVersion" -ForegroundColor Cyan
 } else {
   Write-Host ""
   Write-Host "Publishing skipped as requested. Artifacts are ready in dist/packages/." -ForegroundColor Yellow

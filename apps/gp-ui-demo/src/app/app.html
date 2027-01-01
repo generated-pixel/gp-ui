@@ -1,3 +1,4 @@
+<gp-a11y-skip-links />
 <div class="app-layout">
   <header class="app-header">
     <div class="site-shell-header">
@@ -208,7 +209,7 @@
         <div class="sidebar-header-note">
           <span>gp-ui Framework v{{ version }}</span>
         </div>
-        <nav class="sidebar-nav">
+        <nav id="main-nav" class="sidebar-nav">
           @for (cat of categoryNames(); track cat) {
           <div class="nav-category">
             <div class="nav-category-title">{{ cat }}</div>
@@ -322,7 +323,7 @@
     </div>
     }
 
-    <main class="app-main-docs">
+    <main id="main-content" class="app-main-docs">
       <router-outlet />
     </main>
   </div>
@@ -348,4 +349,5 @@
   <gp-command-palette [items]="commandPaletteItems" (onSelect)="onCommandSelected($event)" />
   <gp-devtools />
   <gp-easter-egg spriteSrc="/gp-cat.png" [(active)]="catActive" />
+  <gp-a11y-widget position="bottom-right" />
 </div>

@@ -1,114 +1,143 @@
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
-import { GpButton, GpTag } from 'gp-ui';
-import { GpPivotGrid, GpAnalyticsFilter, GpPivotConfig } from '@generatedpixel/gp-analytics';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import {
+  GpAnalyticsDataset,
+  GpAnalyticsFilter,
+  GpDashboardDesigner,
+  GpDashboardWidgetConfig
+} from '@generatedpixel/gp-analytics';
+import { GpBadge } from 'gp-ui';
+import { DocCode } from '../../shared/doc-code';
 
 @Component({
   selector: 'app-analytics-demo',
+  imports: [GpDashboardDesigner, GpBadge, DocCode],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GpButton, GpTag, GpPivotGrid],
   template: `
-    <div class="doc-page">
-      <header class="doc-hero">
-        <div class="doc-hero__badges">
-          <gp-tag value="@generatedpixel/gp-analytics" severity="primary" />
-          <gp-tag value="v1.3.0" severity="success" />
-          <gp-tag value="BI & Reporting" severity="info" />
-        </div>
-        <h1>BI, Reporting &amp; Pivot Grid</h1>
-        <p>
-          Re-architected modular BI &amp; Reporting suite built on <code>gp-ui</code>, <code>gp-grid</code>, and
-          <code>gp-rules</code> (<code>GpExpressionEvaluator</code>) with zero duplicated infrastructure.
-        </p>
-      </header>
+    <div class="doc-section">
+      <div class="doc-section-title">
+        <span>&#64;generatedpixel/gp-analytics — BI, Reporting &amp; Dashboard Studio</span>
+        <gp-badge value="GA v1.4.0" severity="success" size="sm" />
+      </div>
+      <p class="doc-section-desc">
+        Modular Angular 22.3 Business Intelligence suite featuring <code>&lt;gp-filter-bar&gt;</code>,
+        <code>&lt;gp-analytical-chart&gt;</code> (Bar, Horizontal Bar, Line, Donut, KPI),
+        <code>&lt;gp-pivot-grid&gt;</code> with CSV export, <code>&lt;gp-tabular-report&gt;</code> with group subtotals,
+        and <code>&lt;gp-dashboard-designer&gt;</code> with click-to-cross-filter. Click any bar, slice, or pivot row to
+        cross-filter the entire dashboard!
+      </p>
 
-      <section class="doc-card" style="padding: 1.25rem; border: 1px solid var(--gp-color-border); border-radius: var(--gp-radius-lg); background: var(--gp-color-surface); margin-bottom: 1.5rem;">
-        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            <strong>Region Filter:</strong>
-            @for (region of regions; track region) {
-              <gp-button
-                [label]="region"
-                size="sm"
-                [severity]="selectedRegion() === region ? 'primary' : 'secondary'"
-                [outlined]="selectedRegion() !== region"
-                (onClickEvent)="selectedRegion.set(region)"
-              />
-            }
-          </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            <strong>Measure:</strong>
-            <gp-button
-              label="Revenue (Sum)"
-              size="sm"
-              [severity]="measureMode() === 'revenue' ? 'primary' : 'secondary'"
-              [outlined]="measureMode() !== 'revenue'"
-              (onClickEvent)="measureMode.set('revenue')"
-            />
-            <gp-button
-              label="Profit (Formula: revenue - cost)"
-              size="sm"
-              [severity]="measureMode() === 'profit' ? 'primary' : 'secondary'"
-              [outlined]="measureMode() !== 'profit'"
-              (onClickEvent)="measureMode.set('profit')"
-            />
-          </div>
-        </div>
+      <gp-dashboard-designer
+        title="Executive Revenue & Margin BI Studio"
+        [dataset]="dataset"
+        [(widgets)]="widgets"
+        [(filters)]="filters"
+        (configExported)="lastExport.set($event)"
+      />
 
-        <gp-pivot-grid
-          title="Regional Quarterly Performance"
-          [rows]="salesRows"
-          [config]="pivotConfig()"
-          [filters]="activeFilters()"
-        />
-      </section>
+      @if (lastExport()) {
+        <div style="margin-top: 1rem">
+          <doc-code [code]="lastExport()" language="json" />
+        </div>
+      }
     </div>
   `
 })
 export class AnalyticsDemoPage {
-  protected readonly regions = ['All', 'North', 'South', 'West'];
-  protected readonly selectedRegion = signal<string>('All');
-  protected readonly measureMode = signal<'revenue' | 'profit'>('revenue');
+  protected readonly filters = signal<GpAnalyticsFilter[]>([]);
+  protected readonly lastExport = signal<string>('');
 
-  protected readonly salesRows = [
-    { region: 'North', quarter: 'Q1', revenue: 124000, cost: 72000 },
-    { region: 'North', quarter: 'Q2', revenue: 148000, cost: 81000 },
-    { region: 'North', quarter: 'Q3', revenue: 162000, cost: 88000 },
-    { region: 'South', quarter: 'Q1', revenue: 98000, cost: 59000 },
-    { region: 'South', quarter: 'Q2', revenue: 131000, cost: 74000 },
-    { region: 'South', quarter: 'Q3', revenue: 155000, cost: 82000 },
-    { region: 'West', quarter: 'Q1', revenue: 185000, cost: 101000 },
-    { region: 'West', quarter: 'Q2', revenue: 210000, cost: 112000 },
-    { region: 'West', quarter: 'Q3', revenue: 238000, cost: 125000 }
-  ];
+  protected readonly dataset: GpAnalyticsDataset = {
+    id: 'exec-sales',
+    name: 'Global Sales & Margin Dataset',
+    dimensions: [
+      { field: 'region', label: 'Region' },
+      { field: 'product', label: 'Product' },
+      { field: 'quarter', label: 'Quarter' }
+    ],
+    measures: [
+      { field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' },
+      { field: 'profit', label: 'Profit', aggregation: 'sum', formula: 'revenue - cost', format: 'currency' }
+    ],
+    rows: [
+      { region: 'North America', product: 'gp-ui Enterprise', quarter: 'Q1', revenue: 48000, cost: 14000 },
+      { region: 'North America', product: 'gp-grid Studio', quarter: 'Q1', revenue: 31000, cost: 10500 },
+      { region: 'North America', product: 'gp-analytics BI', quarter: 'Q2', revenue: 54000, cost: 16200 },
+      { region: 'Europe', product: 'gp-ui Enterprise', quarter: 'Q1', revenue: 41000, cost: 13200 },
+      { region: 'Europe', product: 'gp-grid Studio', quarter: 'Q2', revenue: 28500, cost: 9100 },
+      { region: 'Europe', product: 'gp-analytics BI', quarter: 'Q2', revenue: 46000, cost: 14800 },
+      { region: 'APAC', product: 'gp-ui Enterprise', quarter: 'Q1', revenue: 36000, cost: 11000 },
+      { region: 'APAC', product: 'gp-analytics BI', quarter: 'Q2', revenue: 39500, cost: 12100 }
+    ]
+  };
 
-  protected readonly activeFilters = computed<GpAnalyticsFilter[]>(() => {
-    const r = this.selectedRegion();
-    return r === 'All' ? [] : [{ field: 'region', operator: 'eq', value: r }];
-  });
-
-  protected readonly pivotConfig = computed<GpPivotConfig>(() => {
-    if (this.measureMode() === 'profit') {
-      return {
-        rowField: 'region',
-        columnField: 'quarter',
-        measure: {
-          field: 'profit',
-          label: 'Profit',
-          aggregation: 'sum',
-          formula: 'revenue - cost',
-          format: 'currency'
-        }
-      };
-    }
-    return {
-      rowField: 'region',
-      columnField: 'quarter',
-      measure: {
-        field: 'revenue',
-        label: 'Revenue',
-        aggregation: 'sum',
-        format: 'currency'
+  protected readonly widgets = signal<GpDashboardWidgetConfig[]>([
+    {
+      id: 'kpi-rev',
+      title: 'Total Revenue',
+      kind: 'kpi',
+      chartConfig: {
+        type: 'kpi',
+        dimensionField: 'region',
+        measure: { field: 'revenue', label: 'Gross Revenue', aggregation: 'sum', format: 'currency' }
       }
-    };
-  });
+    },
+    {
+      id: 'kpi-profit',
+      title: 'Net Profit (Formula: revenue - cost)',
+      kind: 'kpi',
+      chartConfig: {
+        type: 'kpi',
+        dimensionField: 'region',
+        measure: { field: 'profit', label: 'Calculated Profit', aggregation: 'sum', formula: 'revenue - cost', format: 'currency' }
+      }
+    },
+    {
+      id: 'chart-product',
+      title: 'Revenue by Product (Click to Cross-Filter)',
+      kind: 'chart',
+      chartConfig: {
+        type: 'bar',
+        dimensionField: 'product',
+        measure: { field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' },
+        sortDirection: 'desc'
+      }
+    },
+    {
+      id: 'chart-region',
+      title: 'Profit Share by Region',
+      kind: 'chart',
+      chartConfig: {
+        type: 'donut',
+        dimensionField: 'region',
+        measure: { field: 'profit', label: 'Profit', aggregation: 'sum', formula: 'revenue - cost', format: 'currency' }
+      }
+    },
+    {
+      id: 'pivot-matrix',
+      title: 'Region × Product Profit Pivot Matrix',
+      kind: 'pivot',
+      colSpan: 2,
+      pivotConfig: {
+        rowField: 'region',
+        columnField: 'product',
+        measure: { field: 'profit', label: 'Profit', aggregation: 'sum', formula: 'revenue - cost', format: 'currency' }
+      }
+    },
+    {
+      id: 'banded-report',
+      title: 'Grouped Sales & Profit Ledger',
+      kind: 'report',
+      colSpan: 2,
+      reportConfig: {
+        groupBy: 'region',
+        columns: [
+          { field: 'product', header: 'Product' },
+          { field: 'quarter', header: 'Quarter' },
+          { field: 'revenue', header: 'Revenue', format: 'currency', aggregation: 'sum' },
+          { field: 'cost', header: 'Cost', format: 'currency', aggregation: 'sum' },
+          { field: 'profit', header: 'Profit', format: 'currency', formula: 'revenue - cost', aggregation: 'sum' }
+        ]
+      }
+    }
+  ]);
 }

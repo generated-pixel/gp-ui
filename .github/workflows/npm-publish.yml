@@ -76,7 +76,13 @@ jobs:
           cd dist/packages/gp-rules && npm publish --access public --provenance
           cd ../../..
 
-          # @generatedpixel/gp-analytics is scheduled for v1.4.0 GA
+          echo "Publishing @generatedpixel/gp-analytics..."
+          cd dist/packages/gp-analytics && npm publish --access public --provenance
+          cd ../../..
+
+          echo "Publishing @generatedpixel/gp-a11y..."
+          cd dist/packages/gp-a11y && npm publish --access public --provenance
+          cd ../../..
 
       - name: Resolve Published Suite Version
         id: suite_version
