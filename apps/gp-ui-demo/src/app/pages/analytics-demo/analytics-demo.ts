@@ -6,6 +6,7 @@ import {
   GpAnalyticsSerializer,
   GpAnalyticsWidget,
   GpAnalyticsWidgetDefinition,
+  GpAnalyticsWidgetLibrary,
   GpDashboardDesigner,
   GpSavedDatasetDefinition,
   generateAnalyticsId
@@ -59,23 +60,26 @@ import { DocCode } from '../../shared/doc-code';
       </div>
     </div>
 
-    <!-- MODE A: QUERY & WIDGET DESIGNER -->
+    <!-- MODE A: 3-COLUMN DRAG & DROP DATASET + WIDGET DESIGNER -->
     @if (activeTab() === 'designer') {
       <div class="doc-section">
         <gp-analytics-designer
           [catalog]="catalog()"
-          (widgetCreated)="onWidgetCreated($event)"
+          [savedDatasets]="savedDatasets()"
+          [widgetLibraries]="widgetLibraries()"
+          (widgetSavedToLibrary)="onWidgetSavedToLibrary($event)"
           (datasetSaved)="onDatasetSaved($event)"
         />
       </div>
     }
 
-    <!-- MODE B: INTERACTIVE & SELF-SERVICE DASHBOARD -->
+    <!-- MODE B: INTERACTIVE & SELF-SERVICE DASHBOARD (PULLS FROM WIDGET LIBRARIES) -->
     @if (activeTab() === 'dashboard') {
       <div class="doc-section">
         <gp-dashboard-designer
           title="Executive BI & Operations Dashboard"
           [catalog]="catalog()"
+          [widgetLibraries]="widgetLibraries()"
           [(widgetDefinitions)]="dashboardWidgets"
           [(filters)]="filters"
           [(designMode)]="designMode"
@@ -358,6 +362,68 @@ export class AnalyticsDemoPage {
     aggregation: 'sum'
   };
 
+  protected readonly widgetLibraries = signal<GpAnalyticsWidgetLibrary[]>([
+    {
+      id: generateAnalyticsId(),
+      name: 'Executive Sales Library',
+      description: 'Reusable revenue, profit, and regional BI widgets.',
+      widgets: [
+        {
+          id: generateAnalyticsId(),
+          title: 'Total Revenue KPI',
+          kind: 'kpi',
+          tableId: this.ordersTableId,
+          dimensionField: 'region',
+          measureField: 'revenue',
+          aggregation: 'sum'
+        },
+        {
+          id: generateAnalyticsId(),
+          title: 'Revenue by Product (Bar)',
+          kind: 'bar',
+          tableId: this.ordersTableId,
+          dimensionField: 'product',
+          measureField: 'revenue',
+          aggregation: 'sum'
+        },
+        {
+          id: generateAnalyticsId(),
+          title: 'Profit Share by Region (Donut)',
+          kind: 'donut',
+          tableId: this.ordersTableId,
+          dimensionField: 'region',
+          measureField: 'profit',
+          aggregation: 'sum'
+        }
+      ]
+    },
+    {
+      id: generateAnalyticsId(),
+      name: 'Operations & SaaS Library',
+      description: 'Subscription MRR and support SLA widgets.',
+      widgets: [
+        {
+          id: generateAnalyticsId(),
+          title: 'Active MRR (Subscriptions)',
+          kind: 'kpi',
+          tableId: this.subscriptionsTableId,
+          dimensionField: 'plan',
+          measureField: 'mrr',
+          aggregation: 'sum'
+        },
+        {
+          id: generateAnalyticsId(),
+          title: 'Avg Resolution Hours by Priority',
+          kind: 'horizontal-bar',
+          tableId: this.ticketsTableId,
+          dimensionField: 'priority',
+          measureField: 'resolutionHours',
+          aggregation: 'avg'
+        }
+      ]
+    }
+  ]);
+
   protected readonly standaloneSnippet = `<!-- Place any BI widget standalone without a grid or dashboard -->
 <gp-analytics-widget
   [catalog]="catalog"
@@ -372,8 +438,13 @@ export class AnalyticsDemoPage {
   }"
 />`;
 
-  protected onWidgetCreated(widget: GpAnalyticsWidgetDefinition): void {
-    this.dashboardWidgets.update((list) => [...list, widget]);
+  protected onWidgetSavedToLibrary(event: { libraryId: string; widget: GpAnalyticsWidgetDefinition }): void {
+    this.widgetLibraries.update((libs) =>
+      libs.map((lib) =>
+        lib.id === event.libraryId ? { ...lib, widgets: [...lib.widgets, event.widget] } : lib
+      )
+    );
+    this.dashboardWidgets.update((list) => [...list, { ...event.widget, id: generateAnalyticsId() }]);
     this.activeTab.set('dashboard');
     this.designMode.set(true);
   }
@@ -401,6 +472,7 @@ export class AnalyticsDemoPage {
         catalog: this.catalog(),
         datasets: this.savedDatasets(),
         widgets: this.dashboardWidgets(),
+        widgetLibraries: this.widgetLibraries(),
         dashboards: [
           {
             id: generateAnalyticsId(),
