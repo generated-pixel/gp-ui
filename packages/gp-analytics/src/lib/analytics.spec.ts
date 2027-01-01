@@ -238,5 +238,16 @@ describe('@generatedpixel/gp-analytics', () => {
     const validation = GpAnalyticsSerializer.validateCatalog(normalized);
     expect(validation.valid).toBe(true);
     expect(validation.warnings.length).toBe(0);
+
+    // Widget Library JSON round-trip
+    const libJson = GpAnalyticsSerializer.exportWidgetLibraryJson({
+      id: generateAnalyticsId(),
+      name: 'Sales Library',
+      widgets: [{ id: generateAnalyticsId(), title: 'Rev KPI', kind: 'kpi', tableId: 'orders', measureField: 'revenue', aggregation: 'sum' }]
+    });
+    const loadedLib = GpAnalyticsSerializer.importWidgetLibraryJson(libJson);
+    expect(loadedLib.name).toBe('Sales Library');
+    expect(loadedLib.widgets.length).toBe(1);
+    expect(isUuidV7(loadedLib.id)).toBe(true);
   });
 });

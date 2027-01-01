@@ -10,6 +10,8 @@ import {
   GpAnalyticsValidationResult,
   GpAnalyticsWidgetDefinition,
   GpAnalyticsWidgetEnvelope,
+  GpAnalyticsWidgetLibrary,
+  GpAnalyticsWidgetLibraryEnvelope,
   GpAnalyticsWorkspaceEnvelope,
   GpSavedDatasetDefinition
 } from '../models/analytics.models';
@@ -195,6 +197,32 @@ export class GpAnalyticsSerializer {
     return widget;
   }
 
+  // --- Widget Libraries ---
+
+  public static exportWidgetLibraryJson(library: GpAnalyticsWidgetLibrary): string {
+    const envelope: GpAnalyticsWidgetLibraryEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-widget-library',
+      exportedAt: new Date().toISOString(),
+      library: {
+        ...library,
+        id: library.id || generateAnalyticsId(),
+        widgets: library.widgets.map((w) => ({ ...w, id: w.id || generateAnalyticsId() }))
+      }
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importWidgetLibraryJson(json: string): GpAnalyticsWidgetLibrary {
+    const parsed = JSON.parse(json);
+    const library: GpAnalyticsWidgetLibrary =
+      parsed?.kind === 'gp-analytics-widget-library' && parsed.library ? parsed.library : parsed;
+    if (!library?.id || !Array.isArray(library.widgets)) {
+      throw new Error('Invalid gp-analytics widget library JSON: missing "id" or "widgets" array.');
+    }
+    return library;
+  }
+
   // --- Dashboards ---
 
   public static exportDashboardJson(dashboard: GpAnalyticsDashboardDefinition): string {
@@ -223,6 +251,7 @@ export class GpAnalyticsSerializer {
     catalog: GpAnalyticsCatalog;
     datasets?: GpSavedDatasetDefinition[];
     widgets?: GpAnalyticsWidgetDefinition[];
+    widgetLibraries?: GpAnalyticsWidgetLibrary[];
     dashboards?: GpAnalyticsDashboardDefinition[];
   }): string {
     const envelope: GpAnalyticsWorkspaceEnvelope = {
@@ -232,6 +261,7 @@ export class GpAnalyticsSerializer {
       catalog: params.catalog,
       datasets: params.datasets ?? [],
       widgets: params.widgets ?? [],
+      widgetLibraries: params.widgetLibraries ?? [],
       dashboards: params.dashboards ?? []
     };
     return JSON.stringify(envelope, null, 2);
@@ -253,6 +283,7 @@ export class GpAnalyticsSerializer {
       catalog: parsed.catalog,
       datasets: Array.isArray(parsed.datasets) ? parsed.datasets : [],
       widgets: Array.isArray(parsed.widgets) ? parsed.widgets : [],
+      widgetLibraries: Array.isArray(parsed.widgetLibraries) ? parsed.widgetLibraries : [],
       dashboards: Array.isArray(parsed.dashboards) ? parsed.dashboards : []
     };
   }

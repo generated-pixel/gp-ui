@@ -16,6 +16,7 @@ import {
   GpAnalyticsDimension,
   GpAnalyticsFilter,
   GpAnalyticsWidgetDefinition,
+  GpAnalyticsWidgetLibrary,
   GpDashboardWidgetConfig
 } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
@@ -101,43 +102,85 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
       }
 
       <!-- Catalog-driven Self-Service Dashboard powered by @generatedpixel/gp-grid -->
-      @if (catalog() && widgetDefinitions().length > 0) {
-        <gp-grid
-          [(items)]="gridItems"
-          [(deviceMode)]="deviceMode"
-          [columns]="12"
-          [rowHeight]="92"
-          [gap]="14"
-          [readonly]="!designMode()"
-          [showGridLines]="designMode()"
-          [showLockButton]="designMode()"
-          (itemRemoved)="onGridItemRemoved($event)"
+      @if (catalog()) {
+        <div
+          class="gp-dashboard-designer__workspace"
+          [class.gp-dashboard-designer__workspace--with-lib]="designMode() && widgetLibraries().length > 0"
         >
-          <ng-template #widgetTemplate let-item>
-            @if (widgetMap().get(item.id); as w) {
-              <gp-grid-widget
-                [item]="item"
-                [title]="w.title"
-                [badge]="w.kind.toUpperCase()"
-                [draggable]="designMode()"
-                [resizable]="designMode()"
-                [closeable]="designMode()"
-                [showLockButton]="designMode()"
-                (close)="removeWidget(w.id)"
-              >
-                <div class="gp-dashboard-designer__widget-body">
-                  <gp-analytics-widget
-                    [widget]="w"
-                    [catalog]="catalog()"
-                    [filters]="filters()"
-                    [embedded]="true"
-                    (crossFilter)="onCrossFilter($event.field, $event.value)"
-                  />
+          @if (designMode() && widgetLibraries().length > 0) {
+            <aside class="gp-dashboard-designer__lib-pane" aria-label="Widget libraries">
+              <div class="gp-dashboard-designer__lib-title">Widget Libraries</div>
+              @for (lib of widgetLibraries(); track lib.id) {
+                <div class="gp-dashboard-designer__lib-group">
+                  <div class="gp-dashboard-designer__lib-name">
+                    {{ lib.name }} ({{ lib.widgets.length }})
+                  </div>
+                  @for (w of lib.widgets; track w.id) {
+                    <div class="gp-dashboard-designer__lib-item">
+                      <div class="gp-dashboard-designer__lib-item-info">
+                        <strong>{{ w.title }}</strong>
+                        <span>{{ w.kind.toUpperCase() }}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="gp-dashboard-designer__btn gp-dashboard-designer__btn--active"
+                        [attr.aria-label]="'Add ' + w.title + ' to dashboard'"
+                        (click)="addWidgetFromLibrary(w)"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  }
                 </div>
-              </gp-grid-widget>
+              }
+            </aside>
+          }
+
+          <div class="gp-dashboard-designer__canvas">
+            @if (widgetDefinitions().length > 0) {
+              <gp-grid
+                [(items)]="gridItems"
+                [(deviceMode)]="deviceMode"
+                [columns]="12"
+                [rowHeight]="92"
+                [gap]="14"
+                [readonly]="!designMode()"
+                [showGridLines]="designMode()"
+                [showLockButton]="designMode()"
+                (itemRemoved)="onGridItemRemoved($event)"
+              >
+                <ng-template #widgetTemplate let-item>
+                  @if (widgetMap().get(item.id); as w) {
+                    <gp-grid-widget
+                      [item]="item"
+                      [title]="w.title"
+                      [badge]="w.kind.toUpperCase()"
+                      [draggable]="designMode()"
+                      [resizable]="designMode()"
+                      [closeable]="designMode()"
+                      [showLockButton]="designMode()"
+                      (close)="removeWidget(w.id)"
+                    >
+                      <div class="gp-dashboard-designer__widget-body">
+                        <gp-analytics-widget
+                          [widget]="w"
+                          [catalog]="catalog()"
+                          [filters]="filters()"
+                          [embedded]="true"
+                          (crossFilter)="onCrossFilter($event.field, $event.value)"
+                        />
+                      </div>
+                    </gp-grid-widget>
+                  }
+                </ng-template>
+              </gp-grid>
+            } @else {
+              <div class="gp-dashboard-designer__empty">
+                No widgets on this dashboard yet. Toggle Design Mode to add widgets from your Widget Libraries.
+              </div>
             }
-          </ng-template>
-        </gp-grid>
+          </div>
+        </div>
       } @else if (dataset(); as ds) {
         <!-- Legacy Single-Dataset Widgets -->
         <div class="gp-dashboard-designer__grid">
@@ -218,6 +261,84 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
           border-color: var(--gp-color-primary, #4f46e5);
         }
       }
+      .gp-dashboard-designer__workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .gp-dashboard-designer__workspace--with-lib {
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+      @media (max-width: 960px) {
+        .gp-dashboard-designer__workspace--with-lib {
+          grid-template-columns: 1fr;
+        }
+      }
+      .gp-dashboard-designer__lib-pane {
+        border: 1px solid var(--gp-color-border, #e2e8f0);
+        border-radius: var(--gp-radius-lg, 10px);
+        background: var(--gp-color-surface, #ffffff);
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .gp-dashboard-designer__lib-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--gp-color-text-muted, #526071);
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid var(--gp-color-divider, #e2e8f0);
+      }
+      .gp-dashboard-designer__lib-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .gp-dashboard-designer__lib-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .gp-dashboard-designer__lib-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.45rem 0.55rem;
+        border-radius: var(--gp-radius-sm, 6px);
+        border: 1px solid var(--gp-color-border, #e2e8f0);
+        background: var(--gp-color-surface-raised, #f8fafc);
+      }
+      .gp-dashboard-designer__lib-item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        min-width: 0;
+        font-size: 0.78rem;
+
+        strong {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        span {
+          font-size: 0.68rem;
+          color: var(--gp-color-text-muted, #526071);
+        }
+      }
+      .gp-dashboard-designer__canvas {
+        min-width: 0;
+      }
+      .gp-dashboard-designer__empty {
+        padding: 2rem;
+        text-align: center;
+        border: 1.5px dashed var(--gp-color-border, #cbd5e1);
+        border-radius: var(--gp-radius-lg, 10px);
+        color: var(--gp-color-text-muted, #526071);
+      }
       .gp-dashboard-designer__widget-body {
         flex: 1 1 auto;
         height: 100%;
@@ -248,6 +369,7 @@ export class GpDashboardDesigner {
   public title = input<string>('');
   public catalog = input<GpAnalyticsCatalog | null>(null);
   public dataset = input<GpAnalyticsDataset | null>(null);
+  public widgetLibraries = input<GpAnalyticsWidgetLibrary[]>([]);
   public widgetDefinitions = model<GpAnalyticsWidgetDefinition[]>([]);
   public widgets = model<GpDashboardWidgetConfig[]>([]);
   public filters = model<GpAnalyticsFilter[]>([]);
@@ -361,6 +483,14 @@ export class GpDashboardDesigner {
     } else {
       this.filters.set([...current.filter((f) => f.field !== field), { field, operator: 'eq', value }]);
     }
+  }
+
+  public addWidgetFromLibrary(widget: GpAnalyticsWidgetDefinition): void {
+    const instance: GpAnalyticsWidgetDefinition = {
+      ...widget,
+      id: generateAnalyticsId()
+    };
+    this.widgetDefinitions.update((list) => [...list, instance]);
   }
 
   protected onGridItemRemoved(item: GpGridItem): void {

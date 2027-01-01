@@ -141,6 +141,23 @@ export interface GpAnalyticsWidgetEnvelope {
   widget: GpAnalyticsWidgetDefinition;
 }
 
+/**
+ * Named collection of reusable BI widgets that dashboards can browse and drag/add to layouts.
+ */
+export interface GpAnalyticsWidgetLibrary {
+  id: string;
+  name: string;
+  description?: string;
+  widgets: GpAnalyticsWidgetDefinition[];
+}
+
+export interface GpAnalyticsWidgetLibraryEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-widget-library';
+  exportedAt: string;
+  library: GpAnalyticsWidgetLibrary;
+}
+
 export interface GpAnalyticsDashboardEnvelope {
   schemaVersion: string;
   kind: 'gp-analytics-dashboard';
@@ -155,6 +172,7 @@ export interface GpAnalyticsWorkspaceEnvelope {
   catalog: GpAnalyticsCatalog;
   datasets: GpSavedDatasetDefinition[];
   widgets: GpAnalyticsWidgetDefinition[];
+  widgetLibraries?: GpAnalyticsWidgetLibrary[];
   dashboards: GpAnalyticsDashboardDefinition[];
 }
 

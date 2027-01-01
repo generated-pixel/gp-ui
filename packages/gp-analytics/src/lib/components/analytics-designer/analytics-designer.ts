@@ -18,6 +18,7 @@ import {
   GpAnalyticsTableGroup,
   GpAnalyticsWidgetDefinition,
   GpAnalyticsWidgetKind,
+  GpAnalyticsWidgetLibrary,
   GpQuerySelectedField,
   GpSavedDatasetDefinition,
   GpTabularQueryResult,
@@ -28,11 +29,15 @@ import { GpAnalyticsSerializer } from '../../engine/analytics-serializer';
 import { generateAnalyticsId } from '../../utils/uuid-v7';
 import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 
+type DropZoneKind = 'fields' | 'groupBy' | 'sort' | 'filter' | null;
+
 /**
- * Interactive BI Query & Widget Designer (`<gp-analytics-designer>`).
- * - Left pane: Hierarchical Table Group Tree with typed selectable fields.
- * - Center pane: Query Builder (type-aware aggregations, group by, sort, filter, limit) -> Live Tabular Output.
- * - Right/Bottom pane: Widget Authoring Studio (KPI, Bar, Horizontal Bar, Line, Donut, Table, Pivot) with live preview.
+ * 3-Column Drag-and-Drop BI Query & Widget Designer (`<gp-analytics-designer>`).
+ * - **Left Pane**: Hierarchical Table Group Tree with draggable typed fields & join toggles.
+ * - **Middle Pane**: Live Tabular Dataset output, Save Dataset bar, Saved Datasets switcher,
+ *   and Widget Creator that saves widgets directly into a `GpAnalyticsWidgetLibrary`.
+ * - **Right Pane**: Drag-and-Drop Field Configuration Inspector (Selected Fields drop zone with
+ *   type-aware aggregations, Group By drop zone, Sort & Limit drop zone, and Filters drop zone).
  */
 @Component({
   selector: 'gp-analytics-designer',
@@ -40,10 +45,10 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="gp-analytics-designer" role="region" aria-label="BI Query and Widget Designer">
-      <!-- LEFT PANE: Table Group Tree & Selectable Typed Fields -->
-      <aside class="gp-analytics-designer__sidebar" aria-label="Data catalog schema tree">
-        <div class="gp-analytics-designer__pane-title">Data Catalog ({{ allTables().length }} Tables)</div>
+    <div class="gp-analytics-designer" role="region" aria-label="BI Drag and Drop Query and Widget Designer">
+      <!-- LEFT PANE: Draggable Field Tree -->
+      <aside class="gp-analytics-designer__left" aria-label="Data catalog schema tree">
+        <div class="gp-analytics-designer__pane-title">1. Fields &amp; Tables ({{ allTables().length }})</div>
 
         @for (group of catalog().groups || []; track group.id) {
           <div class="gp-analytics-tree-group">
@@ -73,238 +78,105 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                     </button>
 
                     @if (selectedTableId() === tbl.id && activeTable(); as resolvedTbl) {
+                      <!-- Join Related Tables -->
+                      @if (availableRelations().length > 0) {
+                        <div class="gp-analytics-tree-joins">
+                          <span class="gp-analytics-mini-label">Link / Join Tables:</span>
+                          @for (rel of availableRelations(); track rel.id) {
+                            <button
+                              type="button"
+                              class="gp-analytics-join-chip"
+                              [class.gp-analytics-join-chip--active]="activeJoinIds().includes(rel.id)"
+                              [attr.aria-pressed]="activeJoinIds().includes(rel.id)"
+                              (click)="toggleJoin(rel.id)"
+                            >
+                              🔗 {{ rel.name || rel.toTableId }}
+                            </button>
+                          }
+                        </div>
+                      }
+
+                      <div class="gp-analytics-tree-hint">Drag fields to the right panel or click +</div>
                       <div class="gp-analytics-tree-fields">
-                        @for (f of resolvedTbl.fields; track f.field) {
-                          <label class="gp-analytics-tree-field" [title]="f.description || f.label">
-                            <input
-                              type="checkbox"
-                              [checked]="isFieldSelected(f.field)"
-                              (change)="toggleField(f)"
-                            />
-                            <span class="gp-analytics-tree-field__name">{{ f.label }}</span>
-                            <span class="gp-analytics-type-badge gp-analytics-type-badge--{{ f.dataType }}">
-                              {{ typeLabel(f.dataType) }}
-                            </span>
-                          </label>
+                        @for (f of resolvedTbl.fields; track f.id || f.field) {
+                          <div
+                            class="gp-analytics-drag-field"
+                            [class.gp-analytics-drag-field--selected]="isFieldSelected(f.field)"
+                            draggable="true"
+                            (dragstart)="onFieldDragStart($event, f)"
+                            (dragend)="onFieldDragEnd()"
+                            [title]="(f.description || f.label) + ' — Drag to right panel'"
+                          >
+                            <span class="gp-analytics-drag-grip" aria-hidden="true">⋮⋮</span>
+                            <span class="gp-analytics-drag-field__name">{{ f.label }}</span>
+                            <span class="gp-analytics-type-badge">{{ typeLabel(f.dataType) }}</span>
+                            <button
+                              type="button"
+                              class="gp-analytics-add-field-btn"
+                              [attr.aria-label]="(isFieldSelected(f.field) ? 'Remove ' : 'Add ') + f.label"
+                              (click)="toggleField(f)"
+                            >
+                              {{ isFieldSelected(f.field) ? '✓' : '+' }}
+                            </button>
+                          </div>
                         }
                       </div>
                     }
                   </div>
                 }
-
-                @for (child of group.children || []; track child.id) {
-                  <div class="gp-analytics-tree-subgroup">
-                    <div class="gp-analytics-tree-subgroup__title">{{ child.name }}</div>
-                    @for (tbl of child.tables || []; track tbl.id) {
-                      <button
-                        type="button"
-                        class="gp-analytics-tree-table__btn"
-                        [class.gp-analytics-tree-table__btn--active]="selectedTableId() === tbl.id"
-                        (click)="selectTable(tbl.id)"
-                      >
-                        <span>⊞ {{ tbl.name }}</span>
-                        <span class="gp-analytics-tree-table__count">{{ tbl.rows.length }}</span>
-                      </button>
-                    }
-                  </div>
-                }
               </div>
             }
-          </div>
-        }
-
-        @for (tbl of catalog().tables || []; track tbl.id) {
-          <div class="gp-analytics-tree-table">
-            <button
-              type="button"
-              class="gp-analytics-tree-table__btn"
-              [class.gp-analytics-tree-table__btn--active]="selectedTableId() === tbl.id"
-              (click)="selectTable(tbl.id)"
-            >
-              <span>⊞ {{ tbl.name }}</span>
-              <span class="gp-analytics-tree-table__count">{{ tbl.rows.length }}</span>
-            </button>
           </div>
         }
       </aside>
 
-      <!-- MAIN AREA: Query Controls + Tabular Dataset Output + Widget Builder -->
-      <div class="gp-analytics-designer__main">
+      <!-- MIDDLE PANE: Live Tabular Data Preview + Save Dataset + Widget Studio -->
+      <div class="gp-analytics-designer__center">
         @if (activeTable(); as tbl) {
-          <!-- QUERY BUILDER CARD -->
-          <section class="gp-analytics-card" aria-label="Dataset query builder">
+          <section class="gp-analytics-card" aria-label="Live tabular dataset output">
             <div class="gp-analytics-card__head">
               <div>
-                <h3 class="gp-analytics-card__title">Dataset Query — {{ tbl.name }}</h3>
+                <h3 class="gp-analytics-card__title">2. Dataset Preview — {{ tbl.name }}</h3>
                 <span class="gp-analytics-card__sub">
-                  Select fields from the tree, configure type-aware aggregations, group by, sort, and filter.
+                  {{ tabularResult().rows.length }} of {{ tabularResult().totalRows }} rows •
+                  {{ tabularResult().columns.length }} columns
                 </span>
               </div>
               <div class="gp-analytics-inline-row">
-                <button type="button" class="gp-analytics-btn" (click)="saveCurrentDataset()">Save Dataset</button>
-                <button type="button" class="gp-analytics-btn" (click)="exportTabularCsv()">Export CSV</button>
-              </div>
-            </div>
-
-            <!-- Related Tables (Multi-Table Joins) -->
-            @if (availableRelations().length > 0) {
-              <div class="gp-analytics-query-section">
-                <span class="gp-analytics-section-label">Join Related Tables</span>
-                <div class="gp-analytics-pill-list">
-                  @for (rel of availableRelations(); track rel.id) {
-                    <button
-                      type="button"
-                      class="gp-analytics-pill"
-                      [class.gp-analytics-pill--active]="activeJoinIds().includes(rel.id)"
-                      [attr.aria-pressed]="activeJoinIds().includes(rel.id)"
-                      (click)="toggleJoin(rel.id)"
-                    >
-                      🔗 {{ rel.name || (rel.toTableId + ' (' + (rel.joinType || 'left').toUpperCase() + ')') }}
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-
-            <!-- Selected Fields & Type-Aware Aggregations -->
-            <div class="gp-analytics-query-section">
-              <span class="gp-analytics-section-label">Selected Fields &amp; Aggregations</span>
-              <div class="gp-analytics-field-chips">
-                @for (sf of selectedFields(); track sf.field) {
-                  <div class="gp-analytics-field-chip">
-                    <span class="gp-analytics-field-chip__name">{{ sf.label || sf.field }}</span>
-                    <select
-                      class="gp-analytics-select"
-                      [attr.aria-label]="'Aggregation for ' + (sf.label || sf.field)"
-                      [value]="sf.aggregation || 'none'"
-                      (change)="setFieldAggregation(sf.field, $any($event.target).value)"
-                    >
-                      @for (agg of getAllowedAggs(sf.field); track agg) {
-                        <option [value]="agg">{{ agg === 'none' ? 'Raw' : agg }}</option>
-                      }
-                    </select>
-                  </div>
-                }
-              </div>
-            </div>
-
-            <!-- Group By + Sort + Limit -->
-            <div class="gp-analytics-query-row">
-              <div class="gp-analytics-query-group">
-                <span class="gp-analytics-section-label">Group By</span>
-                <div class="gp-analytics-pill-list">
-                  @for (f of groupableFields(); track f.field) {
-                    <button
-                      type="button"
-                      class="gp-analytics-pill"
-                      [class.gp-analytics-pill--active]="groupBy().includes(f.field)"
-                      [attr.aria-pressed]="groupBy().includes(f.field)"
-                      (click)="toggleGroupBy(f.field)"
-                    >
-                      {{ f.label }}
-                    </button>
-                  }
-                </div>
-              </div>
-
-              <div class="gp-analytics-query-group">
-                <label class="gp-analytics-section-label" for="gp-designer-sort">Sort By</label>
-                <div class="gp-analytics-inline-row">
-                  <select
-                    id="gp-designer-sort"
-                    class="gp-analytics-select"
-                    [value]="sortField()"
-                    (change)="sortField.set($any($event.target).value)"
-                  >
-                    <option value="">None</option>
-                    @for (col of tabularResult().columns; track col.field) {
-                      <option [value]="col.field">{{ col.label }}</option>
-                    }
-                  </select>
-                  <button
-                    type="button"
-                    class="gp-analytics-btn"
-                    [disabled]="!sortField()"
-                    (click)="sortDirection.set(sortDirection() === 'asc' ? 'desc' : 'asc')"
-                  >
-                    {{ sortDirection().toUpperCase() }}
-                  </button>
-                </div>
-              </div>
-
-              <div class="gp-analytics-query-group">
-                <label class="gp-analytics-section-label" for="gp-designer-limit">Row Limit</label>
-                <input
-                  id="gp-designer-limit"
-                  type="number"
-                  min="0"
-                  max="1000"
-                  class="gp-analytics-input gp-analytics-input--sm"
-                  [value]="rowLimit()"
-                  (input)="rowLimit.set(+$any($event.target).value || 0)"
-                />
-              </div>
-            </div>
-
-            <!-- Filter Builder -->
-            <div class="gp-analytics-query-section">
-              <span class="gp-analytics-section-label">Filters</span>
-              <div class="gp-analytics-inline-row">
-                <select
-                  class="gp-analytics-select"
-                  aria-label="Filter field"
-                  [value]="draftFilterField()"
-                  (change)="draftFilterField.set($any($event.target).value)"
-                >
-                  @for (f of tbl.fields; track f.field) {
-                    <option [value]="f.field">{{ f.label }}</option>
-                  }
-                </select>
-                <select
-                  class="gp-analytics-select"
-                  aria-label="Filter operator"
-                  [value]="draftFilterOp()"
-                  (change)="draftFilterOp.set($any($event.target).value)"
-                >
-                  <option value="eq">Equals</option>
-                  <option value="neq">Not Equals</option>
-                  <option value="contains">Contains</option>
-                  <option value="gt">&gt;</option>
-                  <option value="gte">&gt;=</option>
-                  <option value="lt">&lt;</option>
-                  <option value="lte">&lt;=</option>
-                </select>
                 <input
                   type="text"
                   class="gp-analytics-input"
-                  placeholder="Value..."
-                  aria-label="Filter value"
-                  [value]="draftFilterValue()"
-                  (input)="draftFilterValue.set($any($event.target).value)"
+                  placeholder="Dataset name..."
+                  aria-label="Dataset name"
+                  [value]="datasetName()"
+                  (input)="datasetName.set($any($event.target).value)"
                 />
-                <button type="button" class="gp-analytics-btn" (click)="addFilter()">Add Filter</button>
+                <button type="button" class="gp-analytics-btn gp-analytics-btn--primary" (click)="saveCurrentDataset()">
+                  Save Dataset
+                </button>
+                <button type="button" class="gp-analytics-btn" (click)="exportTabularCsv()">CSV</button>
               </div>
-              @if (filters().length > 0) {
-                <div class="gp-analytics-pill-list" style="margin-top: 0.45rem">
-                  @for (fl of filters(); track $index) {
-                    <button
-                      type="button"
-                      class="gp-analytics-pill gp-analytics-pill--active"
-                      (click)="removeFilter($index)"
-                      [attr.aria-label]="'Remove filter ' + fl.field"
-                    >
-                      {{ fl.field }} {{ fl.operator }} {{ fl.value }} ×
-                    </button>
-                  }
-                </div>
-              }
             </div>
 
-            <!-- LIVE TABULAR DATASET OUTPUT -->
-            <div class="gp-analytics-tabular-wrap">
-              <div class="gp-analytics-tabular-meta">
-                Tabular Output: <strong>{{ tabularResult().rows.length }}</strong> of {{ tabularResult().totalRows }} rows
+            <!-- Saved Datasets Bar -->
+            @if (savedDatasets().length > 0) {
+              <div class="gp-analytics-saved-bar">
+                <span class="gp-analytics-mini-label">Saved Datasets:</span>
+                @for (ds of savedDatasets(); track ds.id) {
+                  <button
+                    type="button"
+                    class="gp-analytics-pill"
+                    [class.gp-analytics-pill--active]="activeSavedDatasetId() === ds.id"
+                    (click)="loadDataset(ds)"
+                  >
+                    📊 {{ ds.name }}
+                  </button>
+                }
               </div>
+            }
+
+            <!-- Live Tabular Output -->
+            <div class="gp-analytics-tabular-wrap">
               <div class="gp-analytics-tabular-scroll">
                 <table class="gp-analytics-tabular-table">
                   <thead>
@@ -329,7 +201,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                     } @empty {
                       <tr>
                         <td [attr.colspan]="tabularResult().columns.length || 1" class="gp-analytics-empty-cell">
-                          No rows match the current filters.
+                          Drag fields into the right panel or adjust filters to preview data.
                         </td>
                       </tr>
                     }
@@ -339,18 +211,32 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
             </div>
           </section>
 
-          <!-- WIDGET CREATOR FROM CHOSEN DATASET -->
-          <section class="gp-analytics-card" aria-label="Create widget from dataset">
+          <!-- CREATE WIDGET FROM SAVED DATASET & STORE IN LIBRARY -->
+          <section class="gp-analytics-card" aria-label="Create widget and save to library">
             <div class="gp-analytics-card__head">
               <div>
-                <h3 class="gp-analytics-card__title">Create Widget from This Dataset</h3>
+                <h3 class="gp-analytics-card__title">Create Widget &amp; Save to Library</h3>
                 <span class="gp-analytics-card__sub">
-                  Turn the active dataset into a KPI, Chart, Pivot, or Table widget — then place it on a dashboard or use it standalone.
+                  Build a KPI, Chart, Pivot, or Table from a saved dataset and store it in a Widget Library for dashboards.
                 </span>
               </div>
-              <button type="button" class="gp-analytics-btn gp-analytics-btn--primary" (click)="emitWidget()">
-                + Add Widget to Dashboard
-              </button>
+              <div class="gp-analytics-inline-row">
+                @if (widgetLibraries().length > 0) {
+                  <select
+                    class="gp-analytics-select"
+                    aria-label="Target widget library"
+                    [value]="selectedLibraryId()"
+                    (change)="selectedLibraryId.set($any($event.target).value)"
+                  >
+                    @for (lib of widgetLibraries(); track lib.id) {
+                      <option [value]="lib.id">Library: {{ lib.name }}</option>
+                    }
+                  </select>
+                }
+                <button type="button" class="gp-analytics-btn gp-analytics-btn--primary" (click)="emitWidget()">
+                  + Save to Library
+                </button>
+              </div>
             </div>
 
             <div class="gp-analytics-widget-form">
@@ -385,14 +271,14 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 
               @if (widgetKind() !== 'table') {
                 <div class="gp-analytics-query-group">
-                  <label class="gp-analytics-section-label" for="gp-w-dim">Dimension / Category</label>
+                  <label class="gp-analytics-section-label" for="gp-w-dim">Dimension</label>
                   <select
                     id="gp-w-dim"
                     class="gp-analytics-select"
                     [value]="widgetDimension()"
                     (change)="widgetDimension.set($any($event.target).value)"
                   >
-                    @for (f of tbl.fields; track f.field) {
+                    @for (f of tbl.fields; track f.id || f.field) {
                       <option [value]="f.field">{{ f.label }}</option>
                     }
                   </select>
@@ -407,7 +293,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                       [value]="widgetColumnField()"
                       (change)="widgetColumnField.set($any($event.target).value)"
                     >
-                      @for (f of tbl.fields; track f.field) {
+                      @for (f of tbl.fields; track f.id || f.field) {
                         <option [value]="f.field">{{ f.label }}</option>
                       }
                     </select>
@@ -422,7 +308,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                     [value]="widgetMeasure()"
                     (change)="widgetMeasure.set($any($event.target).value)"
                   >
-                    @for (f of tbl.fields; track f.field) {
+                    @for (f of tbl.fields; track f.id || f.field) {
                       <option [value]="f.field">{{ f.label }} ({{ typeLabel(f.dataType) }})</option>
                     }
                   </select>
@@ -444,39 +330,239 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
               }
             </div>
 
-            <!-- Live Standalone Widget Preview -->
             <div class="gp-analytics-widget-preview">
               <gp-analytics-widget [widget]="draftWidget()" [catalog]="catalog()" />
             </div>
           </section>
         }
       </div>
+
+      <!-- RIGHT PANE: Drop Zones & Field Configuration Inspector -->
+      <aside class="gp-analytics-designer__right" aria-label="Field configuration drop zones">
+        <div class="gp-analytics-designer__pane-title">3. Configure Fields (Drop Here)</div>
+
+        <!-- DROP ZONE 1: Selected Fields & Aggregations -->
+        <div
+          class="gp-analytics-dropzone"
+          [class.gp-analytics-dropzone--over]="dragOverZone() === 'fields'"
+          (dragover)="onZoneDragOver($event, 'fields')"
+          (dragleave)="onZoneDragLeave('fields')"
+          (drop)="onDropZone($event, 'fields')"
+        >
+          <span class="gp-analytics-section-label">Selected Columns ({{ selectedFields().length }})</span>
+          @for (sf of selectedFields(); track sf.field; let idx = $index) {
+            <div class="gp-analytics-config-item">
+              <div class="gp-analytics-config-item__top">
+                <strong class="gp-analytics-config-item__name">{{ sf.label || sf.field }}</strong>
+                <div class="gp-analytics-config-item__btns">
+                  <button
+                    type="button"
+                    class="gp-analytics-icon-btn"
+                    [disabled]="idx === 0"
+                    aria-label="Move column up"
+                    (click)="moveSelectedField(idx, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="gp-analytics-icon-btn"
+                    [disabled]="idx === selectedFields().length - 1"
+                    aria-label="Move column down"
+                    (click)="moveSelectedField(idx, 1)"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="gp-analytics-icon-btn"
+                    aria-label="Remove column"
+                    (click)="removeSelectedField(sf.field)"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              <select
+                class="gp-analytics-select gp-analytics-select--full"
+                [attr.aria-label]="'Aggregation for ' + (sf.label || sf.field)"
+                [value]="sf.aggregation || 'none'"
+                (change)="setFieldAggregation(sf.field, $any($event.target).value)"
+              >
+                @for (agg of getAllowedAggs(sf.field); track agg) {
+                  <option [value]="agg">{{ agg === 'none' ? 'Raw Value' : 'Agg: ' + agg }}</option>
+                }
+              </select>
+            </div>
+          } @empty {
+            <div class="gp-analytics-drop-hint">Drop fields here to add columns</div>
+          }
+        </div>
+
+        <!-- DROP ZONE 2: Group By -->
+        <div
+          class="gp-analytics-dropzone"
+          [class.gp-analytics-dropzone--over]="dragOverZone() === 'groupBy'"
+          (dragover)="onZoneDragOver($event, 'groupBy')"
+          (dragleave)="onZoneDragLeave('groupBy')"
+          (drop)="onDropZone($event, 'groupBy')"
+        >
+          <span class="gp-analytics-section-label">Group By ({{ groupBy().length }})</span>
+          <div class="gp-analytics-pill-list">
+            @for (gf of groupBy(); track gf) {
+              <button
+                type="button"
+                class="gp-analytics-pill gp-analytics-pill--active"
+                (click)="toggleGroupBy(gf)"
+              >
+                {{ getFieldLabel(gf) }} ×
+              </button>
+            } @empty {
+              <div class="gp-analytics-drop-hint">Drop dimension fields here to group</div>
+            }
+          </div>
+        </div>
+
+        <!-- DROP ZONE 3: Sort & Limit -->
+        <div
+          class="gp-analytics-dropzone"
+          [class.gp-analytics-dropzone--over]="dragOverZone() === 'sort'"
+          (dragover)="onZoneDragOver($event, 'sort')"
+          (dragleave)="onZoneDragLeave('sort')"
+          (drop)="onDropZone($event, 'sort')"
+        >
+          <span class="gp-analytics-section-label">Sort &amp; Row Limit</span>
+          <div class="gp-analytics-inline-row">
+            <select
+              class="gp-analytics-select"
+              style="flex: 1"
+              aria-label="Sort field"
+              [value]="sortField()"
+              (change)="sortField.set($any($event.target).value)"
+            >
+              <option value="">No Sorting</option>
+              @for (col of tabularResult().columns; track col.field) {
+                <option [value]="col.field">{{ col.label }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              class="gp-analytics-btn"
+              [disabled]="!sortField()"
+              (click)="sortDirection.set(sortDirection() === 'asc' ? 'desc' : 'asc')"
+            >
+              {{ sortDirection().toUpperCase() }}
+            </button>
+          </div>
+          <div class="gp-analytics-inline-row" style="margin-top: 0.4rem">
+            <label class="gp-analytics-mini-label" for="gp-designer-limit">Limit:</label>
+            <input
+              id="gp-designer-limit"
+              type="number"
+              min="0"
+              max="1000"
+              class="gp-analytics-input gp-analytics-input--sm"
+              [value]="rowLimit()"
+              (input)="rowLimit.set(+$any($event.target).value || 0)"
+            />
+          </div>
+        </div>
+
+        <!-- DROP ZONE 4: Filters -->
+        @if (activeTable(); as tbl) {
+          <div
+            class="gp-analytics-dropzone"
+            [class.gp-analytics-dropzone--over]="dragOverZone() === 'filter'"
+            (dragover)="onZoneDragOver($event, 'filter')"
+            (dragleave)="onZoneDragLeave('filter')"
+            (drop)="onDropZone($event, 'filter')"
+          >
+            <span class="gp-analytics-section-label">Filters ({{ filters().length }})</span>
+            <select
+              class="gp-analytics-select gp-analytics-select--full"
+              aria-label="Filter field"
+              [value]="draftFilterField()"
+              (change)="draftFilterField.set($any($event.target).value)"
+            >
+              @for (f of tbl.fields; track f.id || f.field) {
+                <option [value]="f.field">{{ f.label }}</option>
+              }
+            </select>
+            <div class="gp-analytics-inline-row" style="margin-top: 0.35rem">
+              <select
+                class="gp-analytics-select"
+                aria-label="Filter operator"
+                [value]="draftFilterOp()"
+                (change)="draftFilterOp.set($any($event.target).value)"
+              >
+                <option value="eq">=</option>
+                <option value="neq">!=</option>
+                <option value="contains">Contains</option>
+                <option value="gt">&gt;</option>
+                <option value="gte">&gt;=</option>
+                <option value="lt">&lt;</option>
+                <option value="lte">&lt;=</option>
+              </select>
+              <input
+                type="text"
+                class="gp-analytics-input"
+                style="flex: 1; min-width: 0"
+                placeholder="Value..."
+                aria-label="Filter value"
+                [value]="draftFilterValue()"
+                (input)="draftFilterValue.set($any($event.target).value)"
+              />
+              <button type="button" class="gp-analytics-btn" (click)="addFilter()">+</button>
+            </div>
+            @if (filters().length > 0) {
+              <div class="gp-analytics-pill-list" style="margin-top: 0.4rem">
+                @for (fl of filters(); track $index) {
+                  <button
+                    type="button"
+                    class="gp-analytics-pill gp-analytics-pill--active"
+                    (click)="removeFilter($index)"
+                  >
+                    {{ getFieldLabel(fl.field) }} {{ fl.operator }} {{ fl.value }} ×
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </aside>
     </div>
   `,
   styles: `
     @layer gp.components {
       .gp-analytics-designer {
         display: grid;
-        grid-template-columns: 270px minmax(0, 1fr);
+        grid-template-columns: 250px minmax(0, 1fr) 280px;
         gap: 1rem;
         align-items: start;
       }
-      @media (max-width: 960px) {
+      @media (max-width: 1180px) {
         .gp-analytics-designer {
           grid-template-columns: 1fr;
         }
       }
-      .gp-analytics-designer__sidebar {
+      .gp-analytics-designer__left,
+      .gp-analytics-designer__right {
         border: 1px solid var(--gp-color-border, #e2e8f0);
         border-radius: var(--gp-radius-lg, 10px);
         background: var(--gp-color-surface, #ffffff);
         padding: 0.85rem;
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
+        gap: 0.65rem;
+      }
+      .gp-analytics-designer__center {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
       }
       .gp-analytics-designer__pane-title {
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -489,29 +575,19 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         display: flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.35rem 0.25rem;
+        padding: 0.3rem 0.2rem;
         border: none;
         background: transparent;
         color: inherit;
         cursor: pointer;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
         text-align: left;
       }
       .gp-analytics-tree-group__body {
-        padding-left: 0.65rem;
+        padding-left: 0.5rem;
         display: flex;
         flex-direction: column;
         gap: 0.35rem;
-      }
-      .gp-analytics-tree-subgroup {
-        padding-left: 0.5rem;
-        border-left: 2px solid var(--gp-color-divider, #e2e8f0);
-      }
-      .gp-analytics-tree-subgroup__title {
-        font-size: 0.76rem;
-        font-weight: 700;
-        color: var(--gp-color-text-muted, #526071);
-        margin: 0.25rem 0;
       }
       .gp-analytics-tree-table__btn {
         width: 100%;
@@ -530,7 +606,6 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         &:hover {
           background: var(--gp-color-surface-hover, rgba(79, 70, 229, 0.08));
         }
-
         &--active {
           background: var(--gp-color-primary-subtle, rgba(79, 70, 229, 0.12));
           border-color: var(--gp-color-primary, #4f46e5);
@@ -541,34 +616,137 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         font-size: 0.72rem;
         opacity: 0.75;
       }
+      .gp-analytics-tree-joins {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        padding: 0.35rem 0.25rem;
+      }
+      .gp-analytics-join-chip {
+        padding: 0.2rem 0.45rem;
+        border-radius: 6px;
+        border: 1px solid var(--gp-color-border, #cbd5e1);
+        background: var(--gp-color-surface-raised, #f8fafc);
+        color: inherit;
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &--active {
+          background: var(--gp-color-primary, #4f46e5);
+          color: var(--gp-color-primary-text, #ffffff);
+          border-color: var(--gp-color-primary, #4f46e5);
+        }
+      }
+      .gp-analytics-tree-hint {
+        font-size: 0.7rem;
+        color: var(--gp-color-text-muted, #526071);
+        padding: 0.15rem 0.25rem;
+      }
       .gp-analytics-tree-fields {
-        padding: 0.35rem 0 0.25rem 0.65rem;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        padding-top: 0.2rem;
       }
-      .gp-analytics-tree-field {
+      .gp-analytics-drag-field {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
-        font-size: 0.8rem;
-        cursor: pointer;
+        gap: 0.35rem;
+        padding: 0.32rem 0.45rem;
+        border-radius: var(--gp-radius-sm, 6px);
+        border: 1px solid var(--gp-color-border, #e2e8f0);
+        background: var(--gp-color-surface-raised, #f8fafc);
+        font-size: 0.78rem;
+        cursor: grab;
+        user-select: none;
+
+        &:active {
+          cursor: grabbing;
+        }
+        &--selected {
+          border-color: var(--gp-color-primary, #4f46e5);
+        }
       }
-      .gp-analytics-tree-field__name {
+      .gp-analytics-drag-grip {
+        opacity: 0.5;
+        font-size: 0.75rem;
+      }
+      .gp-analytics-drag-field__name {
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .gp-analytics-add-field-btn,
+      .gp-analytics-icon-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        border: 1px solid var(--gp-color-border, #cbd5e1);
+        background: var(--gp-color-surface, #ffffff);
+        color: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       .gp-analytics-type-badge {
-        font-size: 0.65rem;
+        font-size: 0.62rem;
         font-weight: 700;
-        padding: 0.1rem 0.35rem;
+        padding: 0.08rem 0.3rem;
         border-radius: 4px;
-        background: var(--gp-color-surface-raised, #f1f5f9);
+        background: var(--gp-color-surface, #ffffff);
         color: var(--gp-color-text-secondary, #475569);
       }
-      .gp-analytics-designer__main {
+      .gp-analytics-dropzone {
+        padding: 0.6rem;
+        border-radius: var(--gp-radius-md, 8px);
+        border: 1.5px dashed var(--gp-color-border, #cbd5e1);
+        background: var(--gp-color-surface-raised, #f8fafc);
         display: flex;
         flex-direction: column;
-        gap: 1rem;
+        gap: 0.4rem;
+        transition: border-color 120ms ease, background 120ms ease;
+
+        &--over {
+          border-color: var(--gp-color-primary, #4f46e5);
+          background: color-mix(in oklch, var(--gp-color-primary, #4f46e5) 10%, transparent);
+        }
+      }
+      .gp-analytics-drop-hint {
+        font-size: 0.75rem;
+        color: var(--gp-color-text-muted, #526071);
+        text-align: center;
+        padding: 0.35rem 0;
+      }
+      .gp-analytics-config-item {
+        padding: 0.4rem 0.5rem;
+        border-radius: var(--gp-radius-sm, 6px);
+        border: 1px solid var(--gp-color-border, #e2e8f0);
+        background: var(--gp-color-surface, #ffffff);
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      .gp-analytics-config-item__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.3rem;
+      }
+      .gp-analytics-config-item__name {
+        font-size: 0.78rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .gp-analytics-config-item__btns {
+        display: flex;
+        gap: 0.2rem;
       }
       .gp-analytics-card {
         border: 1px solid var(--gp-color-border, #e2e8f0);
@@ -594,42 +772,36 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         font-size: 0.8rem;
         color: var(--gp-color-text-muted, #526071);
       }
+      .gp-analytics-saved-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .gp-analytics-mini-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--gp-color-text-muted, #526071);
+      }
       .gp-analytics-section-label {
         display: block;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.03em;
         color: var(--gp-color-text-secondary, #475569);
-        margin-bottom: 0.3rem;
       }
-      .gp-analytics-field-chips,
       .gp-analytics-pill-list,
       .gp-analytics-inline-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.45rem;
-      }
-      .gp-analytics-field-chip {
-        display: inline-flex;
-        align-items: center;
         gap: 0.4rem;
-        padding: 0.25rem 0.5rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        font-size: 0.8rem;
-      }
-      .gp-analytics-query-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: flex-end;
       }
       .gp-analytics-query-group {
         display: flex;
         flex-direction: column;
+        gap: 0.25rem;
       }
       .gp-analytics-select,
       .gp-analytics-input {
@@ -640,16 +812,19 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         color: var(--gp-color-text, #1e293b);
         font-size: 0.8rem;
       }
+      .gp-analytics-select--full {
+        width: 100%;
+      }
       .gp-analytics-input--sm {
         width: 84px;
       }
       .gp-analytics-pill {
-        padding: 0.26rem 0.6rem;
+        padding: 0.24rem 0.55rem;
         border-radius: 9999px;
         border: 1px solid var(--gp-color-border, #cbd5e1);
         background: var(--gp-color-surface-raised, #f8fafc);
         color: var(--gp-color-text, #1e293b);
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
 
@@ -660,7 +835,7 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         }
       }
       .gp-analytics-btn {
-        padding: 0.38rem 0.75rem;
+        padding: 0.36rem 0.7rem;
         border-radius: var(--gp-radius-sm, 6px);
         border: 1px solid var(--gp-color-border, #cbd5e1);
         background: var(--gp-color-surface-raised, #f8fafc);
@@ -680,15 +855,9 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         border-radius: var(--gp-radius-md, 8px);
         overflow: hidden;
       }
-      .gp-analytics-tabular-meta {
-        padding: 0.45rem 0.75rem;
-        font-size: 0.78rem;
-        background: var(--gp-color-surface-raised, #f1f5f9);
-        border-bottom: 1px solid var(--gp-color-divider, #e2e8f0);
-      }
       .gp-analytics-tabular-scroll {
         overflow-x: auto;
-        max-height: 260px;
+        max-height: 290px;
       }
       .gp-analytics-tabular-table {
         width: 100%;
@@ -713,11 +882,11 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
       }
       .gp-analytics-widget-form {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 0.65rem;
       }
       .gp-analytics-widget-preview {
-        padding-top: 0.5rem;
+        padding-top: 0.4rem;
       }
     }
   `
@@ -725,9 +894,12 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 export class GpAnalyticsDesigner {
   public catalog = input.required<GpAnalyticsCatalog>();
   public initialTableId = input<string>('');
+  public savedDatasets = input<GpSavedDatasetDefinition[]>([]);
+  public widgetLibraries = input<GpAnalyticsWidgetLibrary[]>([]);
 
   public queryChanged = output<GpAnalyticsQuery>();
   public widgetCreated = output<GpAnalyticsWidgetDefinition>();
+  public widgetSavedToLibrary = output<{ libraryId: string; widget: GpAnalyticsWidgetDefinition }>();
   public datasetSaved = output<GpSavedDatasetDefinition>();
 
   protected collapsedGroups = signal<Set<string>>(new Set());
@@ -739,12 +911,17 @@ export class GpAnalyticsDesigner {
   protected sortDirection = signal<'asc' | 'desc'>('desc');
   protected rowLimit = signal<number>(0);
   protected filters = signal<GpAnalyticsFilter[]>([]);
+  protected datasetName = signal<string>('');
+  protected activeSavedDatasetId = signal<string>('');
+  protected selectedLibraryId = signal<string>('');
+
+  protected draggingField = signal<GpAnalyticsField | null>(null);
+  protected dragOverZone = signal<DropZoneKind>(null);
 
   protected draftFilterField = signal<string>('');
   protected draftFilterOp = signal<GpAnalyticsFilter['operator']>('eq');
   protected draftFilterValue = signal<string>('');
 
-  // Widget Creator state
   protected widgetTitle = signal<string>('Custom BI Widget');
   protected widgetKind = signal<GpAnalyticsWidgetKind>('bar');
   protected widgetDimension = signal<string>('');
@@ -768,11 +945,6 @@ export class GpAnalyticsDesigner {
     return GpAnalyticsEngine.resolveJoinedTable(this.catalog(), targetId, this.activeJoinIds());
   });
 
-  protected groupableFields = computed<GpAnalyticsField[]>(() => {
-    const tbl = this.activeTable();
-    return tbl ? tbl.fields.filter((f) => f.dataType === 'string' || f.dataType === 'date' || f.dataType === 'boolean') : [];
-  });
-
   protected currentQuery = computed<GpAnalyticsQuery>(() => ({
     tableId: this.activeTable()?.id ?? '',
     joinIds: this.activeJoinIds().length > 0 ? this.activeJoinIds() : undefined,
@@ -794,10 +966,9 @@ export class GpAnalyticsDesigner {
   protected widgetAllowedAggs = computed<Exclude<GpAggregationType, 'none'>[]>(() => {
     const tbl = this.activeTable();
     const meta = tbl?.fields.find((f) => f.field === this.widgetMeasure());
-    const allowed = getAllowedAggregationsForType(meta?.dataType ?? 'number').filter(
+    return getAllowedAggregationsForType(meta?.dataType ?? 'number').filter(
       (a): a is Exclude<GpAggregationType, 'none'> => a !== 'none'
     );
-    return allowed;
   });
 
   protected draftWidget = computed<GpAnalyticsWidgetDefinition>(() => {
@@ -825,6 +996,12 @@ export class GpAnalyticsDesigner {
         this.selectTable(target.id);
       }
     });
+    effect(() => {
+      const libs = this.widgetLibraries();
+      if (libs.length > 0 && !this.selectedLibraryId()) {
+        this.selectedLibraryId.set(libs[0].id);
+      }
+    });
   }
 
   public selectTable(tableId: string): void {
@@ -834,8 +1011,10 @@ export class GpAnalyticsDesigner {
     }
     this.selectedTableId.set(tbl.id);
     this.activeJoinIds.set([]);
+    this.activeSavedDatasetId.set('');
+    this.datasetName.set(`${tbl.name} Dataset`);
     this.selectedFields.set(
-      tbl.fields.map((f) => ({
+      tbl.fields.slice(0, 5).map((f) => ({
         field: f.field,
         label: f.label,
         aggregation: 'none'
@@ -857,6 +1036,68 @@ export class GpAnalyticsDesigner {
     this.widgetTitle.set(`${tbl.name} Overview`);
     this.queryChanged.emit(this.currentQuery());
   }
+
+  // --- Drag & Drop Handlers ---
+
+  protected onFieldDragStart(event: DragEvent, field: GpAnalyticsField): void {
+    this.draggingField.set(field);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'copy';
+      event.dataTransfer.setData('text/plain', field.field);
+    }
+  }
+
+  protected onFieldDragEnd(): void {
+    this.draggingField.set(null);
+    this.dragOverZone.set(null);
+  }
+
+  protected onZoneDragOver(event: DragEvent, zone: DropZoneKind): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    if (this.dragOverZone() !== zone) {
+      this.dragOverZone.set(zone);
+    }
+  }
+
+  protected onZoneDragLeave(zone: DropZoneKind): void {
+    if (this.dragOverZone() === zone) {
+      this.dragOverZone.set(null);
+    }
+  }
+
+  protected onDropZone(event: DragEvent, zone: DropZoneKind): void {
+    event.preventDefault();
+    const fieldName = this.draggingField()?.field || event.dataTransfer?.getData('text/plain');
+    this.dragOverZone.set(null);
+    this.draggingField.set(null);
+    if (!fieldName) {
+      return;
+    }
+    const meta = this.activeTable()?.fields.find((f) => f.field === fieldName);
+    if (!meta) {
+      return;
+    }
+
+    if (zone === 'fields') {
+      if (!this.isFieldSelected(meta.field)) {
+        this.selectedFields.update((list) => [...list, { field: meta.field, label: meta.label, aggregation: 'none' }]);
+      }
+    } else if (zone === 'groupBy') {
+      if (!this.groupBy().includes(meta.field)) {
+        this.groupBy.update((list) => [...list, meta.field]);
+      }
+    } else if (zone === 'sort') {
+      this.sortField.set(meta.field);
+    } else if (zone === 'filter') {
+      this.draftFilterField.set(meta.field);
+    }
+    this.queryChanged.emit(this.currentQuery());
+  }
+
+  // --- Field & Group Management ---
 
   protected isGroupExpanded(group: GpAnalyticsTableGroup): boolean {
     return !this.collapsedGroups().has(group.id);
@@ -880,10 +1121,27 @@ export class GpAnalyticsDesigner {
 
   protected toggleField(field: GpAnalyticsField): void {
     if (this.isFieldSelected(field.field)) {
-      this.selectedFields.update((list) => list.filter((f) => f.field !== field.field));
+      this.removeSelectedField(field.field);
     } else {
       this.selectedFields.update((list) => [...list, { field: field.field, label: field.label, aggregation: 'none' }]);
+      this.queryChanged.emit(this.currentQuery());
     }
+  }
+
+  protected removeSelectedField(field: string): void {
+    this.selectedFields.update((list) => list.filter((f) => f.field !== field));
+    this.queryChanged.emit(this.currentQuery());
+  }
+
+  protected moveSelectedField(index: number, delta: -1 | 1): void {
+    const list = [...this.selectedFields()];
+    const target = index + delta;
+    if (target < 0 || target >= list.length) {
+      return;
+    }
+    const [moved] = list.splice(index, 1);
+    list.splice(target, 0, moved);
+    this.selectedFields.set(list);
     this.queryChanged.emit(this.currentQuery());
   }
 
@@ -938,9 +1196,10 @@ export class GpAnalyticsDesigner {
     const tbl = this.activeTable();
     const dataset: GpSavedDatasetDefinition = {
       id: generateAnalyticsId(),
-      name: name || `${tbl?.name || 'Custom'} Dataset`,
+      name: (name || this.datasetName()).trim() || `${tbl?.name || 'Custom'} Dataset`,
       query: this.currentQuery()
     };
+    this.activeSavedDatasetId.set(dataset.id);
     this.datasetSaved.emit(dataset);
     return dataset;
   }
@@ -951,6 +1210,8 @@ export class GpAnalyticsDesigner {
       return;
     }
     this.selectTable(q.tableId);
+    this.activeSavedDatasetId.set(dataset.id);
+    this.datasetName.set(dataset.name);
     this.activeJoinIds.set(q.joinIds ? [...q.joinIds] : []);
     this.selectedFields.set(q.selectedFields?.length ? [...q.selectedFields] : this.selectedFields());
     this.groupBy.set(q.groupBy ? [...q.groupBy] : []);
@@ -972,13 +1233,22 @@ export class GpAnalyticsDesigner {
   }
 
   protected emitWidget(): void {
-    this.widgetCreated.emit({ ...this.draftWidget(), id: generateAnalyticsId() });
+    const widget: GpAnalyticsWidgetDefinition = { ...this.draftWidget(), id: generateAnalyticsId() };
+    this.widgetCreated.emit(widget);
+    const libId = this.selectedLibraryId() || this.widgetLibraries()[0]?.id;
+    if (libId) {
+      this.widgetSavedToLibrary.emit({ libraryId: libId, widget });
+    }
   }
 
   protected exportTabularCsv(): string {
     const res = this.tabularResult();
     const cols = res.columns.map((c) => ({ field: c.field, header: c.label }));
     return GpAnalyticsEngine.exportRowsToCsv(res.rows, cols);
+  }
+
+  protected getFieldLabel(fieldName: string): string {
+    return this.activeTable()?.fields.find((f) => f.field === fieldName)?.label ?? fieldName;
   }
 
   protected formatCell(val: unknown, dataType: GpAnalyticsField['dataType']): string {
