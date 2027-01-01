@@ -14,12 +14,9 @@ Our own zero-third-party-script alternative to overlay widgets like accessiBe, b
 - **Granular Controls**: Text scale (`85%`–`200%`), line-height, letter/word spacing, dyslexia-friendly font stack, text alignment, highlight links/headings, hide images, 6 contrast modes, 3 SVG color-blindness filters (Protanopia, Deuteranopia, Tritanopia), saturation, pause animations, enhanced 3px focus ring, large black/white cursors, `<gp-a11y-reading-guide>`, `<gp-a11y-reading-mask>`, and `<gp-a11y-skip-links>`.
 - **Headless `@generatedpixel/gp-a11y/core`**: `GpA11yService`, `provideGpA11y()`, and persistent `localStorage` / custom storage adapter support.
 
-### 2. `@generatedpixel/gp-analytics` — Modular BI, Reporting & Dashboard Suite (GA)
-Promoted from v1.3.0 preview to full **1.4.0 GA**:
-- **Headless `@generatedpixel/gp-analytics/core`**: `GpAnalyticsEngine` (pivot matrices, banded grouped reports with subtotals/grand totals, chart series with Top-N/percentages, calculated measures via `@generatedpixel/gp-rules/core`, CSV export) and `GpAnalyticsQueryService` (cross-filter bus + async `GpAnalyticsDataAdapter`).
-- **5 Production BI Components**:
-  - `<gp-pivot-grid>` (sortable, click-to-cross-filter, CSV export)
-  - `<gp-tabular-report>` (grouped banded reports, subtotals, grand totals, search, CSV export)
-  - `<gp-analytical-chart>` (zero-dependency SVG Bar, Horizontal Bar, Line, Donut & KPI charts with WCAG 2.1 AA keyboard access)
-  - `<gp-filter-bar>` (synchronized dimension filter pills + reset)
-  - `<gp-dashboard-designer>` (unified interactive BI studio with cross-filtering toggle & JSON export)
+### 2. `@generatedpixel/gp-analytics` — Modular BI Designer, Dashboards & Standalone Widgets (GA)
+Promoted from v1.3.0 preview to full **1.4.0 GA** with three first-class modes:
+- **Headless `@generatedpixel/gp-analytics/core`**: Hierarchical `GpAnalyticsCatalog` tree (`GpAnalyticsTableGroup` → `GpAnalyticsTable` → typed `GpAnalyticsField`), **multi-table joins** (`GpAnalyticsRelation` `left`/`inner` via `resolveJoinedTable()` & `executeCatalogQuery()`), `getAllowedAggregationsForType()`, tabular query execution (`executeQuery()`), pivot matrices, banded grouped reports, chart series, calculated measures via `@generatedpixel/gp-rules/core`, CSV export, and `GpAnalyticsQueryService`.
+- **(a) `<gp-analytics-designer>`**: 3-pane BI Studio with collapsible Table Group Tree, join toggles, selectable typed fields, type-aware aggregations, Group By, Sort, Filter, Row Limit → live Tabular Output → interactive Widget Builder (`KPI`, `Bar`, `Horizontal Bar`, `Line`, `Donut`, `Pivot`, `Table`).
+- **(b) `<gp-dashboard-designer>`**: Powered by `@generatedpixel/gp-grid` with View Mode & self-service **Design Mode** (drag-and-drop repositioning, edge/corner resizing, Desktop/Tablet/Mobile multi-device authoring, cross-filtering, and JSON export).
+- **(c) `<gp-analytics-widget>`**: Universal standalone BI widget that works anywhere in an Angular template without a grid or dashboard (alongside `<gp-pivot-grid>`, `<gp-tabular-report>`, `<gp-analytical-chart>`, and `<gp-filter-bar>`).

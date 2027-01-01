@@ -116,6 +116,7 @@ export class AnalyticsDemoPage {
             fields: [
               { field: 'region', label: 'Region', dataType: 'string' },
               { field: 'product', label: 'Product', dataType: 'string' },
+              { field: 'customerId', label: 'Customer ID', dataType: 'string' },
               { field: 'quarter', label: 'Quarter', dataType: 'string' },
               { field: 'orderDate', label: 'Order Date', dataType: 'date' },
               { field: 'revenue', label: 'Revenue', dataType: 'currency', defaultAggregation: 'sum' },
@@ -130,14 +131,14 @@ export class AnalyticsDemoPage {
               { field: 'units', label: 'Units Sold', dataType: 'number', defaultAggregation: 'sum' }
             ],
             rows: [
-              { region: 'North America', product: 'gp-ui Enterprise', quarter: 'Q1', orderDate: '2026-01-15', revenue: 48000, cost: 14000, units: 120 },
-              { region: 'North America', product: 'gp-grid Studio', quarter: 'Q1', orderDate: '2026-02-10', revenue: 31000, cost: 10500, units: 85 },
-              { region: 'North America', product: 'gp-analytics BI', quarter: 'Q2', orderDate: '2026-04-22', revenue: 54000, cost: 16200, units: 110 },
-              { region: 'Europe', product: 'gp-ui Enterprise', quarter: 'Q1', orderDate: '2026-01-28', revenue: 41000, cost: 13200, units: 98 },
-              { region: 'Europe', product: 'gp-grid Studio', quarter: 'Q2', orderDate: '2026-05-04', revenue: 28500, cost: 9100, units: 72 },
-              { region: 'Europe', product: 'gp-analytics BI', quarter: 'Q2', orderDate: '2026-06-11', revenue: 46000, cost: 14800, units: 94 },
-              { region: 'APAC', product: 'gp-ui Enterprise', quarter: 'Q1', orderDate: '2026-03-03', revenue: 36000, cost: 11000, units: 88 },
-              { region: 'APAC', product: 'gp-analytics BI', quarter: 'Q2', orderDate: '2026-06-19', revenue: 39500, cost: 12100, units: 81 }
+              { region: 'North America', product: 'gp-ui Enterprise', customerId: 'cust-1', quarter: 'Q1', orderDate: '2026-01-15', revenue: 48000, cost: 14000, units: 120 },
+              { region: 'North America', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q1', orderDate: '2026-02-10', revenue: 31000, cost: 10500, units: 85 },
+              { region: 'North America', product: 'gp-analytics BI', customerId: 'cust-1', quarter: 'Q2', orderDate: '2026-04-22', revenue: 54000, cost: 16200, units: 110 },
+              { region: 'Europe', product: 'gp-ui Enterprise', customerId: 'cust-3', quarter: 'Q1', orderDate: '2026-01-28', revenue: 41000, cost: 13200, units: 98 },
+              { region: 'Europe', product: 'gp-grid Studio', customerId: 'cust-2', quarter: 'Q2', orderDate: '2026-05-04', revenue: 28500, cost: 9100, units: 72 },
+              { region: 'Europe', product: 'gp-analytics BI', customerId: 'cust-3', quarter: 'Q2', orderDate: '2026-06-11', revenue: 46000, cost: 14800, units: 94 },
+              { region: 'APAC', product: 'gp-ui Enterprise', customerId: 'cust-4', quarter: 'Q1', orderDate: '2026-03-03', revenue: 36000, cost: 11000, units: 88 },
+              { region: 'APAC', product: 'gp-analytics BI', customerId: 'cust-4', quarter: 'Q2', orderDate: '2026-06-19', revenue: 39500, cost: 12100, units: 81 }
             ]
           },
           {
@@ -180,8 +181,36 @@ export class AnalyticsDemoPage {
               { priority: 'Medium', team: 'BI & Data', resolutionHours: 6.4, csat: 0.92 },
               { priority: 'Low', team: 'Docs', resolutionHours: 12.0, csat: 0.98 }
             ]
+          },
+          {
+            id: 'customers',
+            name: 'Customers',
+            description: 'Enterprise account directory joinable to Orders via customerId.',
+            fields: [
+              { field: 'id', label: 'Customer ID', dataType: 'string' },
+              { field: 'accountName', label: 'Account Name', dataType: 'string' },
+              { field: 'segment', label: 'Segment', dataType: 'string' },
+              { field: 'tier', label: 'Account Tier', dataType: 'string' }
+            ],
+            rows: [
+              { id: 'cust-1', accountName: 'Acme Cloud Corp', segment: 'Enterprise', tier: 'Platinum' },
+              { id: 'cust-2', accountName: 'Northwind Labs', segment: 'Mid-Market', tier: 'Gold' },
+              { id: 'cust-3', accountName: 'EuroTech GmbH', segment: 'Enterprise', tier: 'Platinum' },
+              { id: 'cust-4', accountName: 'Pacific FinServ', segment: 'Enterprise', tier: 'Gold' }
+            ]
           }
         ]
+      }
+    ],
+    relations: [
+      {
+        id: 'orders-to-customers',
+        name: 'Customers (LEFT JOIN)',
+        fromTableId: 'orders',
+        fromField: 'customerId',
+        toTableId: 'customers',
+        toField: 'id',
+        joinType: 'left'
       }
     ]
   };
