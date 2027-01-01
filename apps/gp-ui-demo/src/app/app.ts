@@ -17,7 +17,8 @@ import {
 } from 'gp-ui';
 import { GpThemeManager } from 'gp-ui-theme';
 import { GpIcon } from 'gp-ui-icons';
-import { GpA11yWidget, GpA11ySkipLinks } from '@generatedpixel/gp-a11y';
+import { GpA11yService, GpA11yWidget, GpA11ySkipLinks } from '@generatedpixel/gp-a11y';
+import { A11yDemoStateService } from './pages/accessibility-demo/a11y-demo-state.service';
 import { ThemeEditorDialog } from './pages/theming/theme-editor-dialog';
 import { ThemeEditorService } from './pages/theming/theme-editor.service';
 
@@ -59,6 +60,8 @@ export interface ComponentCatalogueItem {
 export class App {
   protected readonly version = GP_UI_VERSION;
   public themeEditorService = inject(ThemeEditorService);
+  public a11yService = inject(GpA11yService);
+  public a11yDemo = inject(A11yDemoStateService);
   private router = inject(Router);
   private directionService = inject(GpDirectionService);
   private titleService = inject(Title);
@@ -105,7 +108,7 @@ export class App {
     },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
     { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'v1.4' },
-    { name: 'Accessibility Suite', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
+    { name: 'Accessibility Suite (gp-a11y)', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },
@@ -214,7 +217,8 @@ export class App {
     { name: 'Copy Button', route: '/component/copy-button', category: 'Display', icon: 'copy', badge: 'v1.2' },
     { name: 'Code Block', route: '/component/code-block', category: 'Display', icon: 'code', badge: 'v1.2' },
     { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' },
-    { name: 'Easter Egg (Gemma)', route: '/component/easter-egg', category: 'Display', icon: 'sparkles', badge: 'v1.3' }
+    { name: 'Easter Egg (Gemma)', route: '/component/easter-egg', category: 'Display', icon: 'sparkles', badge: 'v1.3' },
+    { name: 'A11y Widget (gp-a11y-widget)', route: '/component/a11y-widget', category: 'Overlay', icon: 'shield', badge: 'v1.4' }
   ];
 
   constructor() {
@@ -304,6 +308,13 @@ export class App {
       action: () => this.router.navigateByUrl(item.route)
     })),
     // Theme Switcher Actions
+    {
+      id: 'open-a11y-widget',
+      title: 'Open Accessibility Widget (Alt+A)',
+      category: 'Accessibility',
+      icon: 'shield',
+      action: () => this.a11yService.openPanel()
+    },
     {
       id: 'easter-egg-cat',
       title: 'Summon Gemma (Pixel Cat) 🐾',

@@ -349,5 +349,10 @@
   <gp-command-palette [items]="commandPaletteItems" (onSelect)="onCommandSelected($event)" />
   <gp-devtools />
   <gp-easter-egg spriteSrc="/gp-cat.png" [(active)]="catActive" />
-  <gp-a11y-widget position="bottom-right" />
+  <gp-a11y-widget
+    [position]="a11yDemo.position()"
+    [heading]="a11yDemo.heading()"
+    [enableShortcut]="a11yDemo.enableShortcut()"
+    [showTrigger]="a11yDemo.showTrigger()"
+  />
 </div>

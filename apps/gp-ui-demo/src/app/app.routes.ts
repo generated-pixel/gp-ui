@@ -44,6 +44,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/accessibility-demo/accessibility-demo').then((m) => m.AccessibilityDemoPage)
   },
   {
+    path: 'component/a11y-widget',
+    loadComponent: () => import('./pages/accessibility-demo/accessibility-demo').then((m) => m.AccessibilityDemoPage)
+  },
+  {
     path: 'cicd',
     loadComponent: () => import('./pages/cicd-guide/cicd-guide').then((m) => m.CiCdGuidePage)
   },
