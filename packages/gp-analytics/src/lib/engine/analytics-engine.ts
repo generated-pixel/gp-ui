@@ -86,7 +86,9 @@ export class GpAnalyticsEngine {
   }
 
   /**
-   * Returns all declared relations originating from `tableId`.
+   * Returns all declared relations accessible from `tableId`.
+   * Bidirectional links (default `bidirectional !== false`) can be traversed from either table,
+   * automatically normalizing `fromTableId` / `toTableId` relative to `tableId`.
    */
   public static getRelationsForTable(
     catalog: GpAnalyticsCatalog | null | undefined,
@@ -95,11 +97,27 @@ export class GpAnalyticsEngine {
     if (!catalog?.relations || !tableId) {
       return [];
     }
-    return catalog.relations.filter((r) => r.fromTableId === tableId);
+    const out: GpAnalyticsRelation[] = [];
+    for (const rel of catalog.relations) {
+      if (rel.fromTableId === tableId) {
+        out.push(rel);
+      } else if (rel.toTableId === tableId && rel.bidirectional !== false) {
+        out.push({
+          ...rel,
+          name: rel.name || `${rel.fromTableId} (${(rel.joinType || 'left').toUpperCase()})`,
+          fromTableId: rel.toTableId,
+          fromField: rel.toField,
+          toTableId: rel.fromTableId,
+          toField: rel.fromField
+        });
+      }
+    }
+    return out;
   }
 
   /**
    * Materializes a virtual `GpAnalyticsTable` by joining selected relations onto `baseTableId`.
+   * Only joins tables where a declared link exists in `catalog.relations` (supporting bidirectional traversal).
    * Joined columns are prefixed with `<toTableId>.<field>` to prevent collisions.
    */
   public static resolveJoinedTable(
@@ -115,9 +133,7 @@ export class GpAnalyticsEngine {
       return base;
     }
 
-    const activeRelations = catalog.relations.filter(
-      (r) => r.fromTableId === baseTableId && joinIds.includes(r.id)
-    );
+    const activeRelations = this.getRelationsForTable(catalog, baseTableId).filter((r) => joinIds.includes(r.id));
     if (activeRelations.length === 0) {
       return base;
     }

@@ -19,6 +19,7 @@ import {
   GpDashboardWidgetConfig
 } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
+import { GpAnalyticsSerializer } from '../../engine/analytics-serializer';
 import { GpFilterBar } from '../filter-bar/filter-bar';
 import { GpAnalyticalChart } from '../analytical-chart/analytical-chart';
 import { GpPivotGrid } from '../pivot-grid/pivot-grid';
@@ -370,19 +371,50 @@ export class GpDashboardDesigner {
   }
 
   public exportConfig(): string {
-    const json = JSON.stringify(
-      {
-        version: '1.4.0',
-        catalogId: this.catalog()?.id ?? this.dataset()?.id,
-        deviceMode: this.deviceMode(),
-        widgets: this.catalog() ? this.widgetDefinitions() : this.widgets(),
-        layout: this.catalog() ? this.gridItems() : undefined,
-        filters: this.filters()
-      },
-      null,
-      2
-    );
+    const json = GpAnalyticsSerializer.exportDashboardJson({
+      id: `dash-${this.catalog()?.id ?? this.dataset()?.id ?? 'custom'}`,
+      name: this.title() || this.catalog()?.name || this.dataset()?.name || 'BI Dashboard',
+      catalogId: this.catalog()?.id ?? this.dataset()?.id,
+      deviceMode: this.deviceMode(),
+      widgets: this.widgetDefinitions(),
+      layout: this.gridItems().map((i) => ({
+        id: i.id,
+        x: i.x,
+        y: i.y,
+        w: i.w,
+        h: i.h,
+        locked: i.locked
+      })),
+      filters: this.filters()
+    });
     this.configExported.emit(json);
     return json;
+  }
+
+  public loadDashboardJson(json: string): void {
+    const dashboard = GpAnalyticsSerializer.importDashboardJson(json);
+    if (dashboard.deviceMode) {
+      this.deviceMode.set(dashboard.deviceMode);
+    }
+    if (dashboard.filters) {
+      this.filters.set([...dashboard.filters]);
+    }
+    this.widgetDefinitions.set([...dashboard.widgets]);
+    if (dashboard.layout && dashboard.layout.length > 0) {
+      const titleById = new Map(dashboard.widgets.map((w) => [w.id, w.title]));
+      this.gridItems.set(
+        dashboard.layout.map((l) => ({
+          id: l.id,
+          title: titleById.get(l.id) ?? l.id,
+          x: l.x,
+          y: l.y,
+          w: l.w,
+          h: l.h,
+          minW: 3,
+          minH: 2,
+          locked: l.locked
+        }))
+      );
+    }
   }
 }

@@ -18,4 +18,13 @@ Modular Angular 22.3+ Business Intelligence, Query & Widget Designer, Self-Servi
 
 ## Headless Entrypoint (`@generatedpixel/gp-analytics/core`)
 
-Exports `GpAnalyticsEngine`, `GpAnalyticsQueryService`, `getAllowedAggregationsForType()`, and all schema/query/widget models with zero UI component dependencies.
+Exports `GpAnalyticsEngine`, `GpAnalyticsSerializer`, `GpAnalyticsQueryService`, `getAllowedAggregationsForType()`, and all schema/query/widget models with zero UI component dependencies.
+
+## Versioned JSON Save / Load (`GpAnalyticsSerializer`)
+
+Save and load every BI artifact as a validated `1.4.0` JSON envelope:
+- `exportCatalogJson(catalog, { includeRows })` / `importCatalogJson(json)` — Tables, typed Fields, nested Table Groups, and Join Links (`relations`), with strict link validation (`validateCatalog()`).
+- `exportDatasetJson(dataset)` / `importDatasetJson(json)` — Named saved dataset queries (including `joinIds`, `selectedFields`, `groupBy`, `filters`, `sort`, `limit`).
+- `exportWidgetJson(widget)` / `importWidgetJson(json)` — Portable standalone or dashboard widgets.
+- `exportDashboardJson(dashboard)` / `importDashboardJson(json)` — Dashboards including widgets, `gp-grid` layout coordinates, `deviceMode`, and filters.
+- `exportWorkspaceJson(...)` / `importWorkspaceJson(json)` — Complete BI workspace bundle.

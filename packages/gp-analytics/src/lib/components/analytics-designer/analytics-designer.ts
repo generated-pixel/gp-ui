@@ -19,10 +19,12 @@ import {
   GpAnalyticsWidgetDefinition,
   GpAnalyticsWidgetKind,
   GpQuerySelectedField,
+  GpSavedDatasetDefinition,
   GpTabularQueryResult,
   getAllowedAggregationsForType
 } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
+import { GpAnalyticsSerializer } from '../../engine/analytics-serializer';
 import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 
 /**
@@ -137,7 +139,10 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                   Select fields from the tree, configure type-aware aggregations, group by, sort, and filter.
                 </span>
               </div>
-              <button type="button" class="gp-analytics-btn" (click)="exportTabularCsv()">Export CSV</button>
+              <div class="gp-analytics-inline-row">
+                <button type="button" class="gp-analytics-btn" (click)="saveCurrentDataset()">Save Dataset</button>
+                <button type="button" class="gp-analytics-btn" (click)="exportTabularCsv()">Export CSV</button>
+              </div>
             </div>
 
             <!-- Related Tables (Multi-Table Joins) -->
@@ -722,6 +727,7 @@ export class GpAnalyticsDesigner {
 
   public queryChanged = output<GpAnalyticsQuery>();
   public widgetCreated = output<GpAnalyticsWidgetDefinition>();
+  public datasetSaved = output<GpSavedDatasetDefinition>();
 
   protected collapsedGroups = signal<Set<string>>(new Set());
   protected selectedTableId = signal<string>('');
@@ -925,6 +931,43 @@ export class GpAnalyticsDesigner {
   protected removeFilter(idx: number): void {
     this.filters.update((list) => list.filter((_, i) => i !== idx));
     this.queryChanged.emit(this.currentQuery());
+  }
+
+  public saveCurrentDataset(name?: string): GpSavedDatasetDefinition {
+    const tbl = this.activeTable();
+    const dataset: GpSavedDatasetDefinition = {
+      id: `ds-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: name || `${tbl?.name || 'Custom'} Dataset`,
+      query: this.currentQuery()
+    };
+    this.datasetSaved.emit(dataset);
+    return dataset;
+  }
+
+  public loadDataset(dataset: GpSavedDatasetDefinition): void {
+    const q = dataset.query;
+    if (!q?.tableId) {
+      return;
+    }
+    this.selectTable(q.tableId);
+    this.activeJoinIds.set(q.joinIds ? [...q.joinIds] : []);
+    this.selectedFields.set(q.selectedFields?.length ? [...q.selectedFields] : this.selectedFields());
+    this.groupBy.set(q.groupBy ? [...q.groupBy] : []);
+    this.filters.set(q.filters ? [...q.filters] : []);
+    if (q.sort && q.sort.length > 0) {
+      this.sortField.set(q.sort[0].field);
+      this.sortDirection.set(q.sort[0].direction);
+    }
+    this.rowLimit.set(q.limit ?? 0);
+    this.queryChanged.emit(this.currentQuery());
+  }
+
+  public exportDatasetJson(name?: string): string {
+    return GpAnalyticsSerializer.exportDatasetJson(this.saveCurrentDataset(name));
+  }
+
+  public exportWidgetJson(): string {
+    return GpAnalyticsSerializer.exportWidgetJson(this.draftWidget());
   }
 
   protected emitWidget(): void {

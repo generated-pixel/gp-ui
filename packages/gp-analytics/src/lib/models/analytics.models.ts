@@ -56,8 +56,13 @@ export interface GpAnalyticsTableGroup {
   children?: GpAnalyticsTableGroup[];
 }
 
+export const GP_ANALYTICS_SCHEMA_VERSION = '1.4.0' as const;
+
+export type GpAnalyticsCardinality = 'one-to-one' | 'many-to-one' | 'one-to-many' | 'many-to-many';
+
 /**
- * Declarative join/relationship between two tables in a `GpAnalyticsCatalog`.
+ * Declarative join/relationship link between two tables in a `GpAnalyticsCatalog`.
+ * Tables can only be joined in the Designer or Engine when a valid link exists here.
  */
 export interface GpAnalyticsRelation {
   id: string;
@@ -67,6 +72,89 @@ export interface GpAnalyticsRelation {
   toTableId: string;
   toField: string;
   joinType?: 'left' | 'inner';
+  cardinality?: GpAnalyticsCardinality;
+  /** When true (default), the link can be traversed from either table. */
+  bidirectional?: boolean;
+}
+
+/**
+ * Named saved dataset definition (portable query over a catalog table + optional joins).
+ */
+export interface GpSavedDatasetDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  query: GpAnalyticsQuery;
+}
+
+/**
+ * Portable layout coordinates for a widget on a dashboard grid.
+ */
+export interface GpDashboardLayoutItem {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  locked?: boolean;
+}
+
+/**
+ * Complete serializable dashboard definition.
+ */
+export interface GpAnalyticsDashboardDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  catalogId?: string;
+  deviceMode?: 'desktop' | 'tablet' | 'mobile' | 'auto' | (string & {});
+  widgets: GpAnalyticsWidgetDefinition[];
+  layout?: GpDashboardLayoutItem[];
+  filters?: GpAnalyticsFilter[];
+}
+
+export interface GpAnalyticsCatalogEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-catalog';
+  exportedAt: string;
+  catalog: GpAnalyticsCatalog;
+}
+
+export interface GpAnalyticsDatasetEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-dataset';
+  exportedAt: string;
+  dataset: GpSavedDatasetDefinition;
+}
+
+export interface GpAnalyticsWidgetEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-widget';
+  exportedAt: string;
+  widget: GpAnalyticsWidgetDefinition;
+}
+
+export interface GpAnalyticsDashboardEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-dashboard';
+  exportedAt: string;
+  dashboard: GpAnalyticsDashboardDefinition;
+}
+
+export interface GpAnalyticsWorkspaceEnvelope {
+  schemaVersion: string;
+  kind: 'gp-analytics-workspace';
+  exportedAt: string;
+  catalog: GpAnalyticsCatalog;
+  datasets: GpSavedDatasetDefinition[];
+  widgets: GpAnalyticsWidgetDefinition[];
+  dashboards: GpAnalyticsDashboardDefinition[];
+}
+
+export interface GpAnalyticsValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
 }
 
 /**

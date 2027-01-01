@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect } from 'vitest';
 import { GpAnalyticsEngine } from './engine/analytics-engine';
+import { GpAnalyticsSerializer } from './engine/analytics-serializer';
 import { GpAnalyticsQueryService } from './services/analytics-query.service';
 import { GpAnalyticsCatalog, getAllowedAggregationsForType } from './models/analytics.models';
 import { GpPivotGrid } from './components/pivot-grid/pivot-grid';
@@ -182,5 +183,38 @@ describe('@generatedpixel/gp-analytics', () => {
 
     expect(fixture.nativeElement.querySelector('gp-filter-bar')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('gp-analytics-widget')).toBeTruthy();
+  });
+
+  it('round-trips Catalog, Dataset, Widget, Dashboard, and Workspace JSON with strict link validation', () => {
+    const catJson = GpAnalyticsSerializer.exportCatalogJson(SAMPLE_CATALOG, { includeRows: true });
+    const { catalog: loadedCatalog, validation } = GpAnalyticsSerializer.importCatalogJson(catJson);
+    expect(validation.valid).toBe(true);
+    expect(loadedCatalog.relations?.length).toBe(1);
+
+    // Bidirectional join traversal: starting from customers -> orders works automatically
+    const reverseRels = GpAnalyticsEngine.getRelationsForTable(loadedCatalog, 'customers');
+    expect(reverseRels.length).toBe(1);
+    expect(reverseRels[0].toTableId).toBe('orders');
+
+    // Invalid relation fails validation
+    const badCatalog = {
+      ...SAMPLE_CATALOG,
+      relations: [{ id: 'bad', fromTableId: 'orders', fromField: 'missingField', toTableId: 'customers', toField: 'id' }]
+    };
+    const badVal = GpAnalyticsSerializer.validateCatalog(badCatalog);
+    expect(badVal.valid).toBe(false);
+    expect(badVal.errors[0]).toContain('missingField');
+
+    // Workspace round-trip
+    const wsJson = GpAnalyticsSerializer.exportWorkspaceJson({
+      catalog: SAMPLE_CATALOG,
+      datasets: [{ id: 'ds-1', name: 'Orders by Segment', query: { tableId: 'orders', joinIds: ['orders-customers'], selectedFields: [{ field: 'revenue', aggregation: 'sum' }], groupBy: ['customers.segment'] } }],
+      widgets: [{ id: 'w-1', title: 'Rev', kind: 'kpi', tableId: 'orders', measureField: 'revenue', aggregation: 'sum' }],
+      dashboards: [{ id: 'd-1', name: 'Exec', widgets: [{ id: 'w-1', title: 'Rev', kind: 'kpi', tableId: 'orders', measureField: 'revenue', aggregation: 'sum' }] }]
+    });
+    const loadedWs = GpAnalyticsSerializer.importWorkspaceJson(wsJson);
+    expect(loadedWs.datasets.length).toBe(1);
+    expect(loadedWs.widgets.length).toBe(1);
+    expect(loadedWs.dashboards.length).toBe(1);
   });
 });

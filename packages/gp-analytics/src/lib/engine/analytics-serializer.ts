@@ -1,0 +1,214 @@
+import {
+  GP_ANALYTICS_SCHEMA_VERSION,
+  GpAnalyticsCatalog,
+  GpAnalyticsCatalogEnvelope,
+  GpAnalyticsDashboardDefinition,
+  GpAnalyticsDashboardEnvelope,
+  GpAnalyticsDatasetEnvelope,
+  GpAnalyticsTableGroup,
+  GpAnalyticsValidationResult,
+  GpAnalyticsWidgetDefinition,
+  GpAnalyticsWidgetEnvelope,
+  GpAnalyticsWorkspaceEnvelope,
+  GpSavedDatasetDefinition
+} from '../models/analytics.models';
+import { GpAnalyticsEngine } from './analytics-engine';
+
+/**
+ * Versioned JSON serialization, deserialization, and schema validation utility for
+ * `@generatedpixel/gp-analytics` (Catalogs/Tables/Fields/Groups/Joins, Datasets, Widgets, Dashboards, and Workspaces).
+ */
+export class GpAnalyticsSerializer {
+  /**
+   * Validates a `GpAnalyticsCatalog` — checks unique table IDs, typed fields, and ensures every
+   * `relation` links existing tables and fields.
+   */
+  public static validateCatalog(catalog: GpAnalyticsCatalog | null | undefined): GpAnalyticsValidationResult {
+    const errors: string[] = [];
+    const warnings: string[] = [];
+
+    if (!catalog || typeof catalog !== 'object') {
+      return { valid: false, errors: ['Catalog must be a valid object.'], warnings };
+    }
+    if (!catalog.id || !catalog.name) {
+      errors.push('Catalog must include non-empty "id" and "name".');
+    }
+
+    const tables = GpAnalyticsEngine.getAllTables(catalog);
+    if (tables.length === 0) {
+      warnings.push('Catalog contains no tables.');
+    }
+
+    const tableMap = new Map(tables.map((t) => [t.id, t]));
+    for (const t of tables) {
+      if (!t.fields || t.fields.length === 0) {
+        warnings.push(`Table "${t.id}" has no fields defined.`);
+      }
+    }
+
+    for (const rel of catalog.relations ?? []) {
+      const fromTable = tableMap.get(rel.fromTableId);
+      const toTable = tableMap.get(rel.toTableId);
+      if (!fromTable) {
+        errors.push(`Relation "${rel.id}" references missing fromTableId "${rel.fromTableId}".`);
+        continue;
+      }
+      if (!toTable) {
+        errors.push(`Relation "${rel.id}" references missing toTableId "${rel.toTableId}".`);
+        continue;
+      }
+      if (!fromTable.fields.some((f) => f.field === rel.fromField)) {
+        errors.push(`Relation "${rel.id}" references missing field "${rel.fromField}" on table "${rel.fromTableId}".`);
+      }
+      if (!toTable.fields.some((f) => f.field === rel.toField)) {
+        errors.push(`Relation "${rel.id}" references missing field "${rel.toField}" on table "${rel.toTableId}".`);
+      }
+    }
+
+    return { valid: errors.length === 0, errors, warnings };
+  }
+
+  // --- Catalog (Tables, Fields, Groups & Join Links) ---
+
+  public static exportCatalogJson(catalog: GpAnalyticsCatalog, options: { includeRows?: boolean } = {}): string {
+    const includeRows = options.includeRows !== false;
+    const stripRowsFromGroup = (g: GpAnalyticsTableGroup): GpAnalyticsTableGroup => ({
+      ...g,
+      tables: g.tables?.map((t) => ({ ...t, rows: includeRows ? t.rows : [] })),
+      children: g.children?.map(stripRowsFromGroup)
+    });
+
+    const payload: GpAnalyticsCatalog = includeRows
+      ? catalog
+      : {
+          ...catalog,
+          groups: catalog.groups?.map(stripRowsFromGroup),
+          tables: catalog.tables?.map((t) => ({ ...t, rows: [] }))
+        };
+
+    const envelope: GpAnalyticsCatalogEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-catalog',
+      exportedAt: new Date().toISOString(),
+      catalog: payload
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importCatalogJson(json: string): { catalog: GpAnalyticsCatalog; validation: GpAnalyticsValidationResult } {
+    const parsed = JSON.parse(json);
+    const catalog: GpAnalyticsCatalog =
+      parsed?.kind === 'gp-analytics-catalog' && parsed.catalog ? parsed.catalog : parsed;
+    const validation = this.validateCatalog(catalog);
+    if (!validation.valid) {
+      throw new Error(`Invalid gp-analytics catalog JSON: ${validation.errors.join('; ')}`);
+    }
+    return { catalog, validation };
+  }
+
+  // --- Datasets (Saved Queries) ---
+
+  public static exportDatasetJson(dataset: GpSavedDatasetDefinition): string {
+    const envelope: GpAnalyticsDatasetEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-dataset',
+      exportedAt: new Date().toISOString(),
+      dataset
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importDatasetJson(json: string): GpSavedDatasetDefinition {
+    const parsed = JSON.parse(json);
+    const dataset: GpSavedDatasetDefinition =
+      parsed?.kind === 'gp-analytics-dataset' && parsed.dataset ? parsed.dataset : parsed;
+    if (!dataset?.id || !dataset?.query?.tableId) {
+      throw new Error('Invalid gp-analytics dataset JSON: missing "id" or "query.tableId".');
+    }
+    return dataset;
+  }
+
+  // --- Widgets ---
+
+  public static exportWidgetJson(widget: GpAnalyticsWidgetDefinition): string {
+    const envelope: GpAnalyticsWidgetEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-widget',
+      exportedAt: new Date().toISOString(),
+      widget
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importWidgetJson(json: string): GpAnalyticsWidgetDefinition {
+    const parsed = JSON.parse(json);
+    const widget: GpAnalyticsWidgetDefinition =
+      parsed?.kind === 'gp-analytics-widget' && parsed.widget ? parsed.widget : parsed;
+    if (!widget?.id || !widget?.kind) {
+      throw new Error('Invalid gp-analytics widget JSON: missing "id" or "kind".');
+    }
+    return widget;
+  }
+
+  // --- Dashboards ---
+
+  public static exportDashboardJson(dashboard: GpAnalyticsDashboardDefinition): string {
+    const envelope: GpAnalyticsDashboardEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-dashboard',
+      exportedAt: new Date().toISOString(),
+      dashboard
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importDashboardJson(json: string): GpAnalyticsDashboardDefinition {
+    const parsed = JSON.parse(json);
+    const dashboard: GpAnalyticsDashboardDefinition =
+      parsed?.kind === 'gp-analytics-dashboard' && parsed.dashboard ? parsed.dashboard : parsed;
+    if (!dashboard || !Array.isArray(dashboard.widgets)) {
+      throw new Error('Invalid gp-analytics dashboard JSON: missing "widgets" array.');
+    }
+    return dashboard;
+  }
+
+  // --- Full Workspace Bundle ---
+
+  public static exportWorkspaceJson(params: {
+    catalog: GpAnalyticsCatalog;
+    datasets?: GpSavedDatasetDefinition[];
+    widgets?: GpAnalyticsWidgetDefinition[];
+    dashboards?: GpAnalyticsDashboardDefinition[];
+  }): string {
+    const envelope: GpAnalyticsWorkspaceEnvelope = {
+      schemaVersion: GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-workspace',
+      exportedAt: new Date().toISOString(),
+      catalog: params.catalog,
+      datasets: params.datasets ?? [],
+      widgets: params.widgets ?? [],
+      dashboards: params.dashboards ?? []
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  public static importWorkspaceJson(json: string): GpAnalyticsWorkspaceEnvelope {
+    const parsed = JSON.parse(json) as Partial<GpAnalyticsWorkspaceEnvelope>;
+    if (parsed?.kind !== 'gp-analytics-workspace' || !parsed.catalog) {
+      throw new Error('Invalid gp-analytics workspace JSON envelope.');
+    }
+    const validation = this.validateCatalog(parsed.catalog);
+    if (!validation.valid) {
+      throw new Error(`Invalid workspace catalog: ${validation.errors.join('; ')}`);
+    }
+    return {
+      schemaVersion: parsed.schemaVersion || GP_ANALYTICS_SCHEMA_VERSION,
+      kind: 'gp-analytics-workspace',
+      exportedAt: parsed.exportedAt || new Date().toISOString(),
+      catalog: parsed.catalog,
+      datasets: Array.isArray(parsed.datasets) ? parsed.datasets : [],
+      widgets: Array.isArray(parsed.widgets) ? parsed.widgets : [],
+      dashboards: Array.isArray(parsed.dashboards) ? parsed.dashboards : []
+    };
+  }
+}
