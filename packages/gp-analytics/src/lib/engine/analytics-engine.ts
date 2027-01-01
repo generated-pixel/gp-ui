@@ -1,8 +1,14 @@
 import { GpExpressionEvaluator } from '@generatedpixel/gp-rules/core';
 import {
   GpAggregationType,
+  GpAnalyticsCatalog,
+  GpAnalyticsField,
+  GpAnalyticsFieldDataType,
   GpAnalyticsFilter,
   GpAnalyticsMeasure,
+  GpAnalyticsQuery,
+  GpAnalyticsTable,
+  GpAnalyticsTableGroup,
   GpChartConfig,
   GpChartPoint,
   GpChartSeriesResult,
@@ -12,7 +18,10 @@ import {
   GpReportColumn,
   GpReportConfig,
   GpReportGroup,
-  GpReportResult
+  GpReportResult,
+  GpTabularColumn,
+  GpTabularQueryResult,
+  getAllowedAggregationsForType
 } from '../models/analytics.models';
 
 const DEFAULT_CHART_PALETTE = [
@@ -27,10 +36,238 @@ const DEFAULT_CHART_PALETTE = [
 ];
 
 /**
- * Headless BI aggregation, filtering, calculated-measure, reporting, charting,
- * pivot matrix, and CSV export engine.
+ * Headless BI schema, query execution, aggregation, filtering, calculated-measure,
+ * reporting, charting, pivot matrix, and CSV export engine.
  */
 export class GpAnalyticsEngine {
+  /**
+   * Flattens all tables from a hierarchical `GpAnalyticsCatalog` (tree groups + top-level tables).
+   */
+  public static getAllTables(catalog: GpAnalyticsCatalog | null | undefined): GpAnalyticsTable[] {
+    if (!catalog) {
+      return [];
+    }
+    const result: GpAnalyticsTable[] = [];
+    const seen = new Set<string>();
+    const pushTable = (t: GpAnalyticsTable): void => {
+      if (!seen.has(t.id)) {
+        seen.add(t.id);
+        result.push(t);
+      }
+    };
+    const walkGroup = (group: GpAnalyticsTableGroup): void => {
+      if (group.tables) {
+        for (const t of group.tables) {
+          pushTable(t);
+        }
+      }
+      if (group.children) {
+        for (const child of group.children) {
+          walkGroup(child);
+        }
+      }
+    };
+    if (catalog.groups) {
+      for (const g of catalog.groups) {
+        walkGroup(g);
+      }
+    }
+    if (catalog.tables) {
+      for (const t of catalog.tables) {
+        pushTable(t);
+      }
+    }
+    return result;
+  }
+
+  public static findTable(catalog: GpAnalyticsCatalog | null | undefined, tableId: string): GpAnalyticsTable | undefined {
+    return this.getAllTables(catalog).find((t) => t.id === tableId);
+  }
+
+  public static getAllowedAggregations(dataType: GpAnalyticsFieldDataType): GpAggregationType[] {
+    return getAllowedAggregationsForType(dataType);
+  }
+
+  /**
+   * Executes a declarative `GpAnalyticsQuery` (selectable fields, groupBy, type-aware aggregations,
+   * filters, sorting, and limit) and returns a normalized tabular dataset (`GpTabularQueryResult`).
+   */
+  public static executeQuery(
+    table: GpAnalyticsTable,
+    query: GpAnalyticsQuery,
+    extraFilters: GpAnalyticsFilter[] = []
+  ): GpTabularQueryResult {
+    const fieldMap = new Map<string, GpAnalyticsField>();
+    for (const f of table.fields) {
+      fieldMap.set(f.field, f);
+    }
+
+    const allFilters = [...(query.filters ?? []), ...extraFilters];
+    const filteredRows = this.filterRows(table.rows, allFilters);
+
+    const selected = query.selectedFields.length > 0
+      ? query.selectedFields
+      : table.fields.map((f) => ({ field: f.field, label: f.label, aggregation: 'none' as GpAggregationType }));
+
+    const groupByFields = (query.groupBy ?? []).filter((g) => g.length > 0);
+    const hasAggregation =
+      groupByFields.length > 0 || selected.some((sf) => sf.aggregation && sf.aggregation !== 'none');
+
+    const columns: GpTabularColumn[] = [];
+    const seenCols = new Set<string>();
+
+    // Ensure groupBy columns appear first when grouping
+    for (const gf of groupByFields) {
+      if (!seenCols.has(gf)) {
+        seenCols.add(gf);
+        const meta = fieldMap.get(gf);
+        columns.push({
+          field: gf,
+          label: meta?.label ?? gf,
+          dataType: meta?.dataType ?? 'string',
+          aggregation: 'none'
+        });
+      }
+    }
+
+    for (const sf of selected) {
+      if (seenCols.has(sf.field)) {
+        continue;
+      }
+      seenCols.add(sf.field);
+      const meta = fieldMap.get(sf.field);
+      const dataType = meta?.dataType ?? 'string';
+      const allowed = getAllowedAggregationsForType(dataType);
+      const requestedAgg = sf.aggregation ?? (hasAggregation ? (meta?.defaultAggregation ?? 'count') : 'none');
+      const effectiveAgg = allowed.includes(requestedAgg) ? requestedAgg : 'count';
+      columns.push({
+        field: sf.field,
+        label: sf.label ?? meta?.label ?? sf.field,
+        dataType,
+        aggregation: hasAggregation ? (effectiveAgg === 'none' ? 'count' : effectiveAgg) : 'none'
+      });
+    }
+
+    const evaluateRowField = (row: Record<string, any>, fieldName: string): unknown => {
+      const meta = fieldMap.get(fieldName);
+      if (meta?.formula) {
+        return this.evaluateMeasureValue(row, { field: fieldName, formula: meta.formula });
+      }
+      return row[fieldName];
+    };
+
+    let outputRows: Record<string, any>[] = [];
+
+    if (!hasAggregation) {
+      outputRows = filteredRows.map((row) => {
+        const out: Record<string, any> = {};
+        for (const col of columns) {
+          out[col.field] = evaluateRowField(row, col.field);
+        }
+        return out;
+      });
+    } else {
+      const buckets = new Map<string, { keyValues: Record<string, any>; rows: Record<string, any>[] }>();
+      for (const row of filteredRows) {
+        const keyValues: Record<string, any> = {};
+        const keyParts: string[] = [];
+        for (const gf of groupByFields) {
+          const val = evaluateRowField(row, gf);
+          keyValues[gf] = val ?? '(Blank)';
+          keyParts.push(String(val ?? '(Blank)'));
+        }
+        const compositeKey = groupByFields.length > 0 ? keyParts.join('||') : '__all__';
+        let bucket = buckets.get(compositeKey);
+        if (!bucket) {
+          bucket = { keyValues, rows: [] };
+          buckets.set(compositeKey, bucket);
+        }
+        bucket.rows.push(row);
+      }
+
+      for (const bucket of buckets.values()) {
+        const out: Record<string, any> = { ...bucket.keyValues };
+        for (const col of columns) {
+          if (groupByFields.includes(col.field)) {
+            continue;
+          }
+          const vals = bucket.rows.map((r) => evaluateRowField(r, col.field));
+          const agg = col.aggregation && col.aggregation !== 'none' ? col.aggregation : 'count';
+          if (col.dataType === 'date' && (agg === 'min' || agg === 'max')) {
+            out[col.field] = this.aggregateDate(vals, agg);
+          } else {
+            out[col.field] = this.aggregate(vals, agg);
+          }
+        }
+        outputRows.push(out);
+      }
+    }
+
+    if (query.sort && query.sort.length > 0) {
+      outputRows.sort((a, b) => {
+        for (const s of query.sort!) {
+          const av = a[s.field];
+          const bv = b[s.field];
+          const dir = s.direction === 'desc' ? -1 : 1;
+          if (typeof av === 'number' && typeof bv === 'number') {
+            if (av !== bv) {
+              return (av - bv) * dir;
+            }
+          } else {
+            const cmp = String(av ?? '').localeCompare(String(bv ?? ''));
+            if (cmp !== 0) {
+              return cmp * dir;
+            }
+          }
+        }
+        return 0;
+      });
+    }
+
+    const totalRows = outputRows.length;
+    if (query.limit && query.limit > 0 && outputRows.length > query.limit) {
+      outputRows = outputRows.slice(0, query.limit);
+    }
+
+    const summaryTotals: Record<string, number> = {};
+    for (const col of columns) {
+      if (col.dataType === 'number' || col.dataType === 'currency' || col.dataType === 'percent') {
+        const agg = col.aggregation && col.aggregation !== 'none' ? col.aggregation : 'sum';
+        summaryTotals[col.field] = this.aggregate(
+          outputRows.map((r) => r[col.field]),
+          agg
+        );
+      }
+    }
+
+    return {
+      tableId: table.id,
+      columns,
+      rows: outputRows,
+      totalRows,
+      summaryTotals
+    };
+  }
+
+  private static aggregateDate(values: unknown[], type: 'min' | 'max'): string {
+    let bestTs = type === 'min' ? Infinity : -Infinity;
+    let bestRaw = '';
+    for (const v of values) {
+      if (v === null || v === undefined || v === '') {
+        continue;
+      }
+      const ts = v instanceof Date ? v.getTime() : Date.parse(String(v));
+      if (!Number.isFinite(ts)) {
+        continue;
+      }
+      if ((type === 'min' && ts < bestTs) || (type === 'max' && ts > bestTs)) {
+        bestTs = ts;
+        bestRaw = v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
+      }
+    }
+    return bestRaw;
+  }
+
   public static filterRows<T extends Record<string, any>>(rows: T[], filters: GpAnalyticsFilter[]): T[] {
     if (!filters || filters.length === 0) {
       return rows;
@@ -40,9 +277,9 @@ export class GpAnalyticsEngine {
         const val = row[f.field];
         switch (f.operator) {
           case 'eq':
-            return val === f.value;
+            return String(val) === String(f.value);
           case 'neq':
-            return val !== f.value;
+            return String(val) !== String(f.value);
           case 'in':
             return Array.isArray(f.value) && (f.value.length === 0 || f.value.includes(val));
           case 'contains':
@@ -77,7 +314,10 @@ export class GpAnalyticsEngine {
     );
   }
 
-  public static evaluateMeasureValue(row: Record<string, any>, measure: Pick<GpAnalyticsMeasure, 'field' | 'formula'>): unknown {
+  public static evaluateMeasureValue(
+    row: Record<string, any>,
+    measure: Pick<GpAnalyticsMeasure, 'field' | 'formula'>
+  ): unknown {
     if (measure.formula) {
       try {
         return GpExpressionEvaluator.evaluate(measure.formula, row);
@@ -89,7 +329,7 @@ export class GpAnalyticsEngine {
   }
 
   public static aggregate(values: unknown[], type: GpAggregationType): number {
-    if (values.length === 0) {
+    if (values.length === 0 || type === 'none') {
       return 0;
     }
 
@@ -155,11 +395,17 @@ export class GpAnalyticsEngine {
     }
   }
 
-  public static formatValue(val: unknown, format?: 'text' | 'number' | 'currency' | 'percent' | 'date'): string {
+  public static formatValue(
+    val: unknown,
+    format?: 'text' | 'string' | 'number' | 'currency' | 'percent' | 'date' | 'boolean'
+  ): string {
     if (val === null || val === undefined) {
       return '';
     }
-    if (format === 'text' || !format) {
+    if (format === 'boolean') {
+      return val ? 'Yes' : 'No';
+    }
+    if (format === 'text' || format === 'string' || !format) {
       if (typeof val === 'number') {
         return Number.isInteger(val) ? String(val) : val.toFixed(2);
       }
@@ -388,7 +634,9 @@ export class GpAnalyticsEngine {
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const header = [pivot.rowField, ...pivot.columns, 'Total'].map(escapeCell).join(',');
-    const body = pivot.rows.map((r) => [r.key, ...pivot.columns.map((c) => r.cells[c] ?? 0), r.total].map(escapeCell).join(','));
+    const body = pivot.rows.map((r) =>
+      [r.key, ...pivot.columns.map((c) => r.cells[c] ?? 0), r.total].map(escapeCell).join(',')
+    );
     const footer = ['Grand Total', ...pivot.columns.map((c) => pivot.columnTotals[c] ?? 0), pivot.grandTotal]
       .map(escapeCell)
       .join(',');

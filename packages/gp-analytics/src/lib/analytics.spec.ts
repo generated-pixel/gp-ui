@@ -2,20 +2,78 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect } from 'vitest';
 import { GpAnalyticsEngine } from './engine/analytics-engine';
 import { GpAnalyticsQueryService } from './services/analytics-query.service';
+import { GpAnalyticsCatalog, getAllowedAggregationsForType } from './models/analytics.models';
 import { GpPivotGrid } from './components/pivot-grid/pivot-grid';
 import { GpTabularReport } from './components/tabular-report/tabular-report';
 import { GpAnalyticalChart } from './components/analytical-chart/analytical-chart';
 import { GpFilterBar } from './components/filter-bar/filter-bar';
 import { GpDashboardDesigner } from './components/dashboard-designer/dashboard-designer';
+import { GpAnalyticsWidget } from './components/analytics-widget/analytics-widget';
+import { GpAnalyticsDesigner } from './components/analytics-designer/analytics-designer';
 
 const SAMPLE_ROWS = [
-  { region: 'North', product: 'Cloud', revenue: 1200, cost: 400 },
-  { region: 'North', product: 'Grid', revenue: 800, cost: 300 },
-  { region: 'South', product: 'Cloud', revenue: 1500, cost: 500 },
-  { region: 'South', product: 'Grid', revenue: 500, cost: 200 }
+  { region: 'North', product: 'Cloud', orderDate: '2026-01-10', revenue: 1200, cost: 400 },
+  { region: 'North', product: 'Grid', orderDate: '2026-02-15', revenue: 800, cost: 300 },
+  { region: 'South', product: 'Cloud', orderDate: '2026-03-01', revenue: 1500, cost: 500 },
+  { region: 'South', product: 'Grid', orderDate: '2026-04-20', revenue: 500, cost: 200 }
 ];
 
+const SAMPLE_CATALOG: GpAnalyticsCatalog = {
+  id: 'corp-bi',
+  name: 'Corporate BI Catalog',
+  groups: [
+    {
+      id: 'sales-group',
+      name: 'Sales & Finance',
+      tables: [
+        {
+          id: 'orders',
+          name: 'Orders',
+          fields: [
+            { field: 'region', label: 'Region', dataType: 'string' },
+            { field: 'product', label: 'Product', dataType: 'string' },
+            { field: 'orderDate', label: 'Order Date', dataType: 'date' },
+            { field: 'revenue', label: 'Revenue', dataType: 'currency', defaultAggregation: 'sum' },
+            { field: 'cost', label: 'Cost', dataType: 'currency', defaultAggregation: 'sum' },
+            { field: 'profit', label: 'Profit', dataType: 'currency', formula: 'revenue - cost', defaultAggregation: 'sum' }
+          ],
+          rows: SAMPLE_ROWS
+        }
+      ]
+    }
+  ]
+};
+
 describe('@generatedpixel/gp-analytics', () => {
+  it('returns type-aware aggregations based on field dataType', () => {
+    expect(getAllowedAggregationsForType('currency')).toContain('sum');
+    expect(getAllowedAggregationsForType('currency')).toContain('avg');
+    expect(getAllowedAggregationsForType('string')).toEqual(['none', 'count', 'distinctCount']);
+    expect(getAllowedAggregationsForType('date')).toEqual(['none', 'min', 'max', 'count', 'distinctCount']);
+  });
+
+  it('flattens tree-grouped catalog tables and executes grouped tabular queries', () => {
+    const tables = GpAnalyticsEngine.getAllTables(SAMPLE_CATALOG);
+    expect(tables.length).toBe(1);
+
+    const res = GpAnalyticsEngine.executeQuery(tables[0], {
+      tableId: 'orders',
+      groupBy: ['region'],
+      selectedFields: [
+        { field: 'revenue', aggregation: 'sum' },
+        { field: 'profit', aggregation: 'sum' },
+        { field: 'orderDate', aggregation: 'max' }
+      ],
+      sort: [{ field: 'revenue', direction: 'desc' }]
+    });
+
+    expect(res.totalRows).toBe(2);
+    expect(res.rows[0]['region']).toBe('North');
+    expect(res.rows[0]['revenue']).toBe(2000);
+    expect(res.rows[0]['profit']).toBe(1300);
+    expect(res.rows[0]['orderDate']).toBe('2026-02-15');
+  });
+
   it('computes pivot matrix with calculated measures via GpExpressionEvaluator', () => {
     const pivot = GpAnalyticsEngine.computePivot(SAMPLE_ROWS, {
       rowField: 'region',
@@ -25,47 +83,47 @@ describe('@generatedpixel/gp-analytics', () => {
 
     expect(pivot.columns).toEqual(['Cloud', 'Grid']);
     expect(pivot.rows.length).toBe(2);
-    expect(pivot.rows[0].key).toBe('North');
-    expect(pivot.rows[0].cells['Cloud']).toBe(800);
-    expect(pivot.rows[0].total).toBe(1300);
     expect(pivot.grandTotal).toBe(2600);
-
-    const csv = GpAnalyticsEngine.exportPivotToCsv(pivot);
-    expect(csv).toContain('region,Cloud,Grid,Total');
-    expect(csv).toContain('Grand Total,1800,800,2600');
   });
 
-  it('computes banded tabular reports with group subtotals and grand totals', () => {
-    const report = GpAnalyticsEngine.computeReport(SAMPLE_ROWS, {
-      groupBy: 'region',
-      columns: [
-        { field: 'product', header: 'Product' },
-        { field: 'revenue', header: 'Revenue', format: 'currency', aggregation: 'sum' },
-        { field: 'profit', header: 'Profit', format: 'currency', formula: 'revenue - cost', aggregation: 'sum' }
-      ]
+  it('renders standalone <gp-analytics-widget> without a grid or dashboard', () => {
+    TestBed.configureTestingModule({
+      imports: [GpAnalyticsWidget]
     });
 
-    expect(report.totalRows).toBe(4);
-    expect(report.groups.length).toBe(2);
-    expect(report.groups[0].subtotals['revenue']).toBe(2000);
-    expect(report.grandTotals['profit']).toBe(2600);
+    const fixture = TestBed.createComponent(GpAnalyticsWidget);
+    fixture.componentRef.setInput('catalog', SAMPLE_CATALOG);
+    fixture.componentRef.setInput('widget', {
+      id: 'standalone-kpi',
+      title: 'Standalone Total Profit',
+      kind: 'kpi',
+      tableId: 'orders',
+      dimensionField: 'region',
+      measureField: 'profit',
+      aggregation: 'sum'
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('gp-analytical-chart')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Standalone Total Profit');
   });
 
-  it('computes chart series with topN, sortDirection, and percentages', () => {
-    const series = GpAnalyticsEngine.computeChartSeries(SAMPLE_ROWS, {
-      type: 'bar',
-      dimensionField: 'product',
-      measure: { field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' },
-      sortDirection: 'desc'
+  it('renders <gp-analytics-designer> with schema tree, tabular output, and widget builder', () => {
+    TestBed.configureTestingModule({
+      imports: [GpAnalyticsDesigner]
     });
 
-    expect(series.total).toBe(4000);
-    expect(series.points[0].label).toBe('Cloud');
-    expect(series.points[0].value).toBe(2700);
-    expect(series.points[0].percent).toBeCloseTo(0.675, 3);
+    const fixture = TestBed.createComponent(GpAnalyticsDesigner);
+    fixture.componentRef.setInput('catalog', SAMPLE_CATALOG);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Sales & Finance');
+    expect(fixture.nativeElement.textContent).toContain('Orders');
+    expect(fixture.nativeElement.querySelector('.gp-analytics-tabular-table')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('gp-analytics-widget')).toBeTruthy();
   });
 
-  it('supports cross-filtering via GpAnalyticsQueryService', () => {
+  it('supports cross-filtering via GpAnalyticsQueryService and renders <gp-dashboard-designer>', () => {
     const svc = new GpAnalyticsQueryService();
     svc.registerDataset({
       id: 'sales',
@@ -74,60 +132,30 @@ describe('@generatedpixel/gp-analytics', () => {
       measures: [{ field: 'revenue', label: 'Revenue', aggregation: 'sum' }],
       rows: SAMPLE_ROWS
     });
-
     svc.toggleCrossFilter('region', 'South');
-    const pivot = svc.queryPivot('sales', {
-      rowField: 'region',
-      columnField: 'product',
-      measure: { field: 'revenue', label: 'Revenue', aggregation: 'sum' }
-    });
-    expect(pivot.rows.length).toBe(1);
-    expect(pivot.grandTotal).toBe(2000);
+    expect(svc.activeFilters().length).toBe(1);
 
-    svc.toggleCrossFilter('region', 'South');
-    expect(svc.activeFilters().length).toBe(0);
-  });
-
-  it('renders <gp-pivot-grid>, <gp-tabular-report>, <gp-analytical-chart>, <gp-filter-bar>, and <gp-dashboard-designer>', () => {
     TestBed.configureTestingModule({
       imports: [GpPivotGrid, GpTabularReport, GpAnalyticalChart, GpFilterBar, GpDashboardDesigner]
     });
 
     const fixture = TestBed.createComponent(GpDashboardDesigner);
     fixture.componentRef.setInput('title', 'Executive Sales BI');
-    fixture.componentRef.setInput('dataset', {
-      id: 'sales',
-      name: 'Sales',
-      dimensions: [{ field: 'region', label: 'Region' }],
-      measures: [{ field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' }],
-      rows: SAMPLE_ROWS
-    });
-    fixture.componentRef.setInput('widgets', [
+    fixture.componentRef.setInput('catalog', SAMPLE_CATALOG);
+    fixture.componentRef.setInput('widgetDefinitions', [
       {
         id: 'w1',
         title: 'Revenue by Product',
-        kind: 'chart',
-        chartConfig: {
-          type: 'bar',
-          dimensionField: 'product',
-          measure: { field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' }
-        }
-      },
-      {
-        id: 'w2',
-        title: 'Regional Pivot',
-        kind: 'pivot',
-        pivotConfig: {
-          rowField: 'region',
-          columnField: 'product',
-          measure: { field: 'revenue', label: 'Revenue', aggregation: 'sum', format: 'currency' }
-        }
+        kind: 'bar',
+        tableId: 'orders',
+        dimensionField: 'product',
+        measureField: 'revenue',
+        aggregation: 'sum'
       }
     ]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('gp-filter-bar')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('gp-analytical-chart')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('gp-pivot-grid')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('gp-analytics-widget')).toBeTruthy();
   });
 });

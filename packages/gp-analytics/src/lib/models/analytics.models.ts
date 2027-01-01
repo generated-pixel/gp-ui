@@ -1,4 +1,70 @@
-export type GpAggregationType = 'sum' | 'avg' | 'count' | 'min' | 'max' | 'distinctCount';
+export type GpAggregationType = 'none' | 'sum' | 'avg' | 'count' | 'min' | 'max' | 'distinctCount';
+
+export type GpAnalyticsFieldDataType = 'string' | 'number' | 'currency' | 'percent' | 'date' | 'boolean';
+
+/**
+ * Returns the valid aggregation functions for a given field data type.
+ */
+export function getAllowedAggregationsForType(dataType: GpAnalyticsFieldDataType): GpAggregationType[] {
+  switch (dataType) {
+    case 'number':
+    case 'currency':
+    case 'percent':
+      return ['none', 'sum', 'avg', 'min', 'max', 'count', 'distinctCount'];
+    case 'date':
+      return ['none', 'min', 'max', 'count', 'distinctCount'];
+    case 'string':
+    case 'boolean':
+    default:
+      return ['none', 'count', 'distinctCount'];
+  }
+}
+
+export interface GpAnalyticsField {
+  /** Column key in the table's row objects. */
+  field: string;
+  /** Human-readable display label. */
+  label: string;
+  /** Semantic data type controlling allowed aggregations, formatting, and filter operators. */
+  dataType: GpAnalyticsFieldDataType;
+  /** Optional default aggregation when used as a measure. */
+  defaultAggregation?: GpAggregationType;
+  /** Optional CSP-safe formula evaluated via `@generatedpixel/gp-rules/core`. */
+  formula?: string;
+  /** Optional description / tooltip for the designer field tree. */
+  description?: string;
+}
+
+export interface GpAnalyticsTable<T extends Record<string, any> = Record<string, any>> {
+  id: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  fields: GpAnalyticsField[];
+  rows: T[];
+}
+
+/**
+ * Hierarchical folder/group of tables rendered as an expandable tree in `<gp-analytics-designer>`.
+ */
+export interface GpAnalyticsTableGroup {
+  id: string;
+  name: string;
+  icon?: string;
+  expanded?: boolean;
+  tables?: GpAnalyticsTable[];
+  children?: GpAnalyticsTableGroup[];
+}
+
+/**
+ * Root semantic catalog containing grouped tables (tree) and/or flat tables.
+ */
+export interface GpAnalyticsCatalog {
+  id: string;
+  name: string;
+  groups?: GpAnalyticsTableGroup[];
+  tables?: GpAnalyticsTable[];
+}
 
 export interface GpAnalyticsDimension {
   field: string;
@@ -9,7 +75,7 @@ export interface GpAnalyticsDimension {
 export interface GpAnalyticsMeasure {
   field: string;
   label: string;
-  aggregation: GpAggregationType;
+  aggregation: Exclude<GpAggregationType, 'none'>;
   /** Optional CSP-safe formula evaluated via `@generatedpixel/gp-rules` `GpExpressionEvaluator` */
   formula?: string;
   format?: 'number' | 'currency' | 'percent';
@@ -27,6 +93,44 @@ export interface GpAnalyticsFilter {
   field: string;
   operator: 'eq' | 'neq' | 'in' | 'contains' | 'gt' | 'gte' | 'lt' | 'lte';
   value: any;
+}
+
+export interface GpQuerySelectedField {
+  field: string;
+  label?: string;
+  aggregation?: GpAggregationType;
+}
+
+export interface GpQuerySort {
+  field: string;
+  direction: 'asc' | 'desc';
+}
+
+/**
+ * Declarative dataset query authored in `<gp-analytics-designer>` or bound directly to a widget.
+ */
+export interface GpAnalyticsQuery {
+  tableId: string;
+  selectedFields: GpQuerySelectedField[];
+  groupBy?: string[];
+  filters?: GpAnalyticsFilter[];
+  sort?: GpQuerySort[];
+  limit?: number;
+}
+
+export interface GpTabularColumn {
+  field: string;
+  label: string;
+  dataType: GpAnalyticsFieldDataType;
+  aggregation?: GpAggregationType;
+}
+
+export interface GpTabularQueryResult {
+  tableId: string;
+  columns: GpTabularColumn[];
+  rows: Record<string, any>[];
+  totalRows: number;
+  summaryTotals: Record<string, number>;
 }
 
 export interface GpPivotConfig {
@@ -56,7 +160,7 @@ export interface GpReportColumn {
   field: string;
   header: string;
   format?: 'text' | 'number' | 'currency' | 'percent' | 'date';
-  aggregation?: GpAggregationType;
+  aggregation?: Exclude<GpAggregationType, 'none'>;
   formula?: string;
   align?: 'left' | 'right';
 }
@@ -102,6 +206,34 @@ export interface GpChartSeriesResult {
   points: GpChartPoint[];
   total: number;
   maxValue: number;
+}
+
+export type GpAnalyticsWidgetKind = 'kpi' | 'bar' | 'horizontal-bar' | 'line' | 'donut' | 'table' | 'pivot';
+
+/**
+ * Portable widget definition that can be rendered standalone via `<gp-analytics-widget>`
+ * OR placed inside a `<gp-dashboard-designer>` / `@generatedpixel/gp-grid` dashboard.
+ */
+export interface GpAnalyticsWidgetDefinition {
+  id: string;
+  title: string;
+  subtitle?: string;
+  kind: GpAnalyticsWidgetKind;
+  colSpan?: 1 | 2;
+  /** Underlying dataset query (tableId, selected fields, groupBy, aggregations, sort, filters). */
+  query?: GpAnalyticsQuery;
+  /** Optional direct tableId when not using a full query object. */
+  tableId?: string;
+  /** Dimension field used for chart X-axis / donut slices / pivot rows. */
+  dimensionField?: string;
+  /** Secondary dimension field used for pivot columns. */
+  columnField?: string;
+  /** Primary measure field used for KPI / chart / pivot values. */
+  measureField?: string;
+  /** Aggregation applied to `measureField`. */
+  aggregation?: Exclude<GpAggregationType, 'none'>;
+  /** Optional Top-N limit for charts. */
+  topN?: number;
 }
 
 export interface GpDashboardWidgetConfig {
