@@ -7,6 +7,7 @@ import {
   GpAnalyticsFilter,
   GpAnalyticsMeasure,
   GpAnalyticsQuery,
+  GpAnalyticsRelation,
   GpAnalyticsTable,
   GpAnalyticsTableGroup,
   GpChartConfig,
@@ -82,6 +83,112 @@ export class GpAnalyticsEngine {
 
   public static findTable(catalog: GpAnalyticsCatalog | null | undefined, tableId: string): GpAnalyticsTable | undefined {
     return this.getAllTables(catalog).find((t) => t.id === tableId);
+  }
+
+  /**
+   * Returns all declared relations originating from `tableId`.
+   */
+  public static getRelationsForTable(
+    catalog: GpAnalyticsCatalog | null | undefined,
+    tableId: string
+  ): GpAnalyticsRelation[] {
+    if (!catalog?.relations || !tableId) {
+      return [];
+    }
+    return catalog.relations.filter((r) => r.fromTableId === tableId);
+  }
+
+  /**
+   * Materializes a virtual `GpAnalyticsTable` by joining selected relations onto `baseTableId`.
+   * Joined columns are prefixed with `<toTableId>.<field>` to prevent collisions.
+   */
+  public static resolveJoinedTable(
+    catalog: GpAnalyticsCatalog | null | undefined,
+    baseTableId: string,
+    joinIds?: string[]
+  ): GpAnalyticsTable | undefined {
+    const base = this.findTable(catalog, baseTableId);
+    if (!base) {
+      return undefined;
+    }
+    if (!joinIds || joinIds.length === 0 || !catalog?.relations?.length) {
+      return base;
+    }
+
+    const activeRelations = catalog.relations.filter(
+      (r) => r.fromTableId === baseTableId && joinIds.includes(r.id)
+    );
+    if (activeRelations.length === 0) {
+      return base;
+    }
+
+    const mergedFields: GpAnalyticsField[] = [...base.fields];
+    let workingRows: Record<string, any>[] = base.rows.map((r) => ({ ...r }));
+
+    for (const rel of activeRelations) {
+      const targetTable = this.findTable(catalog, rel.toTableId);
+      if (!targetTable) {
+        continue;
+      }
+
+      // Build lookup index on target table
+      const lookup = new Map<string, Record<string, any>>();
+      for (const tRow of targetTable.rows) {
+        const key = tRow[rel.toField];
+        if (key !== null && key !== undefined && !lookup.has(String(key))) {
+          lookup.set(String(key), tRow);
+        }
+      }
+
+      // Append prefixed target fields
+      for (const tf of targetTable.fields) {
+        const prefixedField = `${targetTable.id}.${tf.field}`;
+        if (!mergedFields.some((f) => f.field === prefixedField)) {
+          mergedFields.push({
+            ...tf,
+            field: prefixedField,
+            label: `${targetTable.name}: ${tf.label}`,
+            formula: undefined
+          });
+        }
+      }
+
+      const nextRows: Record<string, any>[] = [];
+      for (const row of workingRows) {
+        const fk = row[rel.fromField];
+        const match = fk !== null && fk !== undefined ? lookup.get(String(fk)) : undefined;
+        if (!match && rel.joinType === 'inner') {
+          continue;
+        }
+        const merged: Record<string, any> = { ...row };
+        for (const tf of targetTable.fields) {
+          merged[`${targetTable.id}.${tf.field}`] = match ? match[tf.field] : null;
+        }
+        nextRows.push(merged);
+      }
+      workingRows = nextRows;
+    }
+
+    return {
+      ...base,
+      fields: mergedFields,
+      rows: workingRows
+    };
+  }
+
+  /**
+   * Executes a `GpAnalyticsQuery` against a `GpAnalyticsCatalog`, automatically resolving any `joinIds`.
+   */
+  public static executeCatalogQuery(
+    catalog: GpAnalyticsCatalog,
+    query: GpAnalyticsQuery,
+    extraFilters: GpAnalyticsFilter[] = []
+  ): GpTabularQueryResult {
+    const resolved = this.resolveJoinedTable(catalog, query.tableId, query.joinIds);
+    if (!resolved) {
+      return { tableId: query.tableId, columns: [], rows: [], totalRows: 0, summaryTotals: {} };
+    }
+    return this.executeQuery(resolved, query, extraFilters);
   }
 
   public static getAllowedAggregations(dataType: GpAnalyticsFieldDataType): GpAggregationType[] {

@@ -12,10 +12,10 @@ import { GpAnalyticsWidget } from './components/analytics-widget/analytics-widge
 import { GpAnalyticsDesigner } from './components/analytics-designer/analytics-designer';
 
 const SAMPLE_ROWS = [
-  { region: 'North', product: 'Cloud', orderDate: '2026-01-10', revenue: 1200, cost: 400 },
-  { region: 'North', product: 'Grid', orderDate: '2026-02-15', revenue: 800, cost: 300 },
-  { region: 'South', product: 'Cloud', orderDate: '2026-03-01', revenue: 1500, cost: 500 },
-  { region: 'South', product: 'Grid', orderDate: '2026-04-20', revenue: 500, cost: 200 }
+  { region: 'North', product: 'Cloud', customerId: 'c1', orderDate: '2026-01-10', revenue: 1200, cost: 400 },
+  { region: 'North', product: 'Grid', customerId: 'c2', orderDate: '2026-02-15', revenue: 800, cost: 300 },
+  { region: 'South', product: 'Cloud', customerId: 'c1', orderDate: '2026-03-01', revenue: 1500, cost: 500 },
+  { region: 'South', product: 'Grid', customerId: 'c2', orderDate: '2026-04-20', revenue: 500, cost: 200 }
 ];
 
 const SAMPLE_CATALOG: GpAnalyticsCatalog = {
@@ -32,14 +32,38 @@ const SAMPLE_CATALOG: GpAnalyticsCatalog = {
           fields: [
             { field: 'region', label: 'Region', dataType: 'string' },
             { field: 'product', label: 'Product', dataType: 'string' },
+            { field: 'customerId', label: 'Customer ID', dataType: 'string' },
             { field: 'orderDate', label: 'Order Date', dataType: 'date' },
             { field: 'revenue', label: 'Revenue', dataType: 'currency', defaultAggregation: 'sum' },
             { field: 'cost', label: 'Cost', dataType: 'currency', defaultAggregation: 'sum' },
             { field: 'profit', label: 'Profit', dataType: 'currency', formula: 'revenue - cost', defaultAggregation: 'sum' }
           ],
           rows: SAMPLE_ROWS
+        },
+        {
+          id: 'customers',
+          name: 'Customers',
+          fields: [
+            { field: 'id', label: 'ID', dataType: 'string' },
+            { field: 'segment', label: 'Segment', dataType: 'string' }
+          ],
+          rows: [
+            { id: 'c1', segment: 'Enterprise' },
+            { id: 'c2', segment: 'Mid-Market' }
+          ]
         }
       ]
+    }
+  ],
+  relations: [
+    {
+      id: 'orders-customers',
+      name: 'Customers (LEFT)',
+      fromTableId: 'orders',
+      fromField: 'customerId',
+      toTableId: 'customers',
+      toField: 'id',
+      joinType: 'left'
     }
   ]
 };
@@ -52,13 +76,14 @@ describe('@generatedpixel/gp-analytics', () => {
     expect(getAllowedAggregationsForType('date')).toEqual(['none', 'min', 'max', 'count', 'distinctCount']);
   });
 
-  it('flattens tree-grouped catalog tables and executes grouped tabular queries', () => {
+  it('flattens tree-grouped catalog tables and executes grouped tabular queries with multi-table joins', () => {
     const tables = GpAnalyticsEngine.getAllTables(SAMPLE_CATALOG);
-    expect(tables.length).toBe(1);
+    expect(tables.length).toBe(2);
 
-    const res = GpAnalyticsEngine.executeQuery(tables[0], {
+    const res = GpAnalyticsEngine.executeCatalogQuery(SAMPLE_CATALOG, {
       tableId: 'orders',
-      groupBy: ['region'],
+      joinIds: ['orders-customers'],
+      groupBy: ['customers.segment'],
       selectedFields: [
         { field: 'revenue', aggregation: 'sum' },
         { field: 'profit', aggregation: 'sum' },
@@ -68,10 +93,10 @@ describe('@generatedpixel/gp-analytics', () => {
     });
 
     expect(res.totalRows).toBe(2);
-    expect(res.rows[0]['region']).toBe('North');
-    expect(res.rows[0]['revenue']).toBe(2000);
-    expect(res.rows[0]['profit']).toBe(1300);
-    expect(res.rows[0]['orderDate']).toBe('2026-02-15');
+    expect(res.rows[0]['customers.segment']).toBe('Enterprise');
+    expect(res.rows[0]['revenue']).toBe(2700);
+    expect(res.rows[0]['profit']).toBe(1800);
+    expect(res.rows[0]['orderDate']).toBe('2026-03-01');
   });
 
   it('computes pivot matrix with calculated measures via GpExpressionEvaluator', () => {

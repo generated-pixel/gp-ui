@@ -69,9 +69,9 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                       <span class="gp-analytics-tree-table__count">{{ tbl.rows.length }}</span>
                     </button>
 
-                    @if (selectedTableId() === tbl.id) {
+                    @if (selectedTableId() === tbl.id && activeTable(); as resolvedTbl) {
                       <div class="gp-analytics-tree-fields">
-                        @for (f of tbl.fields; track f.field) {
+                        @for (f of resolvedTbl.fields; track f.field) {
                           <label class="gp-analytics-tree-field" [title]="f.description || f.label">
                             <input
                               type="checkbox"
@@ -139,6 +139,26 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
               </div>
               <button type="button" class="gp-analytics-btn" (click)="exportTabularCsv()">Export CSV</button>
             </div>
+
+            <!-- Related Tables (Multi-Table Joins) -->
+            @if (availableRelations().length > 0) {
+              <div class="gp-analytics-query-section">
+                <span class="gp-analytics-section-label">Join Related Tables</span>
+                <div class="gp-analytics-pill-list">
+                  @for (rel of availableRelations(); track rel.id) {
+                    <button
+                      type="button"
+                      class="gp-analytics-pill"
+                      [class.gp-analytics-pill--active]="activeJoinIds().includes(rel.id)"
+                      [attr.aria-pressed]="activeJoinIds().includes(rel.id)"
+                      (click)="toggleJoin(rel.id)"
+                    >
+                      🔗 {{ rel.name || (rel.toTableId + ' (' + (rel.joinType || 'left').toUpperCase() + ')') }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
 
             <!-- Selected Fields & Type-Aware Aggregations -->
             <div class="gp-analytics-query-section">
@@ -705,6 +725,7 @@ export class GpAnalyticsDesigner {
 
   protected collapsedGroups = signal<Set<string>>(new Set());
   protected selectedTableId = signal<string>('');
+  protected activeJoinIds = signal<string[]>([]);
   protected selectedFields = signal<GpQuerySelectedField[]>([]);
   protected groupBy = signal<string[]>([]);
   protected sortField = signal<string>('');
@@ -726,10 +747,18 @@ export class GpAnalyticsDesigner {
 
   protected allTables = computed<GpAnalyticsTable[]>(() => GpAnalyticsEngine.getAllTables(this.catalog()));
 
+  protected availableRelations = computed(() =>
+    GpAnalyticsEngine.getRelationsForTable(this.catalog(), this.selectedTableId())
+  );
+
   protected activeTable = computed<GpAnalyticsTable | undefined>(() => {
     const id = this.selectedTableId();
     const list = this.allTables();
-    return list.find((t) => t.id === id) ?? list[0];
+    const targetId = list.some((t) => t.id === id) ? id : list[0]?.id;
+    if (!targetId) {
+      return undefined;
+    }
+    return GpAnalyticsEngine.resolveJoinedTable(this.catalog(), targetId, this.activeJoinIds());
   });
 
   protected groupableFields = computed<GpAnalyticsField[]>(() => {
@@ -739,6 +768,7 @@ export class GpAnalyticsDesigner {
 
   protected currentQuery = computed<GpAnalyticsQuery>(() => ({
     tableId: this.activeTable()?.id ?? '',
+    joinIds: this.activeJoinIds().length > 0 ? this.activeJoinIds() : undefined,
     selectedFields: this.selectedFields(),
     groupBy: this.groupBy(),
     filters: this.filters(),
@@ -796,6 +826,7 @@ export class GpAnalyticsDesigner {
       return;
     }
     this.selectedTableId.set(tbl.id);
+    this.activeJoinIds.set([]);
     this.selectedFields.set(
       tbl.fields.map((f) => ({
         field: f.field,
@@ -861,6 +892,22 @@ export class GpAnalyticsDesigner {
 
   protected toggleGroupBy(fieldName: string): void {
     this.groupBy.update((list) => (list.includes(fieldName) ? list.filter((f) => f !== fieldName) : [...list, fieldName]));
+    this.queryChanged.emit(this.currentQuery());
+  }
+
+  protected toggleJoin(relationId: string): void {
+    const isActive = this.activeJoinIds().includes(relationId);
+    const nextJoins = isActive
+      ? this.activeJoinIds().filter((id) => id !== relationId)
+      : [...this.activeJoinIds(), relationId];
+    this.activeJoinIds.set(nextJoins);
+
+    const resolved = GpAnalyticsEngine.resolveJoinedTable(this.catalog(), this.selectedTableId(), nextJoins);
+    if (resolved) {
+      const validFields = new Set(resolved.fields.map((f) => f.field));
+      this.selectedFields.update((list) => list.filter((sf) => validFields.has(sf.field)));
+      this.groupBy.update((list) => list.filter((gf) => validFields.has(gf)));
+    }
     this.queryChanged.emit(this.currentQuery());
   }
 

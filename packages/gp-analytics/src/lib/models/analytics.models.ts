@@ -57,13 +57,27 @@ export interface GpAnalyticsTableGroup {
 }
 
 /**
- * Root semantic catalog containing grouped tables (tree) and/or flat tables.
+ * Declarative join/relationship between two tables in a `GpAnalyticsCatalog`.
+ */
+export interface GpAnalyticsRelation {
+  id: string;
+  name?: string;
+  fromTableId: string;
+  fromField: string;
+  toTableId: string;
+  toField: string;
+  joinType?: 'left' | 'inner';
+}
+
+/**
+ * Root semantic catalog containing grouped tables (tree), flat tables, and optional table joins.
  */
 export interface GpAnalyticsCatalog {
   id: string;
   name: string;
   groups?: GpAnalyticsTableGroup[];
   tables?: GpAnalyticsTable[];
+  relations?: GpAnalyticsRelation[];
 }
 
 export interface GpAnalyticsDimension {
@@ -111,6 +125,8 @@ export interface GpQuerySort {
  */
 export interface GpAnalyticsQuery {
   tableId: string;
+  /** Optional relation IDs from `catalog.relations` to join onto `tableId`. */
+  joinIds?: string[];
   selectedFields: GpQuerySelectedField[];
   groupBy?: string[];
   filters?: GpAnalyticsFilter[];

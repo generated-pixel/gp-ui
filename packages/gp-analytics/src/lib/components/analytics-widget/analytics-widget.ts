@@ -91,7 +91,7 @@ export class GpAnalyticsWidget {
       const all = GpAnalyticsEngine.getAllTables(this.catalog());
       return all.length > 0 ? all[0] : null;
     }
-    return GpAnalyticsEngine.findTable(this.catalog(), id) ?? null;
+    return GpAnalyticsEngine.resolveJoinedTable(this.catalog(), id, w.query?.joinIds) ?? null;
   });
 
   protected effectiveFilters = computed<GpAnalyticsFilter[]>(() => {

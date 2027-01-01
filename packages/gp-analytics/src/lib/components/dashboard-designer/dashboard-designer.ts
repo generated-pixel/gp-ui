@@ -1,4 +1,15 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, model, output, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  ViewEncapsulation,
+  input,
+  model,
+  output,
+  signal,
+  computed,
+  effect
+} from '@angular/core';
+import { GpGrid, GpGridWidget, GpGridItem, GpGridDeviceMode } from '@generatedpixel/gp-grid';
 import {
   GpAnalyticsCatalog,
   GpAnalyticsDataset,
@@ -16,14 +27,13 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
 
 /**
  * Interactive & Self-Service BI Dashboard (`<gp-dashboard-designer>`).
- * Supports both:
- * - Catalog-driven dashboards (`[catalog]` + `[(widgetDefinitions)]`) with a self-service Design Mode
- *   (reorder, toggle 1-col / 2-col width, remove widgets, cross-filter, and export JSON).
- * - Legacy single-dataset dashboards (`[dataset]` + `[(widgets)]`).
+ * Powered by `@generatedpixel/gp-grid` for full drag-and-drop repositioning, edge/corner resizing,
+ * and Desktop / Tablet / Mobile multi-device authoring in Design Mode, while remaining locked and
+ * interactive (with click-to-cross-filter) in View Mode.
  */
 @Component({
   selector: 'gp-dashboard-designer',
-  imports: [GpFilterBar, GpAnalyticalChart, GpPivotGrid, GpTabularReport, GpAnalyticsWidget],
+  imports: [GpGrid, GpGridWidget, GpFilterBar, GpAnalyticalChart, GpPivotGrid, GpTabularReport, GpAnalyticsWidget],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -34,11 +44,26 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
           <span class="gp-dashboard-designer__subtitle">
             {{ totalWidgetCount() }} widgets • Cross-filtering {{ crossFilterEnabled() ? 'ON' : 'OFF' }}
             @if (designMode()) {
-              • Design Mode
+              • Design Mode (Drag &amp; Resize via gp-grid)
             }
           </span>
         </div>
         <div class="gp-dashboard-designer__controls">
+          @if (designMode() && catalog()) {
+            <div class="gp-dashboard-designer__devices" role="group" aria-label="Device layout mode">
+              @for (d of devices; track d) {
+                <button
+                  type="button"
+                  class="gp-dashboard-designer__btn"
+                  [class.gp-dashboard-designer__btn--active]="deviceMode() === d"
+                  [attr.aria-pressed]="deviceMode() === d"
+                  (click)="deviceMode.set(d)"
+                >
+                  {{ d }}
+                </button>
+              }
+            </div>
+          }
           @if (allowDesignMode()) {
             <button
               type="button"
@@ -73,64 +98,43 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         />
       }
 
-      <!-- Catalog-driven Self-Service Widgets -->
+      <!-- Catalog-driven Self-Service Dashboard powered by @generatedpixel/gp-grid -->
       @if (catalog() && widgetDefinitions().length > 0) {
-        <div class="gp-dashboard-designer__grid">
-          @for (w of widgetDefinitions(); track w.id; let idx = $index) {
-            <div
-              class="gp-dashboard-designer__cell"
-              [class.gp-dashboard-designer__cell--wide]="w.colSpan === 2"
-              [class.gp-dashboard-designer__cell--design]="designMode()"
-            >
-              @if (designMode()) {
-                <div class="gp-dashboard-designer__widget-bar">
-                  <span class="gp-dashboard-designer__widget-tag">{{ w.kind.toUpperCase() }}</span>
-                  <div class="gp-dashboard-designer__widget-actions">
-                    <button
-                      type="button"
-                      class="gp-dashboard-designer__mini-btn"
-                      [disabled]="idx === 0"
-                      aria-label="Move widget left or up"
-                      (click)="moveWidget(idx, -1)"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      class="gp-dashboard-designer__mini-btn"
-                      [disabled]="idx === widgetDefinitions().length - 1"
-                      aria-label="Move widget right or down"
-                      (click)="moveWidget(idx, 1)"
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      class="gp-dashboard-designer__mini-btn"
-                      (click)="toggleSpan(w.id)"
-                    >
-                      {{ w.colSpan === 2 ? 'Half Width' : 'Full Width' }}
-                    </button>
-                    <button
-                      type="button"
-                      class="gp-dashboard-designer__mini-btn gp-dashboard-designer__mini-btn--danger"
-                      aria-label="Remove widget"
-                      (click)="removeWidget(w.id)"
-                    >
-                      Remove
-                    </button>
-                  </div>
+        <gp-grid
+          [(items)]="gridItems"
+          [(deviceMode)]="deviceMode"
+          [columns]="12"
+          [rowHeight]="92"
+          [gap]="14"
+          [readonly]="!designMode()"
+          [showGridLines]="designMode()"
+          [showLockButton]="designMode()"
+          (itemRemoved)="onGridItemRemoved($event)"
+        >
+          <ng-template #widgetTemplate let-item>
+            @if (widgetMap().get(item.id); as w) {
+              <gp-grid-widget
+                [item]="item"
+                [title]="w.title"
+                [badge]="w.kind.toUpperCase()"
+                [draggable]="designMode()"
+                [resizable]="designMode()"
+                [closeable]="designMode()"
+                [showLockButton]="designMode()"
+                (close)="removeWidget(w.id)"
+              >
+                <div class="gp-dashboard-designer__widget-body">
+                  <gp-analytics-widget
+                    [widget]="w"
+                    [catalog]="catalog()"
+                    [filters]="filters()"
+                    (crossFilter)="onCrossFilter($event.field, $event.value)"
+                  />
                 </div>
-              }
-              <gp-analytics-widget
-                [widget]="w"
-                [catalog]="catalog()"
-                [filters]="filters()"
-                (crossFilter)="onCrossFilter($event.field, $event.value)"
-              />
-            </div>
-          }
-        </div>
+              </gp-grid-widget>
+            }
+          </ng-template>
+        </gp-grid>
       } @else if (dataset(); as ds) {
         <!-- Legacy Single-Dataset Widgets -->
         <div class="gp-dashboard-designer__grid">
@@ -188,10 +192,11 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         font-size: 0.8rem;
         color: var(--gp-color-text-muted, #526071);
       }
-      .gp-dashboard-designer__controls {
+      .gp-dashboard-designer__controls,
+      .gp-dashboard-designer__devices {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.4rem;
       }
       .gp-dashboard-designer__btn {
         padding: 0.4rem 0.75rem;
@@ -202,12 +207,17 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
+        text-transform: capitalize;
 
         &--active {
           background: var(--gp-color-primary, #4f46e5);
           color: var(--gp-color-primary-text, #ffffff);
           border-color: var(--gp-color-primary, #4f46e5);
         }
+      }
+      .gp-dashboard-designer__widget-body {
+        height: 100%;
+        overflow: auto;
       }
       .gp-dashboard-designer__grid {
         display: grid;
@@ -216,46 +226,6 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
       }
       .gp-dashboard-designer__cell--wide {
         grid-column: 1 / -1;
-      }
-      .gp-dashboard-designer__cell--design {
-        padding: 0.5rem;
-        border: 2px dashed var(--gp-color-primary, #4f46e5);
-        border-radius: var(--gp-radius-lg, 12px);
-        background: color-mix(in oklch, var(--gp-color-primary, #4f46e5) 4%, transparent);
-      }
-      .gp-dashboard-designer__widget-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-      }
-      .gp-dashboard-designer__widget-tag {
-        font-size: 0.7rem;
-        font-weight: 700;
-        padding: 0.15rem 0.45rem;
-        border-radius: 4px;
-        background: var(--gp-color-primary, #4f46e5);
-        color: var(--gp-color-primary-text, #ffffff);
-      }
-      .gp-dashboard-designer__widget-actions {
-        display: flex;
-        gap: 0.3rem;
-      }
-      .gp-dashboard-designer__mini-btn {
-        padding: 0.2rem 0.5rem;
-        font-size: 0.72rem;
-        font-weight: 600;
-        border-radius: 4px;
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface, #ffffff);
-        color: var(--gp-color-text, #1e293b);
-        cursor: pointer;
-
-        &--danger {
-          border-color: var(--gp-color-danger, #dc2626);
-          color: var(--gp-color-danger, #dc2626);
-        }
       }
       @media (max-width: 900px) {
         .gp-dashboard-designer__grid {
@@ -273,11 +243,22 @@ export class GpDashboardDesigner {
   public widgets = model<GpDashboardWidgetConfig[]>([]);
   public filters = model<GpAnalyticsFilter[]>([]);
   public designMode = model<boolean>(false);
+  public deviceMode = model<GpGridDeviceMode>('desktop');
   public allowDesignMode = input<boolean>(true);
 
   public configExported = output<string>();
 
-  protected crossFilterEnabled = signal<boolean>(true);
+  protected readonly devices: GpGridDeviceMode[] = ['desktop', 'tablet', 'mobile', 'auto'];
+  protected readonly crossFilterEnabled = signal<boolean>(true);
+  protected readonly gridItems = signal<GpGridItem[]>([]);
+
+  protected widgetMap = computed(() => {
+    const map = new Map<string, GpAnalyticsWidgetDefinition>();
+    for (const w of this.widgetDefinitions()) {
+      map.set(w.id, w);
+    }
+    return map;
+  });
 
   protected totalWidgetCount = computed(() =>
     this.catalog() ? this.widgetDefinitions().length : this.widgets().length
@@ -308,6 +289,58 @@ export class GpDashboardDesigner {
     return tables[0]?.rows ?? [];
   });
 
+  constructor() {
+    effect(() => {
+      const defs = this.widgetDefinitions();
+      const existing = this.gridItems();
+      const existingById = new Map(existing.map((i) => [i.id, i]));
+      let cursorX = 0;
+      let cursorY = 0;
+      let rowMaxH = 0;
+
+      for (const item of existing) {
+        if (defs.some((d) => d.id === item.id)) {
+          cursorY = Math.max(cursorY, item.y + item.h);
+        }
+      }
+
+      const nextItems: GpGridItem[] = [];
+      for (const def of defs) {
+        const prev = existingById.get(def.id);
+        if (prev) {
+          nextItems.push({ ...prev, title: def.title });
+          continue;
+        }
+        const defaultW = def.colSpan === 2 || def.kind === 'pivot' || def.kind === 'table' ? 12 : 6;
+        const defaultH = def.kind === 'kpi' ? 2 : def.kind === 'pivot' || def.kind === 'table' ? 4 : 3;
+        if (cursorX + defaultW > 12) {
+          cursorX = 0;
+          cursorY += rowMaxH;
+          rowMaxH = 0;
+        }
+        nextItems.push({
+          id: def.id,
+          title: def.title,
+          x: cursorX,
+          y: cursorY,
+          w: defaultW,
+          h: defaultH,
+          minW: 3,
+          minH: 2
+        });
+        cursorX += defaultW;
+        rowMaxH = Math.max(rowMaxH, defaultH);
+      }
+
+      const changed =
+        nextItems.length !== existing.length ||
+        nextItems.some((item, idx) => item.id !== existing[idx]?.id || item.title !== existing[idx]?.title);
+      if (changed) {
+        this.gridItems.set(nextItems);
+      }
+    });
+  }
+
   protected onCrossFilter(field: string, value: string): void {
     if (!this.crossFilterEnabled()) {
       return;
@@ -321,25 +354,13 @@ export class GpDashboardDesigner {
     }
   }
 
-  protected moveWidget(index: number, delta: -1 | 1): void {
-    const list = [...this.widgetDefinitions()];
-    const target = index + delta;
-    if (target < 0 || target >= list.length) {
-      return;
-    }
-    const [moved] = list.splice(index, 1);
-    list.splice(target, 0, moved);
-    this.widgetDefinitions.set(list);
-  }
-
-  protected toggleSpan(id: string): void {
-    this.widgetDefinitions.update((list) =>
-      list.map((w) => (w.id === id ? { ...w, colSpan: w.colSpan === 2 ? 1 : 2 } : w))
-    );
+  protected onGridItemRemoved(item: GpGridItem): void {
+    this.removeWidget(item.id);
   }
 
   protected removeWidget(id: string): void {
     this.widgetDefinitions.update((list) => list.filter((w) => w.id !== id));
+    this.gridItems.update((list) => list.filter((i) => i.id !== id));
   }
 
   public exportConfig(): string {
@@ -347,7 +368,9 @@ export class GpDashboardDesigner {
       {
         version: '1.4.0',
         catalogId: this.catalog()?.id ?? this.dataset()?.id,
+        deviceMode: this.deviceMode(),
         widgets: this.catalog() ? this.widgetDefinitions() : this.widgets(),
+        layout: this.catalog() ? this.gridItems() : undefined,
         filters: this.filters()
       },
       null,
