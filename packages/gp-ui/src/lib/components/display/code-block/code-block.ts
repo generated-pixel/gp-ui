@@ -4,7 +4,6 @@ import { GpCopyButton } from '../copy-button/copy-button';
 
 @Component({
   selector: 'gp-code-block',
-  standalone: true,
   imports: [GpCopyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

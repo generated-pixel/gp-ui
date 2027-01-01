@@ -3,7 +3,6 @@ import { GpCarousel } from './carousel';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpCarousel],
   template: `
     <gp-carousel [value]="slides" [circular]="true">

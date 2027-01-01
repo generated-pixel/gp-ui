@@ -5,8 +5,11 @@
   [style]="style()"
   [style.top.px]="top()"
   [style.left.px]="left()"
+  [style.z-index]="zIndex()"
   [gpAppendTo]="appendTo()"
-  [attr.aria-label]="ariaLabel() || null"
+  [gpOverlayZIndex]="zIndex()"
+  role="dialog"
+  [attr.aria-label]="ariaLabel() || 'Popover'"
   (click)="$event.stopPropagation()"
 >
   <ng-content />

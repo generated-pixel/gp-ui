@@ -1,15 +1,29 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  ViewEncapsulation,
+  input,
+  output,
+  model,
+  computed,
+  effect,
+  untracked,
+  inject,
+  contentChild,
+  TemplateRef
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
-import { GpIcon, GpBadge, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
+import { GpIcon, GpBadge, GpDialog, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
 import { GpGridItem } from '../../models/grid-item.model';
+import { GpGridWidgetOptionsMode } from '../../models/grid-config.model';
+import { GpGridOptionsCloseEvent, GpGridWidgetFieldChange } from '../../models/grid-events.model';
 import { GpWidgetAction } from '../../models/grid-widget.model';
 import { executeWidgetNavigation } from '../../services/widget-data-resolver';
 
 @Component({
   selector: 'gp-grid-widget',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpBadge],
+  imports: [NgTemplateOutlet, GpIcon, GpBadge, GpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './grid-widget.html',
@@ -162,12 +176,91 @@ export class GpGridWidget {
    */
   public resizeHandleAriaLabel = input<string>('');
 
+  /**
+   * How clicking the options button behaves: 'event' (emit only) or 'modal' (gp-dialog).
+   */
+  public optionsMode = input<GpGridWidgetOptionsMode>('event');
+
+  /**
+   * Two-way bindable open state for the modal options dialog.
+   */
+  public optionsOpen = model<boolean>(false);
+
+  /**
+   * Title shown in the options modal header.
+   */
+  public optionsPanelTitle = input<string>('');
+
+  /**
+   * Dialog width when optionsMode is 'modal'.
+   */
+  public optionsDialogWidth = input<string>('28rem');
+
+  /**
+   * Whether to render the options button in the widget header.
+   */
+  public showOptionsButton = input<boolean>(true);
+
+  /**
+   * Whether to render an interactive lock/unlock toggle button in the widget header.
+   */
+  public showLockButton = input<boolean>(false);
+
+  /**
+   * Whether to include built-in quick options (lock toggle, geometry readout, remove) when no custom optionsTemplate is provided.
+   */
+  public showDefaultOptions = input<boolean>(true);
+
+  /**
+   * Optional template for custom options content (works in both 'flip' and 'modal' modes).
+   */
+  public optionsTemplate = input<TemplateRef<{ $implicit: GpGridItem | undefined; close: () => void }> | undefined>(
+    undefined
+  );
+
+  /**
+   * Optional content-projected template `#widgetOptions` for custom options content.
+   */
+  public contentOptionsTemplate = contentChild<
+    TemplateRef<{
+      $implicit: GpGridItem | undefined;
+      close: () => void;
+    }>
+  >('widgetOptions');
+
   // --- OUTPUT EVENTS ---
   public close = output<GpGridItem | undefined>();
   public optionsClick = output<{ event: MouseEvent; item?: GpGridItem }>();
+  public optionsClose = output<GpGridOptionsCloseEvent>();
   public lockToggle = output<{ item?: GpGridItem; locked: boolean }>();
   public actionClick = output<{ event: MouseEvent; action: GpWidgetAction; item?: GpGridItem }>();
   public navigate = output<{ routerLink: string | any[]; queryParams?: Record<string, any> }>();
+
+  private wasOptionsOpen = false;
+  private optionsOpenSnapshot?: GpGridItem;
+
+  constructor() {
+    effect(() => {
+      const open = this.optionsOpen();
+      if (this.optionsMode() !== 'modal') {
+        this.wasOptionsOpen = false;
+        this.optionsOpenSnapshot = undefined;
+        return;
+      }
+
+      if (open && !this.wasOptionsOpen) {
+        this.wasOptionsOpen = true;
+        untracked(() => {
+          this.optionsOpenSnapshot = this.captureItemSnapshot();
+        });
+      } else if (!open && this.wasOptionsOpen) {
+        this.wasOptionsOpen = false;
+        untracked(() => {
+          this.emitOptionsClose();
+        });
+      }
+    });
+  }
 
   // --- COMPUTED STATE ---
   public effectiveTitle = computed(() => {
@@ -280,14 +373,152 @@ export class GpGridWidget {
     return this.item()?.locked ?? false;
   });
 
-  public onClose(event: MouseEvent): void {
-    event.stopPropagation();
+  public effectiveOptionsPanelTitle = computed(() => {
+    if (this.optionsPanelTitle()) {
+      return this.optionsPanelTitle();
+    }
+    const t = this.effectiveTitle();
+    return t ? `${t} — Options` : 'Widget Options';
+  });
+
+  public resolvedOptionsTemplate = computed(() => {
+    return this.optionsTemplate() || this.contentOptionsTemplate();
+  });
+
+  public readonly closeOptionsBound = (): void => {
+    this.setOptionsOpen(false);
+  };
+
+  public onClose(event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.setOptionsOpen(false);
     this.close.emit(this.item());
   }
 
   public onOptions(event: MouseEvent): void {
     event.stopPropagation();
+    if (this.optionsMode() === 'modal') {
+      this.setOptionsOpen(!this.optionsOpen());
+    }
     this.optionsClick.emit({ event, item: this.item() });
+  }
+
+  public onOptionsVisibleChange(visible: boolean): void {
+    this.setOptionsOpen(visible);
+  }
+
+  public closeOptions(event?: Event): void {
+    event?.stopPropagation();
+    this.setOptionsOpen(false);
+  }
+
+  private setOptionsOpen(open: boolean): void {
+    if (this.optionsMode() === 'modal') {
+      if (open && !this.wasOptionsOpen) {
+        this.wasOptionsOpen = true;
+        this.optionsOpenSnapshot = this.captureItemSnapshot();
+      } else if (!open && this.wasOptionsOpen) {
+        this.wasOptionsOpen = false;
+        this.optionsOpen.set(false);
+        this.emitOptionsClose();
+        return;
+      }
+    }
+    this.optionsOpen.set(open);
+  }
+
+  private captureItemSnapshot(): GpGridItem | undefined {
+    const current = this.item();
+    if (!current) {
+      return undefined;
+    }
+    return {
+      ...current,
+      customData:
+        current.customData && typeof current.customData === 'object' ? { ...current.customData } : current.customData
+    };
+  }
+
+  private emitOptionsClose(): void {
+    const previousItem = this.optionsOpenSnapshot;
+    const currentItem = this.captureItemSnapshot();
+    this.optionsOpenSnapshot = undefined;
+
+    const changes = this.computeItemChanges(previousItem, currentItem);
+    const changed = changes.length > 0;
+    const summary = changed
+      ? `Updated ${changes.map((c) => `${c.field} (${this.formatChangeVal(c.previousValue)} → ${this.formatChangeVal(c.currentValue)})`).join(', ')}`
+      : 'No changes made.';
+
+    this.optionsClose.emit({
+      item: currentItem,
+      previousItem,
+      changed,
+      changes,
+      summary
+    });
+  }
+
+  private computeItemChanges(prev?: GpGridItem, curr?: GpGridItem): GpGridWidgetFieldChange[] {
+    if (!prev || !curr) {
+      return [];
+    }
+
+    const trackedFields = [
+      'title',
+      'subtitle',
+      'icon',
+      'badge',
+      'badgeSeverity',
+      'x',
+      'y',
+      'w',
+      'h',
+      'locked',
+      'fixed',
+      'draggable',
+      'resizable',
+      'closeable',
+      'customClass'
+    ];
+
+    const changes: GpGridWidgetFieldChange[] = [];
+    for (const field of trackedFields) {
+      if (prev[field] !== curr[field]) {
+        changes.push({ field, previousValue: prev[field], currentValue: curr[field] });
+      }
+    }
+
+    if (prev.customData !== curr.customData) {
+      const prevCustom = prev.customData && typeof prev.customData === 'object' ? prev.customData : null;
+      const currCustom = curr.customData && typeof curr.customData === 'object' ? curr.customData : null;
+      if (prevCustom && currCustom) {
+        const keys = new Set([...Object.keys(prevCustom), ...Object.keys(currCustom)]);
+        for (const key of keys) {
+          if (prevCustom[key] !== currCustom[key]) {
+            changes.push({
+              field: `customData.${key}`,
+              previousValue: prevCustom[key],
+              currentValue: currCustom[key]
+            });
+          }
+        }
+      } else {
+        changes.push({ field: 'customData', previousValue: prev.customData, currentValue: curr.customData });
+      }
+    }
+
+    return changes;
+  }
+
+  private formatChangeVal(val: any): string {
+    if (val === undefined || val === null || val === '') {
+      return 'none';
+    }
+    if (typeof val === 'string') {
+      return `"${val}"`;
+    }
+    return String(val);
   }
 
   public onActionClick(action: GpWidgetAction, event: MouseEvent): void {

@@ -27,7 +27,6 @@ export type GpSegmentedSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'gp-segmented-control',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -9,11 +9,10 @@ import {
   signal,
   computed,
   ElementRef,
-  HostListener,
   ChangeDetectorRef,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { GpIcon } from '../../../icons/icon';
 import { UniqueId } from '../../../utils/unique-id';
@@ -23,8 +22,7 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-tree-select',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpAppendToDirective],
+  imports: [NgTemplateOutlet, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -35,7 +33,11 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
     }
   ],
   templateUrl: './tree-select.html',
-  styleUrl: './tree-select.scss'
+  styleUrl: './tree-select.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpTreeSelect extends GpEditableBase implements ControlValueAccessor {
   public listboxId = computed<string>(() => this.inputId() + '_tree');
@@ -49,12 +51,13 @@ export class GpTreeSelect extends GpEditableBase implements ControlValueAccessor
 
   private cdr = inject(ChangeDetectorRef);
 
-  constructor(public el: ElementRef) {
+  public el = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_treeselect_'));
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     if (
@@ -96,5 +99,30 @@ export class GpTreeSelect extends GpEditableBase implements ControlValueAccessor
     this.onNodeSelect.emit({ node });
     this.overlayVisible.set(false);
     this.cdr.markForCheck();
+  }
+
+  public onKeyDown(event: KeyboardEvent): void {
+    if (this.isEffectivelyDisabled() || this.readonly()) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!this.overlayVisible()) {
+        this.overlayVisible.set(true);
+        this.cdr.markForCheck();
+      }
+    } else if (event.key === 'Escape' && this.overlayVisible()) {
+      event.preventDefault();
+      this.overlayVisible.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected onEscape(event: Event): void {
+    if (this.overlayVisible()) {
+      event.preventDefault();
+      this.overlayVisible.set(false);
+      this.cdr.markForCheck();
+    }
   }
 }

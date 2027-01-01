@@ -51,6 +51,7 @@ export class GpCssGenerator {
 
     let mediaQuery: string | undefined = undefined;
     let containerQuery: string | undefined = undefined;
+    let startingStyle = false;
     const pseudoClasses: string[] = [];
     const selectorPrefixes: string[] = [];
 
@@ -83,9 +84,9 @@ export class GpCssGenerator {
       } else if (mod === 'even') {
         pseudoClasses.push(':nth-child(even)');
       } else if (mod === 'peer-hover') {
-        selectorPrefixes.push('.peer:hover');
+        selectorPrefixes.push('.peer:hover ~');
       } else if (mod === 'peer-focus') {
-        selectorPrefixes.push('.peer:focus');
+        selectorPrefixes.push('.peer:focus ~');
       } else if (mod === 'group-hover') {
         selectorPrefixes.push('.group:hover');
       } else if (mod === 'dark') {
@@ -96,6 +97,10 @@ export class GpCssGenerator {
         selectorPrefixes.push('[data-gp-density="compact"]');
       } else if (mod === 'spacious') {
         selectorPrefixes.push('[data-gp-density="spacious"]');
+      } else if (mod === 'starting') {
+        startingStyle = true;
+      } else {
+        return null;
       }
     }
 
@@ -107,7 +112,8 @@ export class GpCssGenerator {
       selector += pseudoClasses.join('');
     }
 
-    const cssText = `${selector} { ${baseCss} }`;
+    const rawRule = `${selector} { ${baseCss} }`;
+    const cssText = startingStyle ? `@starting-style { ${rawRule} }` : rawRule;
 
     return {
       className: candidate,
@@ -197,6 +203,10 @@ export class GpCssGenerator {
       'no-underline': 'text-decoration-line: none;',
       truncate: 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
       'bg-clip-text': '-webkit-background-clip: text; background-clip: text;',
+
+      // Container Query Roots
+      '@container': 'container-type: inline-size;',
+      '@container-normal': 'container-type: normal;',
 
       // Positioning Primitives
       relative: 'position: relative;',
@@ -348,6 +358,8 @@ export class GpCssGenerator {
       pr: ['padding-right'],
       pb: ['padding-bottom'],
       pl: ['padding-left'],
+      ps: ['padding-inline-start'],
+      pe: ['padding-inline-end'],
       m: ['margin'],
       mx: ['margin-left', 'margin-right'],
       my: ['margin-top', 'margin-bottom'],
@@ -355,6 +367,8 @@ export class GpCssGenerator {
       mr: ['margin-right'],
       mb: ['margin-bottom'],
       ml: ['margin-left'],
+      ms: ['margin-inline-start'],
+      me: ['margin-inline-end'],
       gap: ['gap'],
       'gap-x': ['column-gap'],
       'gap-y': ['row-gap']
@@ -636,6 +650,19 @@ export class GpCssGenerator {
       return isValidCssValue(tokenVal) ? tokenVal : null;
     }
 
+    // Native CSS color-mix() opacity modifier support (e.g. bg-primary/20, border-danger/40)
+    if (tokenDict === this.tokens.colors && key.includes('/')) {
+      const slashIdx = key.lastIndexOf('/');
+      const baseColorKey = key.slice(0, slashIdx);
+      const opacityPart = key.slice(slashIdx + 1);
+      if (/^(100|[1-9]?[0-9])$/.test(opacityPart) && tokenDict[baseColorKey]) {
+        const baseColor = tokenDict[baseColorKey];
+        if (isValidCssValue(baseColor)) {
+          return `color-mix(in oklch, ${baseColor} ${opacityPart}%, transparent)`;
+        }
+      }
+    }
+
     if (key.startsWith('[') && key.endsWith(']')) {
       const rawVal = key.slice(1, -1).trim().replace(/_/g, ' ');
 
@@ -661,8 +688,8 @@ function isValidCssValue(val: string): boolean {
     return false;
   }
 
-  // Reject known CSS injection patterns
-  if (/[;{}<>]|javascript:|expression\(|url\(\s*["']?data:|@import|@charset/i.test(val)) {
+  // Reject known CSS injection patterns (including url(), comments, expression, @import)
+  if (/[;{}<>]|\/\*|\*\/|javascript:|expression\s*\(|url\s*\(|@import|@charset/i.test(val)) {
     return false;
   }
 
@@ -682,8 +709,8 @@ function isValidCssValue(val: string): boolean {
     return false;
   }
 
-  // Allow standard CSS value grammar: hex colors, numbers, units, calc/rgb/hsl/var functions, keywords
-  return /^([a-zA-Z0-9_\-\.\#\,\%\s\(\)\'\"]|var\(--[a-zA-Z0-9_\-]+\))+$/.test(val);
+  // Allow standard CSS value grammar: hex colors, numbers, units, calc (+-/*), oklch/rgb/hsl/color-mix/var functions, keywords
+  return /^([a-zA-Z0-9_\-\.\#\,\%\+\*\/\s\(\)\'\"]|var\(--[a-zA-Z0-9_\-]+\))+$/.test(val);
 }
 
 /**

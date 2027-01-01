@@ -7,7 +7,6 @@ import { GpMenuBase } from '../../../base/gp-menu-base';
 
 @Component({
   selector: 'gp-breadcrumb',
-  standalone: true,
   imports: [RouterModule, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

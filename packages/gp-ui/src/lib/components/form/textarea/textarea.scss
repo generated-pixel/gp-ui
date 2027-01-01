@@ -1,28 +1,30 @@
-.gp-textarea__wrapper,
-.gp-textarea-wrapper {
-    position: relative;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-}
+@layer gp.components {
+  .gp-textarea__wrapper,
+  .gp-textarea-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+  }
 
-.gp-textarea {
-    height: auto;
-    min-height: 4.5rem;
-    resize: vertical;
-    line-height: 1.5;
+  .gp-textarea {
+      height: auto;
+      min-height: 4.5rem;
+      resize: vertical;
+      line-height: 1.5;
 
-    &--auto-resize,
-    &-auto-resize {
-        resize: none;
-        overflow-y: hidden;
-    }
+      &--auto-resize,
+      &-auto-resize {
+          resize: none;
+          overflow-y: hidden;
+      }
 
-    &__counter,
-    &-counter {
-        font-size: var(--gp-font-size-xs);
-        color: var(--gp-text-color-muted);
-        text-align: right;
-        margin-top: 0.25rem;
-    }
+      &__counter,
+      &-counter {
+          font-size: var(--gp-text-xs);
+          color: var(--gp-color-text-muted);
+          text-align: right;
+          margin-top: 0.25rem;
+      }
+  }
 }

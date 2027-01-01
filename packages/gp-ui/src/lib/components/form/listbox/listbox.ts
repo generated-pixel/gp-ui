@@ -8,7 +8,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-listbox',
-  standalone: true,
   imports: [FormsModule, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -1,8 +1,10 @@
 {
   "name": "@generatedpixel/gp-rules",
-  "version": "1.2.0",
+  "version": "1.3.0",
+  "sideEffects": false,
   "exports": {
-    ".": "./src/public-api.ts"
+    ".": "./src/public-api.ts",
+    "./core": "./src/core.ts"
   },
   "description": "Dynamic, reactive Business Rules Engine and event automation for Angular and gp-ui components.",
   "keywords": [
@@ -29,6 +31,11 @@
     "@angular/forms": ">=18.0.0",
     "@generatedpixel/gp-ui": ">=1.0.0",
     "rxjs": ">=7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@generatedpixel/gp-ui": {
+      "optional": true
+    }
   },
   "dependencies": {
     "tslib": "^2.3.0"

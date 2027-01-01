@@ -4,7 +4,6 @@ import { Component, signal } from '@angular/core';
 import { GpButton } from '../button/button';
 
 @Component({
-  standalone: true,
   imports: [GpButtonGroup, GpButton],
   template: `
     <gp-button-group [vertical]="isVertical()">

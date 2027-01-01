@@ -15,6 +15,7 @@
   [attr.aria-describedby]="ariaDescribedBy() || null"
   [attr.aria-required]="required()"
   [attr.aria-invalid]="isInvalid()"
+  (keydown)="onKeyDown($event)"
 >
   <div class="gp-select-label-container">
     <span class="gp-select-label" [class.gp-select-placeholder]="!selectedLabel()">
@@ -50,6 +51,8 @@
           (click)="onItemClick(item, 1)"
           (keydown.enter)="onItemClick(item, 1)"
           (keydown.space)="$event.preventDefault(); onItemClick(item, 1)"
+          (keydown.arrowright)="onLevel1Hover(item)"
+          (keydown.escape)="overlayVisible.set(false)"
         >
           <span>{{ item[optionLabel()] }}</span>
           @if (item[optionGroupChildren()] && item[optionGroupChildren()].length > 0) {
@@ -73,6 +76,9 @@
           (click)="onItemClick(sub, 2)"
           (keydown.enter)="onItemClick(sub, 2)"
           (keydown.space)="$event.preventDefault(); onItemClick(sub, 2)"
+          (keydown.arrowright)="onLevel2Hover(sub)"
+          (keydown.arrowleft)="activeItemLevel2.set(null)"
+          (keydown.escape)="overlayVisible.set(false)"
         >
           <span>{{ sub[optionLabel()] }}</span>
           @if (sub[optionGroupChildren()] && sub[optionGroupChildren()].length > 0) {
@@ -91,6 +97,7 @@
           (click)="onItemClick(sub2, 3)"
           (keydown.enter)="onItemClick(sub2, 3)"
           (keydown.space)="$event.preventDefault(); onItemClick(sub2, 3)"
+          (keydown.escape)="overlayVisible.set(false)"
         >
           <span>{{ sub2[optionLabel()] }}</span>
         </li>

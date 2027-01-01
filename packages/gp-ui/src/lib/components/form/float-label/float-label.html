@@ -4,6 +4,27 @@
   [class.gp-floatlabel--in]="variant() === 'in'"
   [class.gp-floatlabel--over]="variant() === 'over'"
   [class.gp-floatlabel--always]="always()"
+  [class.gp-floatlabel--sm]="size() === 'sm'"
+  [class.gp-floatlabel--md]="size() === 'md'"
+  [class.gp-floatlabel--lg]="size() === 'lg'"
+  [class.gp-floatlabel--disabled]="disabled()"
+  [class.gp-floatlabel--required]="required()"
+  [class.gp-floatlabel--optional]="optional()"
+  [class]="severity() !== 'default' ? 'gp-floatlabel--' + severity() : ''"
 >
   <ng-content />
+  @if (text()) {
+  <gp-label
+    [for]="htmlFor()"
+    [text]="text()"
+    [icon]="icon()"
+    [required]="required()"
+    [optional]="optional()"
+    [optionalText]="optionalText()"
+    [size]="size()"
+    [severity]="severity()"
+    [disabled]="disabled()"
+    [helpText]="helpText()"
+  />
+  }
 </span>

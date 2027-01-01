@@ -12,7 +12,6 @@ const BENTO_GAP_MAP: Record<string, string> = {
 
 @Component({
   selector: 'gp-bento-grid',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',
@@ -49,7 +48,6 @@ export class GpBentoGrid extends GpBase {
 
 @Component({
   selector: 'gp-bento-item',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',

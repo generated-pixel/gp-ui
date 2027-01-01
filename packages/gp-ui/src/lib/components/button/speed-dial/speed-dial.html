@@ -13,7 +13,6 @@
     [iconOnly]="true"
     [disabled]="disabled()"
     [ariaLabel]="ariaLabel() || (visible() ? 'Close speed dial actions' : 'Open speed dial actions')"
-    [ariaHasPopup]="'menu'"
     [ariaExpanded]="visible()"
     (onClickEvent)="onTriggerClick($event)"
     (onFocusEvent)="onButtonFocus($event)"
@@ -22,9 +21,9 @@
   />
 
   @if (visible()) {
-  <ul class="gp-speed-dial__list gp-speed-dial-list" role="menu">
+  <ul class="gp-speed-dial__list gp-speed-dial-list" [attr.aria-label]="ariaLabel() || 'Speed dial actions'">
     @for (item of model(); track $index) {
-    <li class="gp-speed-dial__item gp-speed-dial-item" role="none">
+    <li class="gp-speed-dial__item gp-speed-dial-item">
       <gp-button
         [icon]="item.icon || 'star'"
         [severity]="'secondary'"

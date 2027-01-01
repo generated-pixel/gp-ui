@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, HostListener, signal, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ViewEncapsulation, signal, input } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { GpIcon } from '../../../icons/icon';
 import { GpMenuItem } from '../../button/split-button/split-button';
@@ -8,18 +8,19 @@ import { GpAppendToTarget } from '../../../overlay/append-to.interface';
 
 @Component({
   selector: 'gp-context-menu',
-  standalone: true,
   imports: [RouterModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './context-menu.html',
-  styleUrl: './context-menu.scss'
+  styleUrl: './context-menu.scss',
+  host: {
+    '(document:contextmenu)': 'onDocumentContextMenu($event)'
+  }
 })
 export class GpContextMenu extends GpMenuBase<GpMenuItem> {
   public appendTo = input<GpAppendToTarget>('body');
   protected activeSubItem = signal<GpMenuItem | null>(null);
 
-  @HostListener('document:contextmenu', ['$event'])
   onDocumentContextMenu(event: MouseEvent): void {
     if (this.visible() && this.menuHostEl?.nativeElement && !this.menuHostEl.nativeElement.contains(event.target)) {
       this.hide();
@@ -54,7 +55,13 @@ export class GpContextMenu extends GpMenuBase<GpMenuItem> {
     this.activeSubItem.set(null);
   }
 
-  public onItemClick(item: GpMenuItem, event: MouseEvent): void {
-    this.handleMenuItemClick(item, event);
+  public override onEscape(): void {
+    if (this.visible()) {
+      this.hide();
+    }
+  }
+
+  public onItemClick(item: GpMenuItem, event: Event): void {
+    this.handleMenuItemClick(item, event as MouseEvent);
   }
 }

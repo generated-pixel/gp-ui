@@ -55,12 +55,15 @@ export interface GpExpressionValidationResult {
  * CSP-safe expression and formula evaluator.
  */
 export class GpExpressionEvaluator {
+  private static readonly TOKEN_CACHE_MAX = 512;
+  private static readonly tokenCache = new Map<string, Token[]>();
+
   /**
    * Validate an expression or formula string without executing it.
    */
   public static validate(source: string): GpExpressionValidationResult {
     try {
-      const tokens = this.tokenize(source);
+      const tokens = this.getCachedTokens(source);
       const parser = new ExpressionParser(tokens, {}, {}, true);
       parser.parse();
       return { valid: true };
@@ -77,9 +80,27 @@ export class GpExpressionEvaluator {
     variables: Record<string, any> = {},
     functions: GpExpressionFunctionMap = {}
   ): any {
-    const tokens = this.tokenize(source);
+    const tokens = this.getCachedTokens(source);
     const parser = new ExpressionParser(tokens, variables, functions, false);
     return parser.parse();
+  }
+
+  private static getCachedTokens(source: string): Token[] {
+    const cached = this.tokenCache.get(source);
+    if (cached) {
+      this.tokenCache.delete(source);
+      this.tokenCache.set(source, cached);
+      return cached;
+    }
+    const tokens = this.tokenize(source);
+    if (this.tokenCache.size >= this.TOKEN_CACHE_MAX) {
+      const firstKey = this.tokenCache.keys().next().value;
+      if (firstKey !== undefined) {
+        this.tokenCache.delete(firstKey);
+      }
+    }
+    this.tokenCache.set(source, tokens);
+    return tokens;
   }
 
   /**

@@ -2,7 +2,6 @@
   class="gp-mega-menu gp-megamenu"
   [class.gp-megamenu-vertical]="orientation() === 'vertical'"
   [class.gp-megamenu-horizontal]="orientation() === 'horizontal'"
-  role="menubar"
 >
   <div class="gp-mega-menu__start gp-megamenu-start">
     <ng-content select="[start]" />
@@ -23,9 +22,11 @@
         [attr.target]="item.target || null"
         class="gp-mega-menu__root-link gp-megamenu-root-link"
         (click)="onRootItemClick(item, $event)"
+        (keydown.enter)="onRootItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); onRootItemClick(item, $event)"
         role="menuitem"
-        [attr.aria-haspopup]="item.columns ? 'true' : null"
-        [attr.aria-expanded]="activeItem() === item"
+        [attr.aria-haspopup]="item.columns && item.columns.length > 0 ? 'menu' : null"
+        [attr.aria-expanded]="item.columns && item.columns.length > 0 ? activeItem() === item : null"
         [attr.tabindex]="item.disabled ? -1 : 0"
       >
         @if (item.icon) {
@@ -57,7 +58,7 @@
               <span>{{ col.label }}</span>
             </div>
             }
-            <ul class="gp-megamenu-list">
+            <ul class="gp-megamenu-list" role="menu">
               @for (sub of col.items; track $index) { @if (sub.separator) {
               <li class="gp-menu-separator" role="separator"></li>
               } @else {
@@ -68,7 +69,10 @@
                   [attr.target]="sub.target || null"
                   class="gp-megamenu-link"
                   (click)="onItemClick(sub, $event)"
+                  (keydown.enter)="onItemClick(sub, $event)"
+                  (keydown.space)="$event.preventDefault(); onItemClick(sub, $event)"
                   role="menuitem"
+                  [attr.tabindex]="sub.disabled ? -1 : 0"
                   [attr.aria-disabled]="sub.disabled || null"
                 >
                   @if (sub.icon) {

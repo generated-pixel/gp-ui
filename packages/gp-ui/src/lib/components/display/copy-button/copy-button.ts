@@ -11,10 +11,10 @@ import {
 import { GpBase } from '../../../base/gp-base';
 import { GpIcon } from '../../../icons/icon';
 import { GpClipboardService } from '../../../services/clipboard.service';
+import { GpLiveAnnouncerService } from '../../../services/live-announcer.service';
 
 @Component({
   selector: 'gp-copy-button',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -39,6 +39,7 @@ import { GpClipboardService } from '../../../services/clipboard.service';
 })
 export class GpCopyButton extends GpBase {
   private readonly clipboard = inject(GpClipboardService);
+  private readonly liveAnnouncer = inject(GpLiveAnnouncerService);
   private readonly destroyRef = inject(DestroyRef);
   private resetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -78,6 +79,7 @@ export class GpCopyButton extends GpBase {
     const text = this.value();
     await this.clipboard.copy(text);
     this.copiedState.set(true);
+    this.liveAnnouncer.announce(this.copiedLabel());
     this.copied.emit(text);
 
     if (this.resetTimer) {

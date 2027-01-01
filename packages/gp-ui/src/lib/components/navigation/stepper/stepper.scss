@@ -1,86 +1,88 @@
-.gp-stepper {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+@layer gp.components {
+  .gp-stepper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
 
-    &__header-container,
-    &-header-container {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        margin-bottom: 1.5rem;
-    }
+      &__header-container,
+      &-header-container {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          margin-bottom: 1.5rem;
+      }
 
-    &__header,
-    &-header {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        cursor: pointer;
-        user-select: none;
+      &__header,
+      &-header {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          cursor: pointer;
+          user-select: none;
 
-        &--active,
-        &-active {
-            .gp-stepper__number,
-            .gp-stepper-number {
-                border-color: var(--gp-primary);
-                background: var(--gp-primary);
-                color: var(--gp-primary-text);
-            }
+          &--active,
+          &-active {
+              .gp-stepper__number,
+              .gp-stepper-number {
+                  border-color: var(--gp-color-primary);
+                  background: var(--gp-color-primary);
+                  color: var(--gp-color-primary-text);
+              }
 
-            .gp-stepper__title,
-            .gp-stepper-title {
-                color: var(--gp-primary);
-                font-weight: 600;
-            }
-        }
+              .gp-stepper__title,
+              .gp-stepper-title {
+                  color: var(--gp-color-primary);
+                  font-weight: 600;
+              }
+          }
 
-        &--completed,
-        &-completed {
-            .gp-stepper__number,
-            .gp-stepper-number {
-                border-color: var(--gp-success);
-                background: var(--gp-success);
-                color: var(--gp-success-text);
-            }
-        }
-    }
+          &--completed,
+          &-completed {
+              .gp-stepper__number,
+              .gp-stepper-number {
+                  border-color: var(--gp-color-success);
+                  background: var(--gp-color-success);
+                  color: var(--gp-color-success-text);
+              }
+          }
+      }
 
-    &__number,
-    &-number {
-        width: 2rem;
-        height: 2rem;
-        border-radius: 50%;
-        border: 2px solid var(--gp-surface-border);
-        background: var(--gp-surface-card);
-        color: var(--gp-text-color-secondary);
-        font-weight: 600;
-        font-size: var(--gp-font-size-sm);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all var(--gp-transition-duration);
-    }
+      &__number,
+      &-number {
+          width: 2rem;
+          height: 2rem;
+          border-radius: 50%;
+          border: 2px solid var(--gp-color-border);
+          background: var(--gp-color-surface);
+          color: var(--gp-color-text-secondary);
+          font-weight: 600;
+          font-size: var(--gp-text-sm);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all var(--gp-duration-normal);
+      }
 
-    &__title,
-    &-title {
-        font-size: var(--gp-font-size-sm);
-        font-weight: 500;
-        color: var(--gp-text-color-secondary);
-    }
+      &__title,
+      &-title {
+          font-size: var(--gp-text-sm);
+          font-weight: 500;
+          color: var(--gp-color-text-secondary);
+      }
 
-    &__separator,
-    &-separator {
-        flex: 1;
-        height: 2px;
-        background: var(--gp-surface-divider);
-        margin: 0 0.75rem;
-        transition: background var(--gp-transition-duration);
+      &__separator,
+      &-separator {
+          flex: 1;
+          height: 2px;
+          background: var(--gp-color-divider);
+          margin: 0 0.75rem;
+          transition: background var(--gp-duration-normal);
 
-        &--active,
-        &-active {
-            background: var(--gp-success);
-        }
-    }
+          &--active,
+          &-active {
+              background: var(--gp-color-success);
+          }
+      }
+  }
 }

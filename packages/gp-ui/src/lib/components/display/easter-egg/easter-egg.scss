@@ -1,0 +1,212 @@
+@layer gp.components {
+  .gp-easter-egg {
+    position: fixed;
+    left: 0;
+    bottom: 0.75rem;
+    z-index: var(--gp-z-toast, 1080);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .gp-easter-egg__cat-btn {
+    pointer-events: auto;
+    position: relative;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    transition: transform var(--gp-duration-fast, 120ms) ease;
+
+    &:hover {
+      filter: drop-shadow(0 6px 12px color-mix(in oklch, var(--gp-color-primary, #4f46e5) 35%, transparent));
+    }
+
+    &--flip .gp-easter-egg__sprite {
+      transform: scaleX(-1);
+    }
+  }
+
+  .gp-easter-egg__sprite {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+    user-select: none;
+  }
+
+  .gp-easter-egg--walking .gp-easter-egg__cat-btn {
+    animation: gp-cat-trot 320ms steps(2, end) infinite;
+  }
+
+  .gp-easter-egg--zoomies .gp-easter-egg__cat-btn {
+    animation: gp-cat-trot 140ms steps(2, end) infinite;
+  }
+
+  .gp-easter-egg--napping .gp-easter-egg__cat-btn {
+    animation: gp-cat-breathe 2.4s ease-in-out infinite;
+  }
+
+  .gp-easter-egg__bubble {
+    pointer-events: none;
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--gp-radius-full, 9999px);
+    background: var(--gp-color-surface-overlay, #ffffff);
+    color: var(--gp-color-text, #1e293b);
+    border: 1px solid var(--gp-color-border, #e2e8f0);
+    box-shadow: var(--gp-shadow-md);
+    font-size: var(--gp-text-xs, 0.75rem);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .gp-easter-egg__rainbows {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .gp-easter-egg__rainbow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--gp-cat-color, #f472b6);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+    animation: gp-cat-rainbow-burst 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    filter: drop-shadow(0 0 6px var(--gp-cat-color, #f472b6));
+
+    &--beam {
+      width: 6px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--gp-cat-color, #ff3b69), transparent);
+    }
+  }
+
+  .gp-easter-egg--purring .gp-easter-egg__cat-btn {
+    animation: none;
+    transform: none;
+    filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.65)) drop-shadow(0 0 20px rgba(91, 206, 250, 0.55));
+  }
+
+  @keyframes gp-cat-rainbow-burst {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(var(--gp-cat-rot, 0deg)) scale(0.5);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--gp-cat-dx, 0px), var(--gp-cat-dy, -60px), 0)
+        rotate(var(--gp-cat-rot, 0deg)) scale(1.25);
+    }
+  }
+
+  .gp-easter-egg__hearts {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .gp-easter-egg__heart {
+    position: absolute;
+    left: -0.35rem;
+    bottom: 0.25rem;
+    color: #f472b6;
+    font-size: 1rem;
+    animation: gp-cat-heart 900ms ease-out forwards;
+  }
+
+  .gp-easter-egg__close {
+    pointer-events: auto;
+    position: absolute;
+    top: -0.25rem;
+    right: -0.45rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--gp-color-border, #e2e8f0);
+    background: var(--gp-color-surface-overlay, #ffffff);
+    color: var(--gp-color-text-muted, #64748b);
+    font-size: 0.75rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--gp-duration-fast, 120ms) ease;
+  }
+
+  .gp-easter-egg:hover .gp-easter-egg__close,
+  .gp-easter-egg__close:focus-visible {
+    opacity: 1;
+  }
+
+  @keyframes gp-cat-trot {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes gp-cat-breathe {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(0.94);
+    }
+  }
+
+  @keyframes gp-cat-pop {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    45% {
+      transform: scale(1.2) rotate(-6deg);
+    }
+    75% {
+      transform: scale(1.08) rotate(5deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes gp-cat-heart {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-34px) scale(1.3);
+    }
+  }
+}

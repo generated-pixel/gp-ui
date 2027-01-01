@@ -15,6 +15,7 @@
   [attr.aria-describedby]="ariaDescribedBy() || null"
   [attr.aria-required]="required()"
   [attr.aria-invalid]="isInvalid()"
+  (keydown)="onKeyDown($event)"
 >
   <div class="gp-select-label-container">
     <span class="gp-select-label" [class.gp-select-placeholder]="!selectedNode()">
@@ -61,11 +62,14 @@
       (click)="selectNode(node, $event)"
       (keydown.enter)="selectNode(node, $event)"
       (keydown.space)="$event.preventDefault(); selectNode(node, $event)"
+      (keydown.arrowright)="node.children?.length && !node.expanded ? toggleNode(node, $event) : null"
+      (keydown.arrowleft)="node.children?.length && node.expanded ? toggleNode(node, $event) : null"
     >
       @if (node.children && node.children.length > 0) {
       <button
         type="button"
         class="gp-treeselect-toggler"
+        tabindex="-1"
         (click)="toggleNode(node, $event)"
         [attr.aria-label]="(node.expanded ? 'Collapse ' : 'Expand ') + (node.label || 'node')"
         [attr.aria-expanded]="node.expanded"

@@ -25,8 +25,22 @@ export const defaultTokens: GpThemeTokens = {
     black: '#000000',
     white: '#ffffff',
 
+    // gp-ui-theme v1.3.0 Canonical Semantic Tokens (with 1.2.0 fallbacks)
+    bg: 'var(--gp-color-bg, var(--gp-surface-ground, #f8fafc))',
+    surface: 'var(--gp-color-surface, var(--gp-surface-card, #ffffff))',
+    'surface-raised': 'var(--gp-color-surface-raised, var(--gp-surface-section, #f1f5f9))',
+    border: 'var(--gp-color-border, var(--gp-surface-border, #e2e8f0))',
+    divider: 'var(--gp-color-divider, var(--gp-surface-divider, #e2e8f0))',
+    text: 'var(--gp-color-text, var(--gp-text-color, #1e293b))',
+    'primary-subtle': 'var(--gp-color-primary-subtle, var(--gp-primary-light, #eef2ff))',
+    'secondary-subtle': 'var(--gp-color-secondary-subtle, var(--gp-secondary-light, #f1f5f9))',
+    'success-subtle': 'var(--gp-color-success-subtle, var(--gp-success-light, #ecfdf5))',
+    'warning-subtle': 'var(--gp-color-warning-subtle, var(--gp-warning-light, #fffbeb))',
+    'danger-subtle': 'var(--gp-color-danger-subtle, var(--gp-danger-light, #fef2f2))',
+    'info-subtle': 'var(--gp-color-info-subtle, var(--gp-info-light, #f0f9ff))',
+
     // gp-theme Semantic Theme Tokens
-    primary: 'var(--gp-primary, #4f46e5)',
+    primary: 'var(--gp-color-primary, var(--gp-primary, #4f46e5))',
     'primary-hover': 'var(--gp-primary-hover, #4338ca)',
     'primary-active': 'var(--gp-primary-active, #3730a3)',
     'primary-light': 'var(--gp-primary-light, #eef2ff)',

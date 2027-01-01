@@ -30,4 +30,18 @@ describe('GpSwitch', () => {
     expect(component.checked()).toBe(true);
     expect(emitted).toBe(true);
   });
+
+  it('should sync checked state from bound value input', () => {
+    fixture.componentRef.setInput('value', true);
+    fixture.detectChanges();
+
+    expect(component.checked()).toBe(true);
+    const slider: HTMLElement = fixture.nativeElement.querySelector('.gp-switch-slider');
+    expect(slider.getAttribute('aria-checked')).toBe('true');
+
+    // Clicking toggles off from true -> false
+    slider.click();
+    fixture.detectChanges();
+    expect(component.checked()).toBe(false);
+  });
 });

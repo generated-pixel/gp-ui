@@ -10,14 +10,13 @@ import {
   ViewEncapsulation,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpTreeNode } from '../tree-node/tree-node.interface';
 
 @Component({
   selector: 'gp-org-chart',
-  standalone: true,
-  imports: [CommonModule, GpIcon],
+  imports: [NgTemplateOutlet, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './org-chart.html',
@@ -56,7 +55,7 @@ export class GpOrgChart extends GpBase {
     return sel === node;
   }
 
-  public onNodeClick(node: GpTreeNode, event: MouseEvent): void {
+  public onNodeClick(node: GpTreeNode, event: Event): void {
     if (node.selectable === false || !this.selectionMode()) {
       return;
     }

@@ -9,6 +9,8 @@ export * from './lib/version';
 export * from './lib/config/gp-translation.interface';
 export * from './lib/config/gp-translations.presets';
 export * from './lib/config/gp-config.service';
+export * from './lib/config/gp-console-cat';
+export * from './lib/config/provide-gp-ui';
 export * from './lib/i18n';
 
 // Base Architecture
@@ -33,11 +35,14 @@ export * from './lib/utils/unique-id';
 export * from './lib/utils/guid';
 export * from './lib/utils/object-utils';
 export * from './lib/utils/dom-handler';
+export * from './lib/data/gp-data-source';
+export * from './lib/data/gp-selection-model';
 
 // Overlay Infrastructure
 export * from './lib/overlay/append-to.interface';
 export * from './lib/overlay/append-to.directive';
 export * from './lib/overlay/z-index.service';
+export * from './lib/overlay/overlay-stack.service';
 export * from './lib/overlay/focus-trap.directive';
 
 // Icons & Registry
@@ -64,6 +69,8 @@ export * from './lib/services/clipboard.service';
 export * from './lib/services/block-ui.interface';
 export * from './lib/services/block-ui.service';
 export * from './lib/services/theme.service';
+export * from './lib/services/live-announcer.service';
+export * from './lib/services/platform.service';
 
 // Button Components
 export * from './lib/components/button/button/button';
@@ -154,6 +161,10 @@ export * from './lib/components/overlay/bottom-sheet/bottom-sheet.service';
 export * from './lib/components/overlay/bottom-sheet/bottom-sheet';
 export * from './lib/components/overlay/block-ui/block-ui.directive';
 export * from './lib/components/overlay/block-ui/block-ui';
+export * from './lib/components/overlay/devtools/devtools';
+
+// Testing Harnesses
+export * from './lib/testing/gp-test-harnesses';
 
 // Panel Components
 export * from './lib/components/panel/card/card';
@@ -195,3 +206,4 @@ export * from './lib/components/display/kbd/kbd';
 export * from './lib/components/display/copy-button/copy-button';
 export * from './lib/components/display/code-block/code-block';
 export * from './lib/components/display/sparkline/sparkline';
+export * from './lib/components/display/easter-egg/easter-egg';

@@ -1,5 +1,4 @@
 import { Component, signal, computed, input, output, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { GpBase } from '../../../base/gp-base';
 import { GpIcon } from '../../../icons/icon';
 import { GpBadge } from '../badge/badge';
@@ -7,8 +6,7 @@ import { GpBannerSeverity, GpBannerAction } from './announcement-bar.interface';
 
 @Component({
   selector: 'gp-announcement-bar',
-  standalone: true,
-  imports: [CommonModule, GpIcon, GpBadge],
+  imports: [GpIcon, GpBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './announcement-bar.html',

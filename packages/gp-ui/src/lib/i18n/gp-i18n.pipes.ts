@@ -16,7 +16,6 @@ import { GpListFormat, GpListFormatOptions } from './gp-text-format';
  */
 @Pipe({
   name: 'gpNumber',
-  standalone: true
 })
 export class GpNumberPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -32,7 +31,6 @@ export class GpNumberPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpCurrency',
-  standalone: true
 })
 export class GpCurrencyPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -61,7 +59,6 @@ export class GpCurrencyPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpPercent',
-  standalone: true
 })
 export class GpPercentPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -81,7 +78,6 @@ export class GpPercentPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpCompactNumber',
-  standalone: true
 })
 export class GpCompactNumberPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -97,7 +93,6 @@ export class GpCompactNumberPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpByteSize',
-  standalone: true
 })
 export class GpByteSizePipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -119,7 +114,6 @@ export class GpByteSizePipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpOrdinal',
-  standalone: true
 })
 export class GpOrdinalPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -135,7 +129,6 @@ export class GpOrdinalPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpDate',
-  standalone: true
 })
 export class GpDatePipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -161,7 +154,6 @@ export class GpDatePipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpRelativeTime',
-  standalone: true
 })
 export class GpRelativeTimePipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -181,7 +173,6 @@ export class GpRelativeTimePipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpDuration',
-  standalone: true
 })
 export class GpDurationPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);
@@ -203,7 +194,6 @@ export class GpDurationPipe implements PipeTransform {
  */
 @Pipe({
   name: 'gpList',
-  standalone: true
 })
 export class GpListPipe implements PipeTransform {
   private localeService = inject(GpLocaleService);

@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.3.0] - 2026-12-31
+
+- **CSS-First OKLCH Theming (`@generatedpixel/gp-ui-theme`)**:
+  - Unified 6-layer cascade (`@layer gp.reset, gp.tokens, gp.theme, gp.compat, gp.components, gp.utilities;`) with native `light-dark()`, `oklch()`, `color-mix()`, and `@media (prefers-contrast: more)`.
+  - 16 compact ~1–2 KB delta themes (5 core: `default`, `prism`, `pride`, `obsidian`, `high-contrast` + 11 extended), fixed `light-dark()` color syntax on shadows/focus rings, zero-FOUC SSR bootstrap (`getThemeBootstrapScript()`), and `@generatedpixel/gp-ui-theme/compat-components.css` bridging `@generatedpixel/components`.
+- **Single-Registry, Typed & Sanitized Icons (`@generatedpixel/gp-ui-icons`)**:
+  - Converted `@generatedpixel/gp-ui-icons` to `@angular/build:library` and deduplicated `gp-ui` icons onto one singleton `GpIconRegistry` (~26 KB smaller demo bundle).
+  - Restored strict `GpIconName` autocomplete (`satisfies Record<string, string>`), added `provideGpIcons(..., { includeDefaults: false })`, SVG markup sanitization, reactive signal updates, and accessible `ariaLabel`/`role="img"` handling.
+- **Core Platform Cohesion & Secondary Entrypoints (`@generatedpixel/gp-ui`)**:
+  - Added unified `provideGpUI()` bootstrap, `GpPlatformService` (SSR safety across overlays/announcer/table), `GpOverlayStackService` + `ZIndexService` + `GpFocusTrapDirective` across overlays, `GpLiveAnnouncerService`, `<gp-devtools>`, and `GpReactiveDataSource` live signal tracking wired into `<gp-table>`.
+  - Fixed `GpFormDirective` auto-discovery via `GP_FORM_CONTROLLER`, upgraded `<gp-form-error>` placements (`below`, `inline`, `tooltip`), and added secondary entrypoints `@generatedpixel/gp-ui/testing` (15 semantic harnesses) and `@generatedpixel/gp-ui/data`.
+- **`@generatedpixel/gp-css` v2 Engine & Plugins**:
+  - Added `@theme`, `color-mix()` opacity modifiers, logical spacing, `starting:`, `@container` utilities, `calc(+)` / `oklch(... / alpha)` support, per-file incremental `GpCssFileCache`, Vite/PostCSS watch invalidation, `exportGpCssMetadata()`, and `./esbuild` & `./theme-manifest` exports.
+- **Multi-Device `@generatedpixel/gp-grid`**:
+  - Added Desktop/Tablet/Mobile authoring with v3 JSON schema, `gpExternalPersistence()` Promise coalescing, `addWidgetFromCatalog()`, coarse-pointer touch resize hitboxes (`24px`/`36px`), `GpGridDragHandleDirective` export, reactive `createWidgetDataResolver()`, and fixed density scaling + multi-device undo/redo.
+- **Headless `@generatedpixel/gp-rules/core` & Bridges**:
+  - Added zero-`gp-ui`-dependency `./core` entrypoint, `GpDecisionTable`, `dependsOn` topological sort, 512-entry LRU token cache, hardened `apiCall` (`AbortController` + `res.ok`), versioned JSON envelope export/import, schema-driven `GpRuleBuilder` (`[fields]`), and wired `GpUiRuleActionsService` toast bridge.
+- **New `<gp-easter-egg>` (Gemma) & DevTools Console Cat**:
+  - Added roaming pixel-cat `<gp-easter-egg>` component (summoned via `meow`, Konami code, or `[(active)]`) that stays still when clicked while shooting Pride & Trans spectrum rainbows, plus an ASCII cat greeting in browser DevTools (`printGpConsoleCat()`).
+- **Enterprise CI/CD Integration Guide & Release Docs**:
+  - Added [docs/CICD_INTEGRATION.md](docs/CICD_INTEGRATION.md), [docs/RELEASE_1.3.0.md](docs/RELEASE_1.3.0.md), and live demo page (`/cicd`) covering Azure Pipelines, Jenkins, and TeamCity, plus fixed dependency-safe publish order across all 6 GA packages (`gp-ui-theme` → `gp-ui-icons` → `gp-css` → `gp-ui` → `gp-grid` → `gp-rules`).
+- **WCAG 2.1 AA Accessibility Hardening (Full Suite)**:
+  - Audited and remediated all 6 packages for WCAG 2.1 AA compliance: AA-compliant light semantic & border tokens, high-contrast `--gp-focus-ring` and `:focus-visible` outlines, global `@media (prefers-reduced-motion: reduce)`, removal of the `Tab` keyboard trap in `gp-md-editor`, full keyboard/Escape navigation across selects/menus/pickers/modals, Pause/Play autoplay controls in `gp-carousel`, un-nested interactive controls (`gp-tabs`, `gp-multi-select`, `gp-file-upload`), and complete label/ARIA associations across `gp-ui`, `gp-grid`, and `gp-rules`.
+- **v1.4.0 Roadmap — `@generatedpixel/gp-analytics` & `@generatedpixel/gp-a11y`**:
+  - Early preview of the re-architected modular Angular 22.3 BI, Reporting & Pivot Grid suite (`packages/gp-analytics` + `/analytics` demo) and planned first-party native Accessibility Widget & Suite (`@generatedpixel/gp-a11y`, our native token-driven alternative to accessiBe) — both scheduled for **v1.4.0**.
+
 ## [1.2.0] - 2026-12-29
 
 - **Angular 22.3 Upgrade, Zoneless & `@angular/build:library` Migration**:

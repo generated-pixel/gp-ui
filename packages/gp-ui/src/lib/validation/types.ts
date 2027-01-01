@@ -1,4 +1,16 @@
+import { InjectionToken } from '@angular/core';
 import { GpEditableBase } from '../base/gp-editable-base';
+
+/**
+ * Minimal controller contract used by `GpEditableBase` to auto-register with an ancestor `GpFormDirective`
+ * without introducing a circular import.
+ */
+export interface GpFormController {
+  registerControl(control: GpEditableBase): void;
+  unregisterControl(control: GpEditableBase): void;
+}
+
+export const GP_FORM_CONTROLLER = new InjectionToken<GpFormController>('GP_FORM_CONTROLLER');
 
 /**
  * Validation Error structure for gp-ui editable components.

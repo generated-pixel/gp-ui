@@ -320,6 +320,41 @@
         </div>
       </div>
 
+      <!-- Scenario 6: gp-ui Ecosystem Bridges (Validator & Toast Action) -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <gp-icon name="shield-check" size="1em" />
+          <span>6. gp-ui Bridges: createGpRuleValidator() &amp; GpUiRuleActionsService</span>
+          <gp-badge value="v1.3.0" severity="success" />
+        </div>
+        <div class="doc-card-body">
+          <p class="section-hint">
+            Enter a discount above <strong>50%</strong> to trigger <code>createGpRuleValidator()</code>, then click
+            <strong>Execute Rule Action</strong> to fire a toast via <code>GpUiRuleActionsService</code>.
+          </p>
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[200px]">
+              <gp-input-number
+                label="Discount Cap (%)"
+                [value]="bridgeDiscount()"
+                suffix="%"
+                [min]="0"
+                [max]="100"
+                [invalid]="!!bridgeDiscountError()"
+                [errorMessage]="bridgeDiscountError() || ''"
+                (valueChange)="onBridgeDiscountChange($event)"
+              />
+            </div>
+            <gp-button
+              label="Execute Rule Action"
+              icon="play"
+              [severity]="bridgeDiscountError() ? 'danger' : 'primary'"
+              (onClickEvent)="triggerRuleBridgeToast()"
+            />
+          </div>
+        </div>
+      </div>
+
       <!-- Interactive Rule Builder -->
       <gp-rule-builder (ruleCreated)="onCustomRuleCreated($event)" />
     </div>

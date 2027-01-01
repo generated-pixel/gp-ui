@@ -1,10 +1,15 @@
 import { Injectable, signal } from '@angular/core';
 import { GpTranslation, GP_DEFAULT_TRANSLATION } from './gp-translation.interface';
+import { printGpConsoleCat } from './gp-console-cat';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GpConfig {
+  constructor() {
+    printGpConsoleCat();
+  }
+
   public ripple = signal<boolean>(true);
   public zIndex = signal<{
     modal: number;
@@ -32,6 +37,7 @@ export class GpConfig {
 })
 export class GpTranslationService {
   private currentTranslation = signal<GpTranslation>(GP_DEFAULT_TRANSLATION);
+  private namespaces = signal<Record<string, Record<string, any>>>({});
 
   public readonly translation = this.currentTranslation.asReadonly();
 
@@ -41,6 +47,33 @@ export class GpTranslationService {
 
   public get<K extends keyof GpTranslation>(key: K): GpTranslation[K] {
     return this.currentTranslation()[key] ?? GP_DEFAULT_TRANSLATION[key];
+  }
+
+  /**
+   * Register default localized strings for an ecosystem package namespace (e.g., 'grid', 'rules').
+   */
+  public registerNamespace<T extends Record<string, any>>(namespace: string, defaults: T): void {
+    this.namespaces.update((all) => ({
+      ...all,
+      [namespace]: { ...defaults, ...(all[namespace] || {}) }
+    }));
+  }
+
+  /**
+   * Override localized strings for a registered namespace.
+   */
+  public setNamespaceTranslations<T extends Record<string, any>>(namespace: string, overrides: Partial<T>): void {
+    this.namespaces.update((all) => ({
+      ...all,
+      [namespace]: { ...(all[namespace] || {}), ...overrides }
+    }));
+  }
+
+  /**
+   * Retrieve merged localized strings for a namespace.
+   */
+  public getNamespace<T extends Record<string, any>>(namespace: string): T {
+    return (this.namespaces()[namespace] || {}) as T;
   }
 }
 

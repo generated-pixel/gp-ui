@@ -5,7 +5,6 @@ import { Component } from '@angular/core';
 import { GpTreeNode } from '../../tree/tree-node/tree-node.interface';
 
 @Component({
-  standalone: true,
   imports: [GpTreeTable, GpColumn],
   template: `
     <gp-tree-table [value]="nodes">

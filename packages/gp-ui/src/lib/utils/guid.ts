@@ -234,7 +234,26 @@ export class Guid {
    */
   public static v7(customTimestampMs?: number): Guid {
     const bytes = getRandomBytes(16);
-    const ts = customTimestampMs !== undefined ? customTimestampMs : Date.now();
+    let ts = customTimestampMs !== undefined ? customTimestampMs : Date.now();
+    let seq: number;
+
+    // Sub-millisecond monotonic counter (RFC 9562 Section 6.2)
+    if (customTimestampMs !== undefined) {
+      seq = ((bytes[6] << 8) | bytes[7]) & 0xfff;
+    } else if (ts <= lastV7Timestamp) {
+      v7SequenceCounter += 1;
+      if (v7SequenceCounter > 0xfff) {
+        lastV7Timestamp += 1;
+        v7SequenceCounter = 0;
+      }
+      ts = lastV7Timestamp;
+      seq = v7SequenceCounter;
+    } else {
+      lastV7Timestamp = ts;
+      // Seed with 11-bit random value (0..2047) to leave headroom before rollover
+      v7SequenceCounter = ((bytes[6] << 8) | bytes[7]) & 0x7ff;
+      seq = v7SequenceCounter;
+    }
 
     // 48-bit timestamp into bytes 0..5 (big-endian)
     bytes[0] = Math.floor(ts / 0x10000000000) & 0xff;
@@ -244,19 +263,10 @@ export class Guid {
     bytes[4] = Math.floor(ts / 0x100) & 0xff;
     bytes[5] = ts & 0xff;
 
-    // Sub-millisecond monotonic counter
-    if (ts === lastV7Timestamp) {
-      v7SequenceCounter = (v7SequenceCounter + 1) & 0xfff; // 12-bit rollover
-    } else {
-      lastV7Timestamp = ts;
-      // Initialize counter with random 12-bit seed
-      v7SequenceCounter = ((bytes[6] << 8) | bytes[7]) & 0xfff;
-    }
-
     // Version 7 in upper 4 bits of byte 6 (0x70) + upper 4 bits of counter
-    bytes[6] = 0x70 | ((v7SequenceCounter >> 8) & 0x0f);
+    bytes[6] = 0x70 | ((seq >> 8) & 0x0f);
     // Lower 8 bits of counter in byte 7
-    bytes[7] = v7SequenceCounter & 0xff;
+    bytes[7] = seq & 0xff;
 
     // Variant 1 in upper 2 bits of byte 8 (0x80)
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -412,7 +422,7 @@ export class Guid {
     if (!otherNorm) {
       return 1;
     }
-    return this._value.localeCompare(otherNorm);
+    return this._value < otherNorm ? -1 : this._value > otherNorm ? 1 : 0;
   }
 
   /**
@@ -421,6 +431,6 @@ export class Guid {
   public static compare(a: Guid | string, b: Guid | string): number {
     const normA = a instanceof Guid ? a._value : (normalizeGuid(a) ?? '');
     const normB = b instanceof Guid ? b._value : (normalizeGuid(b) ?? '');
-    return normA.localeCompare(normB);
+    return normA < normB ? -1 : normA > normB ? 1 : 0;
   }
 }

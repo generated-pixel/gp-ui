@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, Signal, computed, inject, isSignal, signal } from '@angular/core';
+import { DestroyRef, Injectable, Signal, computed, effect, inject, isSignal, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subscription, isObservable, timer } from 'rxjs';
 import {
@@ -461,8 +461,28 @@ export function createWidgetDataResolver<T = any>(
     }
   }
 
-  // Initial resolve
-  resolve();
+  // Initial resolve + reactive tracking when called in an injection context
+  try {
+    effect(() => {
+      const source = getSource();
+      if (getRefreshInterval) {
+        getRefreshInterval();
+      }
+      if (isSignal(source)) {
+        const val = source();
+        untracked(() => {
+          cleanup();
+          errorSignal.set(null);
+          loadingSignal.set(false);
+          dataSignal.set(val);
+        });
+        return;
+      }
+      untracked(() => resolve());
+    });
+  } catch {
+    resolve();
+  }
 
   return {
     data: dataSignal.asReadonly(),

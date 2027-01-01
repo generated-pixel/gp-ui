@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, forwardRef, computed } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, forwardRef, computed, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { GpIcon } from '../../../icons/icon';
 import { GpCheckbox } from '../checkbox/checkbox';
@@ -11,7 +11,6 @@ export type GpMultiSelectDisplay = 'comma' | 'chip';
 
 @Component({
   selector: 'gp-multi-select',
-  standalone: true,
   imports: [FormsModule, GpIcon, GpCheckbox, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -35,6 +34,7 @@ export class GpMultiSelect extends GpSelectBase<any[]> implements ControlValueAc
   public showSelectAll = input<boolean>(true);
 
   public override filter = input<boolean>(true);
+  protected activeIndex = signal<number>(-1);
 
   constructor() {
     super();
@@ -112,7 +112,7 @@ export class GpMultiSelect extends GpSelectBase<any[]> implements ControlValueAc
     this.internalValue.set(arr);
   }
 
-  public toggleOption(opt: GpSelectItem, event: MouseEvent): void {
+  public toggleOption(opt: GpSelectItem, event: Event): void {
     if (opt.disabled) {
       return;
     }
@@ -126,6 +126,43 @@ export class GpMultiSelect extends GpSelectBase<any[]> implements ControlValueAc
     this.updateValue(next);
     this.handleControlBlur();
     this.onChange.emit({ value: next, originalEvent: event });
+  }
+
+  public onKeyDown(event: KeyboardEvent): void {
+    if (this.isEffectivelyDisabled()) {
+      return;
+    }
+    const opts = this.filteredOptions();
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!this.overlayVisible()) {
+        this.showOverlay();
+        this.activeIndex.set(opts.length > 0 ? 0 : -1);
+      } else if (opts.length > 0) {
+        this.activeIndex.set((this.activeIndex() + 1) % opts.length);
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!this.overlayVisible()) {
+        this.showOverlay();
+        this.activeIndex.set(opts.length - 1);
+      } else if (opts.length > 0) {
+        this.activeIndex.set((this.activeIndex() - 1 + opts.length) % opts.length);
+      }
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (this.overlayVisible() && this.activeIndex() >= 0 && this.activeIndex() < opts.length) {
+        this.toggleOption(opts[this.activeIndex()], event);
+      } else {
+        this.toggleOverlay();
+      }
+    } else if (event.key === 'Escape') {
+      if (this.overlayVisible()) {
+        event.preventDefault();
+        this.hideOverlay();
+        this.activeIndex.set(-1);
+      }
+    }
   }
 
   public removeItem(opt: GpSelectItem, event: MouseEvent): void {

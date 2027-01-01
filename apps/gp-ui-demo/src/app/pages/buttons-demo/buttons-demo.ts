@@ -7,7 +7,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-buttons-demo',
-  standalone: true,
   imports: [GpButton, GpButtonGroup, GpSplitButton, GpSpeedDial, GpToggleButton, GpTag, DocCode, DocApiTable],
   templateUrl: './buttons-demo.html',
   styleUrl: './buttons-demo.scss'

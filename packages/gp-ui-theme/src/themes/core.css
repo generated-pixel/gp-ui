@@ -1,0 +1,9 @@
+/**
+ * gp-ui Core Themes Aggregator (5 curated core themes)
+ * Auto-generated delta CSS from TypeScript tokens.
+ */
+@import './default.css';
+@import './prism.css';
+@import './pride.css';
+@import './obsidian.css';
+@import './high-contrast.css';

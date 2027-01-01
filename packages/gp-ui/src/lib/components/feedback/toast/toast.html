@@ -3,13 +3,14 @@
   [class]="'gp-toast--' + position() + ' gp-toast-' + position()"
   [style.z-index]="zIndex()"
   role="region"
+  [attr.aria-label]="ariaLabel() || 'Notifications'"
   aria-live="polite"
 >
   @for (msg of messages(); track msg.id) {
   <div
     class="gp-toast__message gp-toast-message"
     [class]="'gp-toast__message--' + (msg.severity || 'info') + ' gp-toast-message-' + (msg.severity || 'info')"
-    role="alert"
+    [attr.role]="msg.severity === 'error' || msg.severity === 'warning' ? 'alert' : 'status'"
   >
     <gp-icon [name]="getSeverityIcon(msg.severity)" size="1.25em" class="gp-toast__icon gp-toast-icon" />
 

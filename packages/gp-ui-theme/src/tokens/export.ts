@@ -88,6 +88,16 @@ export function exportToW3C(theme: GpThemeDefinition): string {
     });
   }
 
+  // Export shadows
+  if (theme.primitives?.shadows) {
+    Object.entries(theme.primitives.shadows).forEach(([shadowKey, val]) => {
+      dtcg['shadow'][shadowKey] = {
+        $value: val,
+        $type: 'shadow'
+      };
+    });
+  }
+
   // Export semantic light & dark tokens
   if (theme.light?.semantic) {
     dtcg['semantic']['light'] = formatDtcgObject(theme.light.semantic);
@@ -105,7 +115,12 @@ function formatDtcgObject(obj: Record<string, any>): Record<string, any> {
     if (val && typeof val === 'object' && !Array.isArray(val)) {
       result[key] = formatDtcgObject(val);
     } else if (typeof val === 'string') {
-      const isColor = val.startsWith('#') || val.startsWith('rgb') || val.startsWith('hsl');
+      const isColor =
+        val.startsWith('#') ||
+        val.startsWith('rgb') ||
+        val.startsWith('hsl') ||
+        val.startsWith('oklch') ||
+        val.startsWith('light-dark(');
       result[key] = {
         $value: val,
         $type: isColor ? 'color' : 'string'
@@ -137,10 +152,10 @@ export function exportToUtilityConfig(theme: GpThemeDefinition): Record<string, 
         divider: 'var(--gp-surface-divider)'
       },
       text: {
-        primary: 'var(--gp-text-primary)',
-        secondary: 'var(--gp-text-secondary)',
-        muted: 'var(--gp-text-muted)',
-        disabled: 'var(--gp-text-disabled)'
+        primary: 'var(--gp-color-text)',
+        secondary: 'var(--gp-color-text-secondary)',
+        muted: 'var(--gp-color-text-muted)',
+        disabled: 'var(--gp-color-text-disabled)'
       }
     },
     borderRadius: {},

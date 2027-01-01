@@ -5,7 +5,6 @@ export type GpKbdSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'gp-kbd',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `

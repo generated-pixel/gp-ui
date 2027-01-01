@@ -8,13 +8,17 @@
     class="gp-date-range__input-wrap"
     [id]="inputId()"
     role="button"
-    tabindex="0"
+    [attr.tabindex]="isEffectivelyDisabled() ? -1 : 0"
+    [attr.aria-disabled]="isEffectivelyDisabled() || null"
+    [attr.aria-invalid]="isInvalid()"
     [attr.aria-haspopup]="'dialog'"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-label]="ariaLabel() || formattedRange() || placeholder() || 'Choose date range'"
-    (click)="toggleOpen()"
-    (keydown.enter)="toggleOpen()"
-    (keydown.space)="$event.preventDefault(); toggleOpen()"
+    [attr.aria-labelledby]="ariaLabelledBy() || null"
+    [attr.aria-describedby]="ariaDescribedBy() || null"
+    (click)="!isEffectivelyDisabled() && toggleOpen()"
+    (keydown.enter)="!isEffectivelyDisabled() && toggleOpen()"
+    (keydown.space)="$event.preventDefault(); !isEffectivelyDisabled() && toggleOpen()"
   >
     <gp-icon name="calendar" class="gp-date-range__icon" />
     <span class="gp-date-range__display-text" [class.gp-date-range__display-text--placeholder]="!formattedRange()">
@@ -70,7 +74,7 @@
       </div>
 
       <!-- Days Grid -->
-      <div class="gp-date-range__days-grid" role="grid" [attr.aria-label]="currentMonthName() + ' ' + currentYear()">
+      <div class="gp-date-range__days-grid" role="group" [attr.aria-label]="currentMonthName() + ' ' + currentYear()">
         @for (cell of calendarCells(); track cell.date.getTime()) {
         <button
           type="button"
@@ -81,7 +85,7 @@
           [class.gp-date-range__day-cell--in-range]="isInRange(cell.date)"
           [class.gp-date-range__day-cell--hover-range]="isHoverRange(cell.date)"
           [attr.aria-label]="cell.date.toDateString()"
-          [attr.aria-selected]="isStartDate(cell.date) || isEndDate(cell.date) || isInRange(cell.date)"
+          [attr.aria-pressed]="isStartDate(cell.date) || isEndDate(cell.date) || isInRange(cell.date)"
           (mouseenter)="onDateHover(cell.date)"
           (click)="onDateClick(cell.date)"
         >

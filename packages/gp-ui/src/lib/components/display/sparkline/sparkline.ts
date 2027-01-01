@@ -14,7 +14,6 @@ const SEVERITY_COLOR_MAP: Record<GpSparklineSeverity, string> = {
 
 @Component({
   selector: 'gp-sparkline',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `

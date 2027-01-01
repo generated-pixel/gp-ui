@@ -1,135 +1,137 @@
-.gp-message {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1.125rem;
-    border-radius: var(--gp-border-radius, 6px);
-    border: 1px solid var(--gp-surface-border, rgba(0, 0, 0, 0.1));
-    margin-bottom: 0.5rem;
-    font-size: var(--gp-font-size-sm, 0.875rem);
-    background: var(--gp-surface-card, #ffffff);
-    color: var(--gp-text-color, #1e293b);
-    box-shadow: var(--gp-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-    transition: all var(--gp-transition-duration, 150ms) ease;
+@layer gp.components {
+  .gp-message {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1.125rem;
+      border-radius: var(--gp-radius-md, 6px);
+      border: 1px solid var(--gp-color-border, rgba(0, 0, 0, 0.1));
+      margin-bottom: 0.5rem;
+      font-size: var(--gp-text-sm, 0.875rem);
+      background: var(--gp-color-surface, #ffffff);
+      color: var(--gp-color-text, #1e293b);
+      box-shadow: var(--gp-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+      transition: all var(--gp-duration-normal, 150ms) ease;
 
-    &--success,
-    &-success {
-        background:
-            linear-gradient(
-                0deg,
-                var(--gp-success-light, rgba(16, 185, 129, 0.12)),
-                var(--gp-success-light, rgba(16, 185, 129, 0.12))
-            ),
-            var(--gp-surface-card, #ffffff);
-        border-color: var(--gp-success-border, var(--gp-success));
-        border-left: 4px solid var(--gp-success);
+      &--success,
+      &-success {
+          background:
+              linear-gradient(
+                  0deg,
+                  var(--gp-color-success-subtle, rgba(16, 185, 129, 0.12)),
+                  var(--gp-color-success-subtle, rgba(16, 185, 129, 0.12))
+              ),
+              var(--gp-color-surface, #ffffff);
+          border-color: var(--gp-success-border, var(--gp-color-success));
+          border-left: 4px solid var(--gp-color-success);
 
-        .gp-message__icon,
-        .gp-message-icon {
-            color: var(--gp-success);
-        }
-    }
+          .gp-message__icon,
+          .gp-message-icon {
+              color: var(--gp-color-success);
+          }
+      }
 
-    &--info,
-    &-info {
-        background:
-            linear-gradient(
-                0deg,
-                var(--gp-info-light, rgba(14, 165, 233, 0.12)),
-                var(--gp-info-light, rgba(14, 165, 233, 0.12))
-            ),
-            var(--gp-surface-card, #ffffff);
-        border-color: var(--gp-info-border, var(--gp-info));
-        border-left: 4px solid var(--gp-info);
+      &--info,
+      &-info {
+          background:
+              linear-gradient(
+                  0deg,
+                  var(--gp-color-info-subtle, rgba(14, 165, 233, 0.12)),
+                  var(--gp-color-info-subtle, rgba(14, 165, 233, 0.12))
+              ),
+              var(--gp-color-surface, #ffffff);
+          border-color: var(--gp-info-border, var(--gp-color-info));
+          border-left: 4px solid var(--gp-color-info);
 
-        .gp-message__icon,
-        .gp-message-icon {
-            color: var(--gp-info);
-        }
-    }
+          .gp-message__icon,
+          .gp-message-icon {
+              color: var(--gp-color-info);
+          }
+      }
 
-    &--warn,
-    &-warning {
-        background:
-            linear-gradient(
-                0deg,
-                var(--gp-warning-light, rgba(245, 158, 11, 0.12)),
-                var(--gp-warning-light, rgba(245, 158, 11, 0.12))
-            ),
-            var(--gp-surface-card, #ffffff);
-        border-color: var(--gp-warning-border, var(--gp-warning));
-        border-left: 4px solid var(--gp-warning);
+      &--warn,
+      &-warning {
+          background:
+              linear-gradient(
+                  0deg,
+                  var(--gp-color-warning-subtle, rgba(245, 158, 11, 0.12)),
+                  var(--gp-color-warning-subtle, rgba(245, 158, 11, 0.12))
+              ),
+              var(--gp-color-surface, #ffffff);
+          border-color: var(--gp-warning-border, var(--gp-color-warning));
+          border-left: 4px solid var(--gp-color-warning);
 
-        .gp-message__icon,
-        .gp-message-icon {
-            color: var(--gp-warning);
-        }
-    }
+          .gp-message__icon,
+          .gp-message-icon {
+              color: var(--gp-color-warning);
+          }
+      }
 
-    &--error,
-    &-error {
-        background:
-            linear-gradient(
-                0deg,
-                var(--gp-danger-light, rgba(239, 68, 68, 0.12)),
-                var(--gp-danger-light, rgba(239, 68, 68, 0.12))
-            ),
-            var(--gp-surface-card, #ffffff);
-        border-color: var(--gp-danger-border, var(--gp-danger));
-        border-left: 4px solid var(--gp-danger);
+      &--error,
+      &-error {
+          background:
+              linear-gradient(
+                  0deg,
+                  var(--gp-color-danger-subtle, rgba(239, 68, 68, 0.12)),
+                  var(--gp-color-danger-subtle, rgba(239, 68, 68, 0.12))
+              ),
+              var(--gp-color-surface, #ffffff);
+          border-color: var(--gp-danger-border, var(--gp-color-danger));
+          border-left: 4px solid var(--gp-color-danger);
 
-        .gp-message__icon,
-        .gp-message-icon {
-            color: var(--gp-danger);
-        }
-    }
+          .gp-message__icon,
+          .gp-message-icon {
+              color: var(--gp-color-danger);
+          }
+      }
 
-    &--secondary,
-    &-secondary {
-        background:
-            linear-gradient(
-                0deg,
-                var(--gp-secondary-light, rgba(148, 163, 184, 0.12)),
-                var(--gp-secondary-light, rgba(148, 163, 184, 0.12))
-            ),
-            var(--gp-surface-card, #ffffff);
-        border-color: var(--gp-surface-border);
-        border-left: 4px solid var(--gp-secondary);
-    }
+      &--secondary,
+      &-secondary {
+          background:
+              linear-gradient(
+                  0deg,
+                  var(--gp-color-secondary-subtle, rgba(148, 163, 184, 0.12)),
+                  var(--gp-color-secondary-subtle, rgba(148, 163, 184, 0.12))
+              ),
+              var(--gp-color-surface, #ffffff);
+          border-color: var(--gp-color-border);
+          border-left: 4px solid var(--gp-color-secondary);
+      }
 
-    &--contrast,
-    &-contrast {
-        background: var(--gp-contrast);
-        border-color: var(--gp-contrast);
-        border-left: 4px solid var(--gp-primary);
-        color: var(--gp-contrast-text);
-    }
+      &--contrast,
+      &-contrast {
+          background: var(--gp-color-contrast);
+          border-color: var(--gp-color-contrast);
+          border-left: 4px solid var(--gp-color-primary);
+          color: var(--gp-color-contrast-text);
+      }
 
-    &__content,
-    &-content {
-        flex: 1;
-        line-height: 1.5;
-        color: var(--gp-text-color);
-    }
+      &__content,
+      &-content {
+          flex: 1;
+          line-height: 1.5;
+          color: var(--gp-color-text);
+      }
 
-    &__close,
-    &-close {
-        background: transparent;
-        border: none;
-        color: var(--gp-text-color-secondary);
-        opacity: 0.7;
-        cursor: pointer;
-        padding: 0.25rem;
-        border-radius: var(--gp-border-radius-sm, 4px);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all var(--gp-transition-duration, 150ms) ease;
+      &__close,
+      &-close {
+          background: transparent;
+          border: none;
+          color: var(--gp-color-text-secondary);
+          opacity: 0.7;
+          cursor: pointer;
+          padding: 0.25rem;
+          border-radius: var(--gp-radius-sm, 4px);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: all var(--gp-duration-normal, 150ms) ease;
 
-        &:hover {
-            opacity: 1;
-            background: var(--gp-surface-hover, rgba(0, 0, 0, 0.06));
-            color: var(--gp-text-color);
-        }
-    }
+          &:hover {
+              opacity: 1;
+              background: var(--gp-color-surface-hover, rgba(0, 0, 0, 0.06));
+              color: var(--gp-color-text);
+          }
+      }
+  }
 }

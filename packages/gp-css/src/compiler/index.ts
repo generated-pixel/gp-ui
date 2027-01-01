@@ -3,6 +3,7 @@ import type { ScanOptions } from './scanner.js';
 import { GpCssGenerator } from './generator.js';
 import type { GeneratorOptions, GeneratedRule } from './generator.js';
 import { processDirectives } from './directives.js';
+import { extractThemeDirective } from './theme-directive.js';
 import { defaultTokens } from '../tokens/default-tokens.js';
 import type { GpThemeTokens } from '../tokens/default-tokens.js';
 import { GpCssPlugin } from './plugins.js';
@@ -25,8 +26,18 @@ export interface CompileResult {
 }
 
 export function compile(config: CompileConfig = {}): CompileResult {
-  const tokens = config.tokens || defaultTokens;
-  const generator = new GpCssGenerator({ tokens, prefix: config.prefix });
+  const baseTokens = config.tokens || defaultTokens;
+  const rawInputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
+  const themeExtraction = extractThemeDirective(rawInputCss, baseTokens, Boolean(config.useLayer));
+  const tokens: GpThemeTokens =
+    config.plugins && config.plugins.length > 0
+      ? {
+          ...themeExtraction.tokens,
+          colors: { ...themeExtraction.tokens.colors },
+          spacing: { ...themeExtraction.tokens.spacing },
+          borderRadius: { ...themeExtraction.tokens.borderRadius }
+        }
+      : themeExtraction.tokens;
   const candidates = new Set<string>();
 
   const customUtilities = new Map<string, string>();
@@ -41,6 +52,8 @@ export function compile(config: CompileConfig = {}): CompileResult {
       });
     }
   }
+
+  const generator = new GpCssGenerator({ tokens, prefix: config.prefix });
 
   if (config.content) {
     for (const src of config.content) {
@@ -96,9 +109,8 @@ export function compile(config: CompileConfig = {}): CompileResult {
     utilitiesCss += `\n@container ${containerQuery} {\n` + rules.map((r) => `  ${r.cssText}`).join('\n') + '\n}';
   }
 
-  const inputCss = config.inputCss || '@gp-css theme;\n@gp-css base;\n@gp-css components;\n@gp-css utilities;';
   const { css: finalCss, hasUtilitiesDirective } = processDirectives(
-    inputCss,
+    themeExtraction.css,
     generator,
     utilitiesCss,
     tokens,

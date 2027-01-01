@@ -4,6 +4,23 @@
   [class.gp-inset-label--md]="size() === 'md'"
   [class.gp-inset-label--lg]="size() === 'lg'"
   [class.gp-inset-label--disabled]="disabled()"
+  [class.gp-inset-label--required]="required()"
+  [class.gp-inset-label--optional]="optional()"
+  [class]="severity() !== 'default' ? 'gp-inset-label--' + severity() : ''"
 >
+  @if (text()) {
+  <gp-label
+    [for]="htmlFor()"
+    [text]="text()"
+    [icon]="icon()"
+    [required]="required()"
+    [optional]="optional()"
+    [optionalText]="optionalText()"
+    [size]="size()"
+    [severity]="severity()"
+    [disabled]="disabled()"
+    [helpText]="helpText()"
+  />
+  }
   <ng-content />
 </span>

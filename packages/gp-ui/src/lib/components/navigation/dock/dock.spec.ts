@@ -5,7 +5,6 @@ import { GpMenuItem } from '../../button/split-button/split-button';
 import { provideRouter } from '@angular/router';
 
 @Component({
-  standalone: true,
   imports: [GpDock],
   template: ' <gp-dock [model]="items" position="bottom" /> '
 })

@@ -16,7 +16,6 @@ import {
 } from './gp-i18n.pipes';
 
 @Component({
-  standalone: true,
   imports: [GP_I18N_PIPES],
   template: `
     <div id="number">{{ 1234567.89 | gpNumber: { minimumFractionDigits: 2 } }}</div>

@@ -1,12 +1,10 @@
 import { Component, input, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 import { GpLabelSize, GpLabelSeverity } from './label.interface';
 
 @Component({
   selector: 'gp-label, [gpLabel]',
-  standalone: true,
-  imports: [CommonModule, GpIcon],
+  imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './label.html',

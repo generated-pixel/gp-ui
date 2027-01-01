@@ -4,7 +4,6 @@ import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 @Component({
-  standalone: true,
   imports: [GpMenubar],
   template: ' <gp-menubar [model]="items" /> '
 })

@@ -1,79 +1,81 @@
-.gp-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--gp-label-gap, 0.35rem);
-    font-family: inherit;
-    font-weight: var(--gp-label-font-weight, 600);
-    color: var(--gp-label-color, var(--gp-text-color, #1e293b));
-    cursor: pointer;
-    user-select: none;
-    line-height: 1.4;
-    margin-bottom: 0.25rem;
+@layer gp.components {
+  .gp-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gp-label-gap, 0.35rem);
+      font-family: inherit;
+      font-weight: var(--gp-label-font-weight, 600);
+      color: var(--gp-label-color, var(--gp-color-text, #1e293b));
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.4;
+      margin-bottom: 0.25rem;
 
-    &--sm {
-        font-size: var(--gp-label-font-size-sm, var(--gp-font-size-xs, 0.75rem));
-    }
+      &--sm {
+          font-size: var(--gp-label-font-size-sm, var(--gp-text-xs, 0.75rem));
+      }
 
-    &--md {
-        font-size: var(--gp-label-font-size-md, var(--gp-font-size-sm, 0.875rem));
-    }
+      &--md {
+          font-size: var(--gp-label-font-size-md, var(--gp-text-sm, 0.875rem));
+      }
 
-    &--lg {
-        font-size: var(--gp-label-font-size-lg, var(--gp-font-size-base, 1rem));
-    }
+      &--lg {
+          font-size: var(--gp-label-font-size-lg, var(--gp-text-base, 1rem));
+      }
 
-    &--disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
+      &--disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+      }
 
-    &__icon {
-        color: var(--gp-label-color-secondary, var(--gp-text-color-secondary, #64748b));
-        flex-shrink: 0;
-    }
+      &__icon {
+          color: var(--gp-label-color-secondary, var(--gp-color-text-secondary, #64748b));
+          flex-shrink: 0;
+      }
 
-    &__required-marker {
-        color: var(--gp-label-required-color, var(--gp-danger, #ef4444));
-        font-weight: 700;
-        margin-left: 0.125rem;
-    }
+      &__required-marker {
+          color: var(--gp-label-required-color, var(--gp-color-danger, #ef4444));
+          font-weight: 700;
+          margin-left: 0.125rem;
+      }
 
-    &__optional-text {
-        font-size: 0.75em;
-        font-weight: 400;
-        color: var(--gp-label-optional-color, var(--gp-text-color-muted, #94a3b8));
-        margin-left: 0.25rem;
-    }
+      &__optional-text {
+          font-size: 0.75em;
+          font-weight: 400;
+          color: var(--gp-label-optional-color, var(--gp-color-text-muted, #94a3b8));
+          margin-left: 0.25rem;
+      }
 
-    &__help-icon {
-        display: inline-flex;
-        align-items: center;
-        color: var(--gp-label-color-muted, var(--gp-text-color-muted, #94a3b8));
-        cursor: help;
-        transition: color var(--gp-transition-duration, 150ms) ease;
+      &__help-icon {
+          display: inline-flex;
+          align-items: center;
+          color: var(--gp-label-color-muted, var(--gp-color-text-muted, #94a3b8));
+          cursor: help;
+          transition: color var(--gp-duration-normal, 150ms) ease;
 
-        &:hover {
-            color: var(--gp-primary, #6366f1);
-        }
-    }
+          &:hover {
+              color: var(--gp-color-primary, #6366f1);
+          }
+      }
 
-    /* Severities */
-    &--primary {
-        color: var(--gp-primary, #6366f1);
-    }
-    &--secondary {
-        color: var(--gp-secondary, var(--gp-text-color-secondary, #64748b));
-    }
-    &--success {
-        color: var(--gp-success, #10b981);
-    }
-    &--info {
-        color: var(--gp-info, #0ea5e9);
-    }
-    &--warning {
-        color: var(--gp-warning, #f59e0b);
-    }
-    &--danger {
-        color: var(--gp-danger, #ef4444);
-    }
+      /* Severities */
+      &--primary {
+          color: var(--gp-color-primary, #6366f1);
+      }
+      &--secondary {
+          color: var(--gp-color-secondary, var(--gp-color-text-secondary, #64748b));
+      }
+      &--success {
+          color: var(--gp-color-success, #10b981);
+      }
+      &--info {
+          color: var(--gp-color-info, #0ea5e9);
+      }
+      &--warning {
+          color: var(--gp-color-warning, #f59e0b);
+      }
+      &--danger {
+          color: var(--gp-color-danger, #ef4444);
+      }
+  }
 }

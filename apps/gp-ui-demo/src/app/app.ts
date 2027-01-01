@@ -11,7 +11,9 @@ import {
   GP_UI_VERSION,
   GpCommandPalette,
   GpCommandPaletteService,
-  GpCommandItem
+  GpCommandItem,
+  GpDevTools,
+  GpEasterEgg
 } from 'gp-ui';
 import { GpThemeManager } from 'gp-ui-theme';
 import { GpIcon } from 'gp-ui-icons';
@@ -35,9 +37,19 @@ export interface ComponentCatalogueItem {
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterModule, FormsModule, GpBadge, GpButton, GpInputText, GpIcon, GpCommandPalette, ThemeEditorDialog],
+  imports: [
+    RouterModule,
+    FormsModule,
+    GpBadge,
+    GpButton,
+    GpInputText,
+    GpIcon,
+    GpCommandPalette,
+    GpDevTools,
+    GpEasterEgg,
+    ThemeEditorDialog
+  ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
 })
@@ -61,6 +73,7 @@ export class App {
   protected flyoutTop = signal<number>(80);
   private flyoutTimer: any = null;
   protected themeMenuOpen = signal<boolean>(false);
+  protected catActive = signal<boolean>(false);
 
   public availableThemes = GpThemeManager.getAvailableThemes();
 
@@ -78,18 +91,21 @@ export class App {
 
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
-    { name: "What's New (v1.2)", route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
+    { name: "What's New (v1.3)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'v1.3' },
+    { name: 'v1.2 Highlights', route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
     {
       name: 'Business Rules Engine',
       route: '/rules',
       category: 'General',
       icon: 'sliders',
-      badge: 'New'
+      badge: 'v1.3'
     },
-    { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'New' },
+    { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
+    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'New' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
-    { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'Multi-Theme' },
+    { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },
+    { name: 'CI/CD Integration', route: '/cicd', category: 'General', icon: 'terminal', badge: 'Guide' },
     { name: 'Button', route: '/component/button', category: 'Components', icon: 'check' },
     { name: 'Split Button', route: '/component/split-button', category: 'Components', icon: 'check' },
     { name: 'Speed Dial', route: '/component/speed-dial', category: 'Components', icon: 'check' },
@@ -105,6 +121,7 @@ export class App {
       badge: 'New'
     },
     { name: 'Form Field', route: '/component/form-field', category: 'Form Controls', icon: 'square', badge: 'Updated' },
+    { name: 'Form Error', route: '/component/form-error', category: 'Form Controls', icon: 'alert-circle', badge: 'New' },
     { name: 'Input Text', route: '/component/input-text', category: 'Form Controls', icon: 'edit' },
     { name: 'Textarea', route: '/component/textarea', category: 'Form Controls', icon: 'align-left' },
     { name: 'Password', route: '/component/password', category: 'Form Controls', icon: 'lock' },
@@ -187,12 +204,13 @@ export class App {
     { name: 'Timeline', route: '/component/timeline', category: 'Display', icon: 'timeline' },
     { name: 'Meter Group', route: '/component/meter-group', category: 'Display', icon: 'meter' },
     { name: 'Empty State', route: '/component/empty-state', category: 'Display', icon: 'sparkles' },
-    { name: 'OTP Input', route: '/component/otp-input', category: 'Forms', icon: 'lock', badge: 'v1.2' },
-    { name: 'Segmented Control', route: '/component/segmented-control', category: 'Forms', icon: 'sliders', badge: 'v1.2' },
+    { name: 'OTP Input', route: '/component/otp-input', category: 'Form Controls', icon: 'lock', badge: 'v1.2' },
+    { name: 'Segmented Control', route: '/component/segmented-control', category: 'Form Controls', icon: 'sliders', badge: 'v1.2' },
     { name: 'Kbd Shortcut', route: '/component/kbd', category: 'Display', icon: 'code', badge: 'v1.2' },
     { name: 'Copy Button', route: '/component/copy-button', category: 'Display', icon: 'copy', badge: 'v1.2' },
     { name: 'Code Block', route: '/component/code-block', category: 'Display', icon: 'code', badge: 'v1.2' },
-    { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' }
+    { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' },
+    { name: 'Easter Egg (Gemma)', route: '/component/easter-egg', category: 'Display', icon: 'sparkles', badge: 'v1.3' }
   ];
 
   constructor() {
@@ -213,7 +231,7 @@ export class App {
       const PAGE_SEO: Record<string, { title: string; desc: string }> = {
         '/': {
           title: 'gp-ui — Next-Generation Angular UI Component Library & Design System',
-          desc: 'Modern, enterprise-grade Angular 19+ UI component library with signals, 75+ accessible components, responsive blocks, and rich design tokens.'
+          desc: 'Modern, enterprise-grade Angular 22.3 UI component library with 93 standalone components, OKLCH delta theming, gp-css v2, gp-grid, gp-rules, and gp-analytics.'
         },
         '/getting-started': {
           title: 'Getting Started — gp-ui Angular UI Documentation',
@@ -282,6 +300,15 @@ export class App {
       action: () => this.router.navigateByUrl(item.route)
     })),
     // Theme Switcher Actions
+    {
+      id: 'easter-egg-cat',
+      title: 'Summon Gemma (Pixel Cat) 🐾',
+      category: 'Fun & Easter Eggs',
+      icon: 'sparkles',
+      badge: 'Pride 🏳️‍🌈',
+      keywords: ['gemma', 'cat', 'meow', 'pride', 'rainbow', 'easter egg'],
+      action: () => this.catActive.update((v) => !v)
+    },
     {
       id: 'theme-studio',
       title: 'Open Theme Studio Dialog',
@@ -399,7 +426,7 @@ export class App {
       case 'Display':
         return 'image';
       default:
-        return 'circle';
+        return 'box';
     }
   }
 

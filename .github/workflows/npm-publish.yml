@@ -40,24 +40,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Run Quality Verification
+      - name: Run Quality Verification & Build
         run: |
           npm run lint
           npm test
+          npm run build
           npm run test:consumer
-
-      - name: Build All Monorepo Packages
-        run: npm run build
 
       - name: Publish Packages to NPM
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          # Dependency-safe order: mirrors publish-all.ps1 (foundational packages first, dependents last).
-          echo "Publishing @generatedpixel/gp-ui..."
-          cd dist/packages/gp-ui && npm publish --access public --provenance
-          cd ../../..
-
+          # Dependency-safe order: foundational packages first, dependents last.
           echo "Publishing @generatedpixel/gp-ui-theme..."
           cd dist/packages/gp-ui-theme && npm publish --access public --provenance
           cd ../../..
@@ -70,6 +64,10 @@ jobs:
           cd dist/packages/gp-css && npm publish --access public --provenance
           cd ../../..
 
+          echo "Publishing @generatedpixel/gp-ui..."
+          cd dist/packages/gp-ui && npm publish --access public --provenance
+          cd ../../..
+
           echo "Publishing @generatedpixel/gp-grid..."
           cd dist/packages/gp-grid && npm publish --access public --provenance
           cd ../../..
@@ -77,6 +75,8 @@ jobs:
           echo "Publishing @generatedpixel/gp-rules..."
           cd dist/packages/gp-rules && npm publish --access public --provenance
           cd ../../..
+
+          # @generatedpixel/gp-analytics is scheduled for v1.4.0 GA
 
       - name: Resolve Published Suite Version
         id: suite_version

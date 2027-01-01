@@ -6,7 +6,6 @@ import { GpPanel } from '../components/panel/panel/panel';
 import { GpFieldset } from '../components/panel/fieldset/fieldset';
 
 @Component({
-  standalone: true,
   imports: [GpDialog, GpDrawer, GpPanel, GpFieldset],
   template: `
     <gp-dialog

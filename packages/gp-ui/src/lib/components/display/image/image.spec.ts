@@ -3,7 +3,6 @@ import { GpImage } from './image';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpImage],
   template: ' <gp-image src="test.png" alt="Test Image" [preview]="true" /> '
 })

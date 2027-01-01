@@ -9,6 +9,11 @@ export * from './lib/types/condition.types';
 export * from './lib/types/action.types';
 export * from './lib/types/context.types';
 export * from './lib/types/rule.types';
+export * from './lib/types/schema.types';
+
+// Ecosystem Bridges
+export * from './lib/bridges/gp-ui-rule-actions';
+export * from './lib/bridges/gp-rule-validator.bridge';
 
 // Engine & Services
 export * from './lib/engine/expression-parser';
@@ -18,6 +23,7 @@ export * from './lib/engine/rule-context';
 export * from './lib/engine/rule-engine.service';
 export * from './lib/engine/rule-simulator';
 export * from './lib/engine/rule-validator';
+export * from './lib/engine/decision-table';
 
 // Directives
 export * from './lib/directives/rule.directive';

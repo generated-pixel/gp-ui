@@ -1,7 +1,9 @@
 @if (visible()) {
 <div
   class="gp-bottom-sheet gp-bottom-sheet__backdrop gp-bottom-sheet-backdrop"
+  [style.z-index]="zIndex()"
   [gpAppendTo]="appendTo()"
+  [gpOverlayZIndex]="zIndex()"
   (click)="onBackdropClick($event)"
   role="dialog"
   aria-modal="true"
@@ -10,6 +12,7 @@
   <div
     #sheetContainer
     class="gp-bottom-sheet__container gp-bottom-sheet-container"
+    [gpFocusTrap]="true"
     [style.max-height]="maxHeight()"
     [style.transform]="containerTransform()"
     [style.transition]="isDragging() ? 'none' : 'transform 0.25s cubic-bezier(0.25, 1, 0.5, 1)'"

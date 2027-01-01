@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
 import { GpToastMessage } from './toast.interface';
 import { UniqueId } from '../utils/unique-id';
+import { GpLiveAnnouncerService } from './live-announcer.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GpToastService {
+  private liveAnnouncer = inject(GpLiveAnnouncerService);
   private messageSource = new Subject<GpToastMessage>();
   private clearSource = new Subject<string | undefined>();
 
@@ -18,6 +20,10 @@ export class GpToastService {
       message.id = UniqueId.generate('toast_');
     }
     this.messageSource.next(message);
+    const announcement = [message.summary, message.detail].filter(Boolean).join(': ');
+    if (announcement) {
+      this.liveAnnouncer.announce(announcement, message.severity === 'error' ? 'assertive' : 'polite');
+    }
   }
 
   public addAll(messages: GpToastMessage[]): void {

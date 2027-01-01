@@ -6,7 +6,7 @@
   [class.gp-label--lg]="size() === 'lg'"
   [class.gp-label--disabled]="disabled()"
   [class.gp-label--required]="required()"
-  [ngClass]="severity() !== 'default' ? 'gp-label--' + severity() : ''"
+  [class]="severity() !== 'default' ? 'gp-label--' + severity() : ''"
 >
   @if (icon()) {
   <gp-icon [name]="icon()!" size="0.9em" class="gp-label__icon" />

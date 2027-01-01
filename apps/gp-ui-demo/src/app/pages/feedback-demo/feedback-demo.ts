@@ -17,7 +17,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-feedback-demo',
-  standalone: true,
   imports: [
     GpButton,
     GpToast,

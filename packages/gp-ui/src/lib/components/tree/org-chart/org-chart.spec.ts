@@ -4,7 +4,6 @@ import { GpOrgChart } from './org-chart';
 import { GpTreeNode } from '../tree-node/tree-node.interface';
 
 @Component({
-  standalone: true,
   imports: [GpOrgChart],
   template: ' <gp-org-chart [value]="rootNode" selectionMode="single" [(selection)]="selectedNode" /> '
 })

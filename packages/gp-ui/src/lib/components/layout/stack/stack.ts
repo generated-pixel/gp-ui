@@ -33,7 +33,6 @@ const ALIGN_MAP: Record<GpStackAlign, string> = {
 
 @Component({
   selector: 'gp-stack',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',

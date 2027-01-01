@@ -33,11 +33,11 @@ jobs:
       - name: Run Automated Unit Tests
         run: npm test
 
+      - name: Build Monorepo (All 7 Packages & Demo)
+        run: npm run build
+
       - name: Run External Consumer Validation Test
         run: npm run test:consumer
-
-      - name: Build Monorepo (Themes, Icons, Library, Demo)
-        run: npm run build
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4

@@ -1,72 +1,79 @@
-.gp-paginator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    padding: 0.5rem 1rem;
-    background: var(--gp-surface-card);
-    border-top: 1px solid var(--gp-surface-border);
-    color: var(--gp-text-color-secondary);
-    font-size: var(--gp-font-size-sm);
+@layer gp.components {
+  .gp-paginator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+      background: var(--gp-color-surface);
+      border-top: 1px solid var(--gp-color-border);
+      color: var(--gp-color-text-secondary);
+      font-size: var(--gp-text-sm);
 
-    &__btn,
-    &-btn,
-    &__page,
-    &-page {
-        min-width: 2.25rem;
-        height: 2.25rem;
-        padding: 0 0.5rem;
-        border: 1px solid transparent;
-        border-radius: var(--gp-border-radius);
-        background: transparent;
-        color: var(--gp-text-color);
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-family: inherit;
-        font-size: var(--gp-font-size-sm);
-        transition: all var(--gp-transition-duration);
+      &__btn,
+      &-btn,
+      &__page,
+      &-page {
+          min-width: 2.25rem;
+          height: 2.25rem;
+          padding: 0 0.5rem;
+          border: 1px solid transparent;
+          border-radius: var(--gp-radius-md);
+          background: transparent;
+          color: var(--gp-color-text);
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-family: inherit;
+          font-size: var(--gp-text-sm);
+          transition: all var(--gp-duration-normal);
 
-        &:hover:not(:disabled) {
-            background: var(--gp-surface-hover);
-        }
+          &:hover:not(:disabled) {
+              background: var(--gp-color-surface-hover);
+          }
 
-        &:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-    }
+          &:disabled {
+              opacity: 0.4;
+              cursor: not-allowed;
+          }
+      }
 
-    &__page--active,
-    &-page-active {
-        background: var(--gp-primary-light) !important;
-        color: var(--gp-primary) !important;
-        font-weight: 700;
-        border-color: var(--gp-primary-border);
-    }
+      &__page--active,
+      &-page-active {
+          background: var(--gp-color-primary-subtle) !important;
+          color: var(--gp-color-primary) !important;
+          font-weight: 700;
+          border-color: var(--gp-color-primary-border);
+      }
 
-    &__pages,
-    &-pages {
-        display: inline-flex;
-        gap: 0.25rem;
-    }
+      &__pages,
+      &-pages {
+          display: inline-flex;
+          gap: 0.25rem;
+      }
 
-    &__report,
-    &-report {
-        margin-right: auto;
-        font-size: var(--gp-font-size-xs);
-    }
+      &__report,
+      &-report {
+          margin-right: auto;
+          font-size: var(--gp-text-xs);
+      }
 
-    &__rpp-select,
-    &-rpp-select {
-        background: var(--gp-input-bg);
-        border: 1px solid var(--gp-input-border);
-        border-radius: var(--gp-border-radius);
-        padding: 0.25rem 0.5rem;
-        color: var(--gp-text-color);
-        font-size: var(--gp-font-size-xs);
-        outline: none;
-    }
+      &__rpp-select,
+      &-rpp-select {
+          background: var(--gp-input-bg);
+          border: 1px solid var(--gp-input-border);
+          border-radius: var(--gp-radius-md);
+          padding: 0.25rem 0.5rem;
+          color: var(--gp-color-text);
+          font-size: var(--gp-text-xs);
+
+          &:focus-visible {
+              border-color: var(--gp-color-primary);
+              box-shadow: var(--gp-focus-ring);
+              outline: none;
+          }
+      }
+  }
 }

@@ -23,6 +23,7 @@ export type GpUiThemeDensity = 'compact' | 'comfortable' | 'spacious';
 export interface GpThemeManagerAdapter {
   initSystemTheme?: (defaultTheme?: string, defaultMode?: any) => any;
   setTheme?: (theme: any, persist?: boolean) => void;
+  applyDeltaTheme?: (delta: any, persist?: boolean, useViewTransition?: boolean) => void;
   setMode?: (mode: any, persist?: boolean) => void;
   setDensity?: (density: GpUiThemeDensity, persist?: boolean) => void;
   setCustomToken?: (name: string, value: string) => void;
@@ -75,6 +76,18 @@ export class GpThemeService {
 
   /** Active UI density ('compact' | 'comfortable' | 'spacious') */
   public readonly density = this._density.asReadonly();
+
+  /** Numeric scale multiplier corresponding to active UI density (0.85 | 1 | 1.15) */
+  public readonly densityScale = computed<number>(() => {
+    switch (this._density()) {
+      case 'compact':
+        return 0.85;
+      case 'spacious':
+        return 1.15;
+      default:
+        return 1;
+    }
+  });
 
   /** Effective resolved color scheme ('light' | 'dark') */
   public readonly activeMode = computed<'light' | 'dark'>(() => {
@@ -148,34 +161,66 @@ export class GpThemeService {
     }
   }
 
-  public setTheme(themeId: string, persist = this.config.persist !== false): void {
-    this._theme.set(themeId);
-    if (!this.isBrowser) {
-      return;
-    }
-    if (this.config.manager?.setTheme) {
-      this.config.manager.setTheme(themeId, persist);
-      return;
-    }
-    if (persist && typeof localStorage !== 'undefined') {
-      localStorage.setItem('gp-theme-name', themeId);
-    }
-    this.syncDomAttributes();
+  public setTheme(
+    themeId: string,
+    persist = this.config.persist !== false,
+    useViewTransition = false
+  ): void {
+    const apply = () => {
+      this._theme.set(themeId);
+      if (!this.isBrowser) {
+        return;
+      }
+      if (this.config.manager?.setTheme) {
+        this.config.manager.setTheme(themeId, persist);
+        return;
+      }
+      if (persist && typeof localStorage !== 'undefined') {
+        localStorage.setItem('gp-theme-name', themeId);
+      }
+      this.syncDomAttributes();
+    };
+
+    this.runWithOptionalTransition(apply, useViewTransition);
   }
 
-  public setMode(mode: GpUiThemeMode, persist = this.config.persist !== false): void {
-    this._mode.set(mode);
+  public applyDeltaTheme(
+    delta: { id: string },
+    persist = this.config.persist !== false,
+    useViewTransition = false
+  ): void {
+    this._theme.set(delta.id);
     if (!this.isBrowser) {
       return;
     }
-    if (this.config.manager?.setMode) {
-      this.config.manager.setMode(mode, persist);
+    if (this.config.manager?.applyDeltaTheme) {
+      this.config.manager.applyDeltaTheme(delta, persist, useViewTransition);
       return;
     }
-    if (persist && typeof localStorage !== 'undefined') {
-      localStorage.setItem('gp-theme-mode', mode);
-    }
-    this.syncDomAttributes();
+    this.setTheme(delta.id, persist, useViewTransition);
+  }
+
+  public setMode(
+    mode: GpUiThemeMode,
+    persist = this.config.persist !== false,
+    useViewTransition = false
+  ): void {
+    const apply = () => {
+      this._mode.set(mode);
+      if (!this.isBrowser) {
+        return;
+      }
+      if (this.config.manager?.setMode) {
+        this.config.manager.setMode(mode, persist);
+        return;
+      }
+      if (persist && typeof localStorage !== 'undefined') {
+        localStorage.setItem('gp-theme-mode', mode);
+      }
+      this.syncDomAttributes();
+    };
+
+    this.runWithOptionalTransition(apply, useViewTransition);
   }
 
   public toggleMode(): 'light' | 'dark' {
@@ -248,5 +293,26 @@ export class GpThemeService {
     });
     root.classList.remove(...classesToRemove);
     root.classList.add(`gp-theme-${theme}`, effective === 'dark' ? 'gp-dark' : 'gp-light');
+  }
+
+  private runWithOptionalTransition(fn: () => void, useViewTransition: boolean): void {
+    if (!this.isBrowser || !useViewTransition) {
+      fn();
+      return;
+    }
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const docWithTransition = this.document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+
+    if (!prefersReducedMotion && typeof docWithTransition.startViewTransition === 'function') {
+      docWithTransition.startViewTransition(fn);
+    } else {
+      fn();
+    }
   }
 }

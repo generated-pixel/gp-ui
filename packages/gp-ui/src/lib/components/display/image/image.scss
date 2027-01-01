@@ -1,98 +1,108 @@
-.gp-image {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    border-radius: var(--gp-border-radius);
+@layer gp.components {
+  .gp-image {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      border-radius: var(--gp-radius-md);
 
-    &__img,
-    &-img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+      &__img,
+      &-img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+      }
 
-    &__preview-mask,
-    &-preview-mask {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.4);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity var(--gp-transition-duration);
-        cursor: pointer;
-        color: #ffffff;
-    }
+      &__preview-mask,
+      &-preview-mask {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.4);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          transition: opacity var(--gp-duration-normal);
+          cursor: pointer;
+          color: #ffffff;
+      }
 
-    &:hover &__preview-mask,
-    &:hover &-preview-mask {
-        opacity: 1;
-    }
+      &:hover &__preview-mask,
+      &:hover &-preview-mask,
+      &__preview-mask:focus-visible,
+      &-preview-mask:focus-visible {
+          opacity: 1;
+      }
 
-    &__mask,
-    &-mask {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.85);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        animation: gp-fade-in 0.15s ease-out;
-    }
+      &__preview-mask:focus-visible,
+      &-preview-mask:focus-visible {
+          outline: 2px solid var(--gp-color-primary);
+          outline-offset: -2px;
+      }
 
-    &__toolbar,
-    &-toolbar {
-        position: absolute;
-        top: 1.5rem;
-        right: 1.5rem;
-        display: flex;
-        gap: 0.5rem;
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(8px);
-        padding: 0.35rem 0.5rem;
-        border-radius: var(--gp-border-radius-full);
-        z-index: 10;
-    }
+      &__mask,
+      &-mask {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.85);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          animation: gp-fade-in 0.15s ease-out;
+      }
 
-    &__action-btn,
-    &-action-btn {
-        background: none;
-        border: none;
-        color: #ffffff;
-        cursor: pointer;
-        padding: 0.35rem;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+      &__toolbar,
+      &-toolbar {
+          position: absolute;
+          top: 1.5rem;
+          right: 1.5rem;
+          display: flex;
+          gap: 0.5rem;
+          background: rgba(255, 255, 255, 0.15);
+          backdrop-filter: blur(8px);
+          padding: 0.35rem 0.5rem;
+          border-radius: var(--gp-radius-full);
+          z-index: 10;
+      }
 
-        &:hover {
-            background: rgba(255, 255, 255, 0.25);
-        }
-    }
+      &__action-btn,
+      &-action-btn {
+          background: none;
+          border: none;
+          color: #ffffff;
+          cursor: pointer;
+          padding: 0.35rem;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
 
-    &__preview-container,
-    &-preview-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        max-width: 90vw;
-        max-height: 90vh;
-    }
+          &:hover {
+              background: rgba(255, 255, 255, 0.25);
+          }
+      }
 
-    &__preview-img,
-    &-preview-img {
-        max-width: 85vw;
-        max-height: 85vh;
-        object-fit: contain;
-        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+      &__preview-container,
+      &-preview-container {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          max-width: 90vw;
+          max-height: 90vh;
+      }
+
+      &__preview-img,
+      &-preview-img {
+          max-width: 85vw;
+          max-height: 85vh;
+          object-fit: contain;
+          transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+  }
 }

@@ -2,7 +2,6 @@ import { Directive, ElementRef, input, OnInit, inject } from '@angular/core';
 
 @Directive({
   selector: '[gpAutoFocus]',
-  standalone: true
 })
 export class GpAutoFocusDirective implements OnInit {
   private el = inject(ElementRef);

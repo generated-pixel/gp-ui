@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GpDateBase } from './gp-date-base';
 
 @Component({
-  standalone: true,
   template: '<div>{{ currentMonthName() }} {{ currentYear() }}</div>'
 })
 class TestDateHost extends GpDateBase<Date> {}

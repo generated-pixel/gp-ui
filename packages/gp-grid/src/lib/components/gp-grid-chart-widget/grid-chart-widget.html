@@ -8,12 +8,13 @@
     </div>
     <div class="gp-grid-chart-header-actions">
       @if (effectiveRanges().length > 0) {
-      <div class="gp-grid-chart-range-pills" role="tablist">
+      <div class="gp-grid-chart-range-pills" role="group" aria-label="Time range">
         @for (range of effectiveRanges(); track range) {
         <button
           type="button"
           class="gp-grid-chart-range-pill"
           [class.gp-grid-chart-range-pill--active]="activeRange() === range"
+          [attr.aria-pressed]="activeRange() === range"
           (click)="setRange(range)"
         >
           {{ range }}
@@ -54,6 +55,7 @@
         [class.gp-grid-chart-col--clickable]="!!col.routerLink"
         (click)="onBarClicked(col, $event)"
         (keydown.enter)="onBarClicked(col, $event)"
+        (keydown.space)="$event.preventDefault(); onBarClicked(col, $event)"
         tabindex="0"
         role="button"
         [attr.aria-label]="col.month + ': ' + col.amt"

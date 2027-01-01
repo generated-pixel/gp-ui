@@ -1,0 +1,34 @@
+/**
+ * @generatedpixel/gp-ui-theme v1.3.0 — Bridge for @generatedpixel/components Web Components
+ * Maps canonical v1.3.0 `--gp-color-*` tokens onto `@generatedpixel/components` site tokens
+ * so Angular (`gp-ui`) and Web Component (`@generatedpixel/components`) apps share one theme seamlessly.
+ */
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
+
+@layer gp.compat {
+  :root,
+  [data-gp-theme] {
+    --gp-bg: var(--gp-color-bg);
+    --gp-bg-secondary: var(--gp-color-surface-raised);
+    --gp-bg-tertiary: var(--gp-color-surface-overlay);
+    --gp-surface: var(--gp-color-surface);
+    --gp-surface-hover: var(--gp-color-surface-hover);
+    --gp-surface-elevated: var(--gp-color-surface-overlay);
+    --gp-text: var(--gp-color-text);
+    --gp-text-secondary: var(--gp-color-text-secondary);
+    --gp-text-muted: var(--gp-color-text-muted);
+    --gp-text-inverse: var(--gp-color-primary-text);
+    --gp-accent: var(--gp-color-primary);
+    --gp-accent-hover: var(--gp-color-primary-hover);
+    --gp-accent-soft: var(--gp-color-primary-subtle);
+    --gp-accent-secondary: var(--gp-color-secondary);
+    --gp-success: var(--gp-color-success);
+    --gp-warn: var(--gp-color-warning);
+    --gp-danger: var(--gp-color-danger);
+    --gp-info: var(--gp-color-info);
+    --gp-border: var(--gp-color-border);
+    --gp-border-hover: var(--gp-color-primary-border);
+    --gp-duration: var(--gp-duration-normal);
+    --gp-ease: var(--gp-ease-standard);
+  }
+}

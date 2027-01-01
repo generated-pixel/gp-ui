@@ -43,4 +43,15 @@ describe('GpInputText', () => {
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     expect(input.value).toBe('');
   });
+
+  it('should apply prefix class and render left icon when iconLeft is set', () => {
+    fixture.componentRef.setInput('iconLeft', 'search');
+    fixture.componentRef.setInput('placeholder', 'Global search...');
+    fixture.detectChanges();
+
+    const wrapper: HTMLElement = fixture.nativeElement.querySelector('.gp-input-wrapper');
+    const icon: HTMLElement = fixture.nativeElement.querySelector('.gp-input-icon-left');
+    expect(wrapper.classList.contains('gp-input-with-prefix')).toBe(true);
+    expect(icon).toBeTruthy();
+  });
 });

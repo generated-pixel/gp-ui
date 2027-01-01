@@ -1,4 +1,6 @@
-gp-input-mask {
-    display: inline-block;
-    width: 100%;
+@layer gp.components {
+  gp-input-mask {
+      display: inline-block;
+      width: 100%;
+  }
 }

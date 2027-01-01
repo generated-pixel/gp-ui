@@ -1,0 +1,31 @@
+/* @generatedpixel/gp-ui-theme — Prism (GP Spectrum) (prism) [delta CSS] */
+@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;
+@layer gp.theme {
+  :root[data-gp-theme='prism'],
+  [data-gp-theme='prism'] {
+    --gp-color-primary: light-dark(#c27803, #f5b74f);
+    --gp-color-primary-text: light-dark(#ffffff, #070913);
+    --gp-color-secondary: light-dark(#0d9488, #2dd4bf);
+    --gp-color-secondary-text: light-dark(#ffffff, #070913);
+    --gp-color-bg: light-dark(#f6f7fb, #070913);
+    --gp-color-surface: light-dark(#ffffff, #11162e);
+    --gp-color-surface-raised: light-dark(#eef1fa, #0d1124);
+    --gp-color-surface-overlay: light-dark(#ffffff, #161c3a);
+    --gp-color-text: light-dark(#111428, #f8f8fc);
+    --gp-color-text-secondary: light-dark(#334155, #cbd5e1);
+    --gp-color-text-muted: light-dark(#64748b, #94a3b8);
+    --gp-color-border: light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.12));
+    --gp-color-contrast: light-dark(#111428, #f8f8fc);
+    --gp-color-contrast-text: light-dark(#ffffff, #070913);
+    --gp-radius-sm: 4px;
+    --gp-radius-md: 8px;
+    --gp-radius-lg: 14px;
+  }
+
+  [data-gp-theme='prism'] body {
+    background-image:
+      radial-gradient(circle at 14% 18%, color-mix(in oklch, var(--gp-color-primary) 11%, transparent) 0%, transparent 44%),
+      radial-gradient(circle at 86% 16%, color-mix(in oklch, var(--gp-color-secondary) 11%, transparent) 0%, transparent 44%);
+    background-attachment: fixed;
+  }
+}

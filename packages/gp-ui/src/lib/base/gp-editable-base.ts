@@ -6,7 +6,8 @@ import {
   GpValidationError,
   GpValidationTrigger,
   GpValueEffectFn,
-  GpValidationState
+  GpValidationState,
+  GP_FORM_CONTROLLER
 } from '../validation/types';
 
 /**
@@ -105,15 +106,19 @@ export abstract class GpEditableBase<T = any> extends GpBase implements ControlV
   private lastValidatedValue: any = undefined;
 
   private hostElement = inject(ElementRef, { optional: true });
+  private parentForm = inject(GP_FORM_CONTROLLER, { optional: true });
 
   public override onInit(): void {
     const val = this.valueInput();
     if (val !== null && val !== undefined) {
       this.internalValue.set(val);
     }
+    this.parentForm?.registerControl(this);
   }
 
-  public override onDestroy(): void {}
+  public override onDestroy(): void {
+    this.parentForm?.unregisterControl(this);
+  }
 
   /** Writes a new value to the element from the forms API or model */
   public writeValue(val: any): void {

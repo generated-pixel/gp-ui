@@ -1,9 +1,11 @@
-.gp-avatar-group {
-    display: inline-flex;
-    align-items: center;
+@layer gp.components {
+  .gp-avatar-group {
+      display: inline-flex;
+      align-items: center;
 
-    > .gp-avatar:not(:first-child) {
-        margin-left: -0.75rem;
-        border: 2px solid var(--gp-surface-card);
-    }
+      > .gp-avatar:not(:first-child) {
+          margin-left: -0.75rem;
+          border: 2px solid var(--gp-color-surface);
+      }
+  }
 }

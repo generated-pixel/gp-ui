@@ -3,7 +3,6 @@ import { GpFieldset } from './fieldset';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpFieldset],
   template: `
     <gp-fieldset legend="User Information" [toggleable]="true">

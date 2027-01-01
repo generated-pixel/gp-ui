@@ -6,7 +6,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-textarea',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

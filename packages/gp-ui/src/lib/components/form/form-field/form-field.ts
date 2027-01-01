@@ -20,7 +20,6 @@ import { GpIcon } from '../../../icons/icon';
 
 @Component({
   selector: 'gp-form-field',
-  standalone: true,
   imports: [GpLabel, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

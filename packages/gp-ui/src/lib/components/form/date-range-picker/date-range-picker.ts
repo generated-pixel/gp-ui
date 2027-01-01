@@ -4,7 +4,6 @@ import {
   signal,
   computed,
   ElementRef,
-  HostListener,
   inject,
   input,
   output,
@@ -21,7 +20,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-date-range-picker',
-  standalone: true,
   imports: [GpIcon, GpButton, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -33,11 +31,22 @@ import { UniqueId } from '../../../utils/unique-id';
     }
   ],
   templateUrl: './date-range-picker.html',
-  styleUrl: './date-range-picker.scss'
+  styleUrl: './date-range-picker.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpDateRangePicker extends GpDateBase<GpDateRange> implements ControlValueAccessor {
   public hostElRef = inject(ElementRef);
   public override placeholder = input<string>('Select date range (e.g. Jan 1 - Jan 15)');
+
+  protected onEscape(event: Event): void {
+    if (this.isOpen()) {
+      event.preventDefault();
+      this.closeOverlay();
+    }
+  }
 
   constructor() {
     super();
@@ -101,7 +110,6 @@ export class GpDateRangePicker extends GpDateBase<GpDateRange> implements Contro
     return this.viewDate;
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.inline() && !this.hostElRef.nativeElement.contains(event.target)) {
       this.closeOverlay();

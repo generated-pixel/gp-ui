@@ -5,7 +5,6 @@ import { GpDialogService } from './dialog.service';
 import { GP_DIALOG_DATA, GP_DIALOG_REF, GpDialogRef } from './dialog.interface';
 
 @Component({
-  standalone: true,
   template: `
     <div class="test-dialog-content">
       <h2>Search Customer: {{ data?.query }}</h2>

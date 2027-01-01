@@ -3,7 +3,7 @@
   class="gp-announcement-bar"
   [class.gp-announcement-bar--sticky]="sticky()"
   [class.gp-announcement-bar--dismissing]="isDismissing()"
-  [ngClass]="'gp-announcement-bar--' + severity()"
+  [class]="'gp-announcement-bar--' + severity()"
   role="alert"
 >
   <div class="gp-announcement-bar__content">

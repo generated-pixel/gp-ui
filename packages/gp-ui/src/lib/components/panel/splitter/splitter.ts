@@ -3,7 +3,6 @@ import { Component, input, ChangeDetectionStrategy, ViewEncapsulation } from '@a
 
 @Component({
   selector: 'gp-splitter-panel',
-  standalone: true,
   imports: [],
   templateUrl: './splitter-panel.html',
   styleUrl: './splitter-panel.scss'
@@ -15,7 +14,6 @@ export class GpSplitterPanel extends GpBase {
 
 @Component({
   selector: 'gp-splitter',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -10,21 +10,38 @@ import {
   ElementRef,
   inject,
   NgZone,
-  ContentChild,
+  contentChild,
   TemplateRef
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpGridItem } from '../../models/grid-item.model';
 import {
   DEFAULT_GRID_BREAKPOINTS,
+  DEFAULT_GRID_DEVICES,
   GpGridBreakpoint,
   GpGridBreakpointsConfig,
-  GpGridCompactType
+  GpGridCompactType,
+  GpGridDeviceConfig,
+  GpGridDeviceMode,
+  GpGridResponsiveLayoutDocument,
+  GpGridWidgetOptionsMode
 } from '../../models/grid-config.model';
-import { GpGridChangeEvent } from '../../models/grid-events.model';
+import { GpGridChangeEvent, GpGridOptionsCloseEvent } from '../../models/grid-events.model';
 import { GpGridEngine } from '../../engine/grid-engine';
 import { GpGridHistory } from '../../engine/grid-history';
-import { GpBase, GpIcon, GpEmptyState, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
+import {
+  GpBase,
+  GpIcon,
+  GpEmptyState,
+  GpTranslationService,
+  GpBadgeSeverity,
+  GpLiveAnnouncerService,
+  GpCommandPaletteService,
+  GpThemeService
+} from '@generatedpixel/gp-ui';
+import { GpGridPersistenceAdapter } from '../../services/grid-persistence';
+import { GpGridItemRule, evaluateGridItemRules } from '../../services/grid-rule-evaluator';
+import { GpGridWidgetCatalogService } from '../../services/grid-widget-catalog.service';
 import { GpGridWidget } from '../gp-grid-widget/grid-widget';
 import { GpGridKpiWidget } from '../gp-grid-kpi-widget/grid-kpi-widget';
 import { GpGridChartWidget } from '../gp-grid-chart-widget/grid-chart-widget';
@@ -47,6 +64,7 @@ export interface DragState {
 
 export interface ResizeState {
   itemId: string;
+  axis: 'se' | 'e' | 's';
   startX: number;
   startY: number;
   startW: number;
@@ -58,9 +76,8 @@ export interface ResizeState {
 
 @Component({
   selector: 'gp-grid',
-  standalone: true,
   imports: [
-    CommonModule,
+    NgTemplateOutlet,
     GpGridWidget,
     GpGridKpiWidget,
     GpGridChartWidget,
@@ -85,6 +102,11 @@ export interface ResizeState {
 export class GpGrid extends GpBase {
   private elementRef = inject(ElementRef);
   private ngZone = inject(NgZone);
+  private liveAnnouncer = inject(GpLiveAnnouncerService, { optional: true });
+  private commandPalette = inject(GpCommandPaletteService, { optional: true });
+  private themeService = inject(GpThemeService, { optional: true });
+  private widgetCatalog = inject(GpGridWidgetCatalogService, { optional: true });
+  private unregisterCommands?: () => void;
 
   // --- SIGNALS (Inputs & Model) ---
   /**
@@ -148,6 +170,51 @@ export class GpGrid extends GpBase {
   public enableKeyboard = input<boolean>(true);
 
   /**
+   * How clicking a widget's options button behaves ('event' | 'modal').
+   */
+  public optionsMode = input<GpGridWidgetOptionsMode>('event');
+
+  /**
+   * Whether to show an interactive lock/unlock toggle button in widget headers.
+   */
+  public showLockButton = input<boolean>(false);
+
+  /**
+   * Automatically register contextual grid commands (Undo, Redo, Compact) in GpCommandPaletteService.
+   */
+  public registerCommands = input<boolean>(false);
+
+  /**
+   * Optional persistence adapter for auto-loading and auto-saving layout coordinates.
+   */
+  public persistence = input<GpGridPersistenceAdapter | undefined>(undefined);
+
+  /**
+   * Optional declarative dashboard rules applied dynamically to displayed items.
+   */
+  public itemRules = input<GpGridItemRule[]>([]);
+
+  /**
+   * Scale effective rowHeight and gap using GpThemeService.densityScale() when enabled.
+   */
+  public respectDensity = input<boolean>(false);
+
+  /**
+   * Active device mode: 'auto' uses ResizeObserver; 'desktop' | 'tablet' | 'mobile' locks to that authoring viewport.
+   */
+  public deviceMode = model<GpGridDeviceMode>('auto');
+
+  /**
+   * Device breakpoint definitions (columns, preview width, optional rowHeight/gap) for multi-device layouts.
+   */
+  public devicePresets = input<Record<string, GpGridDeviceConfig>>(DEFAULT_GRID_DEVICES);
+
+  /**
+   * Two-way bindable v3 multi-device responsive layout document for external storage & cross-device sync.
+   */
+  public responsiveLayouts = model<GpGridResponsiveLayoutDocument | null>(null);
+
+  /**
    * Localizable title text when grid is empty.
    */
   public emptyTitle = input<string>('');
@@ -170,12 +237,22 @@ export class GpGrid extends GpBase {
   /**
    * Custom empty state template.
    */
-  @ContentChild('emptyTemplate') public emptyTemplate?: TemplateRef<any>;
+  public emptyTemplate = contentChild<TemplateRef<any>>('emptyTemplate');
 
   /**
    * Custom widget content template.
    */
-  @ContentChild('widgetTemplate') public widgetTemplate?: TemplateRef<{ $implicit: GpGridItem }>;
+  public widgetTemplate = contentChild<TemplateRef<{ $implicit: GpGridItem }>>('widgetTemplate');
+
+  /**
+   * Custom widget options template rendered when optionsMode is 'modal'.
+   */
+  public widgetOptionsTemplate = contentChild<
+    TemplateRef<{
+      $implicit: GpGridItem;
+      close: () => void;
+    }>
+  >('widgetOptionsTemplate');
 
   // --- LOCALIZATION & ACCESSIBILITY COMPUTED PROPERTIES ---
   public effectiveEmptyTitle = computed(() => {
@@ -207,10 +284,13 @@ export class GpGrid extends GpBase {
   public itemResized = output<GpGridChangeEvent>();
   public itemRemoved = output<GpGridItem>();
   public itemOptionsClick = output<{ event: MouseEvent; item: GpGridItem }>();
+  public itemOptionsClose = output<GpGridOptionsCloseEvent>();
   public itemNavigate = output<{ routerLink: string | any[]; queryParams?: Record<string, any>; item: GpGridItem }>();
   public itemClick = output<{ data?: any; item: GpGridItem }>();
   public layoutChanged = output<GpGridItem[]>();
+  public layoutJsonChanged = output<string>();
   public breakpointChanged = output<{ breakpoint: GpGridBreakpoint; cols: number }>();
+  public deviceChanged = output<{ device: string; cols: number; customized: boolean }>();
 
   // --- INTERNAL REACTIVE STATE ---
   public containerWidth = signal<number>(1200);
@@ -219,6 +299,7 @@ export class GpGrid extends GpBase {
   public activeResize = signal<ResizeState | null>(null);
   public placeholderPos = signal<{ x: number; y: number; w: number; h: number; valid: boolean } | null>(null);
   public liveAnnouncement = signal<string>('');
+  public saveStatus = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   private readonly history = new GpGridHistory(50);
   public readonly canUndo = this.history.canUndo;
@@ -232,7 +313,39 @@ export class GpGrid extends GpBase {
   public isDragging = computed(() => this.activeDrag() !== null);
   public isResizing = computed(() => this.activeResize() !== null);
 
+  public isMultiDeviceMode = computed<boolean>(() => this.deviceMode() !== 'auto' || this.responsiveLayouts() !== null);
+
+  public activeDevice = computed<string>(() => {
+    const mode = this.deviceMode();
+    if (mode !== 'auto') {
+      return mode;
+    }
+    return GpGridEngine.resolveDeviceKey(this.containerWidth(), this.devicePresets());
+  });
+
+  public activeDeviceConfig = computed<GpGridDeviceConfig | undefined>(() => {
+    return this.devicePresets()[this.activeDevice()];
+  });
+
+  public activeDevicePreviewWidth = computed<number | null>(() => {
+    if (this.deviceMode() === 'auto') {
+      return null;
+    }
+    return this.activeDeviceConfig()?.previewWidth ?? null;
+  });
+
+  public isActiveDeviceCustomized = computed<boolean>(() => {
+    return this.responsiveLayouts()?.customized.includes(this.activeDevice()) ?? false;
+  });
+
   public activeBreakpointInfo = computed(() => {
+    if (this.isMultiDeviceMode()) {
+      const cfg = this.activeDeviceConfig();
+      return {
+        breakpoint: 'lg' as GpGridBreakpoint,
+        cols: Math.max(1, cfg?.cols ?? this.columns())
+      };
+    }
     if (!this.responsive()) {
       return { breakpoint: 'lg' as GpGridBreakpoint, cols: Math.max(1, this.columns()) };
     }
@@ -243,33 +356,66 @@ export class GpGrid extends GpBase {
 
   public effectiveColumns = computed<number>(() => this.activeBreakpointInfo().cols);
 
+  public effectiveRowHeight = computed(() => {
+    const base = this.isMultiDeviceMode() ? (this.activeDeviceConfig()?.rowHeight ?? this.rowHeight()) : this.rowHeight();
+    if (!this.respectDensity() || !this.themeService) {
+      return base;
+    }
+    return Math.round(base * this.themeService.densityScale());
+  });
+
+  public effectiveGap = computed(() => {
+    const base = this.isMultiDeviceMode() ? (this.activeDeviceConfig()?.gap ?? this.gap()) : this.gap();
+    if (!this.respectDensity() || !this.themeService) {
+      return base;
+    }
+    return Math.round(base * this.themeService.densityScale());
+  });
+
   public displayItems = computed(() => {
+    let list: GpGridItem[];
     if (this.previewItems()) {
-      return this.previewItems()!;
+      list = this.previewItems()!;
+    } else if (this.isMultiDeviceMode()) {
+      list = GpGridEngine.resolveDeviceItems(
+        this.responsiveLayouts(),
+        this.items(),
+        this.activeDevice(),
+        this.devicePresets(),
+        this.compactType()
+      ).filter((it) => !it['hidden']);
+    } else if (this.responsive()) {
+      list = GpGridEngine.reflowForColumns(this.items(), this.effectiveColumns(), this.compactType());
+    } else {
+      list = this.items();
     }
-    if (this.responsive()) {
-      return GpGridEngine.reflowForColumns(this.items(), this.effectiveColumns(), this.compactType());
-    }
-    return this.items();
+    const rules = this.itemRules();
+    return rules.length > 0 ? evaluateGridItemRules(list, rules) : list;
   });
 
   public columnWidth = computed(() => {
     const cols = Math.max(1, this.effectiveColumns());
-    const g = this.gap();
-    const width = this.containerWidth();
+    const g = this.effectiveGap();
+    const previewW = this.activeDevicePreviewWidth();
+    const width = previewW !== null ? Math.min(this.containerWidth(), previewW) : this.containerWidth();
     const available = Math.max(0, width - (cols - 1) * g);
     return available / cols;
   });
 
   public totalRows = computed(() => {
     const itemsList = this.displayItems();
-    return GpGridEngine.calculateRowCount(itemsList, this.minRows());
+    const baseRows = GpGridEngine.calculateRowCount(itemsList, this.minRows());
+    const ph = this.placeholderPos();
+    if (ph) {
+      return Math.max(baseRows, ph.y + ph.h);
+    }
+    return baseRows;
   });
 
   public gridPixelHeight = computed(() => {
     const rows = this.totalRows();
-    const rHeight = this.rowHeight();
-    const g = this.gap();
+    const rHeight = this.effectiveRowHeight();
+    const g = this.effectiveGap();
     return rows * rHeight + Math.max(0, rows - 1) * g;
   });
 
@@ -279,6 +425,25 @@ export class GpGrid extends GpBase {
 
   public gridGuideRows = computed(() => {
     return Array.from({ length: Math.max(this.totalRows(), this.minRows()) }, (_, i) => i);
+  });
+
+  public gridGuideCells = computed(() => {
+    const cols = Math.max(1, this.effectiveColumns());
+    const rows = Math.max(this.totalRows(), this.minRows());
+    return Array.from({ length: cols * rows }, (_, i) => i);
+  });
+
+  public gridLinesStyle = computed<Record<string, string>>(() => {
+    const cols = Math.max(1, this.effectiveColumns());
+    const rows = Math.max(this.totalRows(), this.minRows());
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
+    return {
+      gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+      gridTemplateRows: `repeat(${rows}, ${rowH}px)`,
+      gap: `${g}px`,
+      height: `${this.gridPixelHeight()}px`
+    };
   });
 
   public override onInit(): void {
@@ -300,6 +465,50 @@ export class GpGrid extends GpBase {
       });
       this.resizeObserver.observe(this.elementRef.nativeElement);
     }
+
+    const adapter = this.persistence();
+    if (adapter) {
+      const loaded = adapter.load();
+      if (loaded && typeof (loaded as Promise<string | null>).then === 'function') {
+        (loaded as Promise<string | null>).then((json) => {
+          if (json) {
+            this.applyLoadedJson(json);
+          }
+        });
+      } else if (typeof loaded === 'string' && loaded) {
+        this.applyLoadedJson(loaded);
+      }
+    }
+
+    if (this.registerCommands() && this.commandPalette) {
+      const prefix = `gp-grid-${this.id() || 'default'}`;
+      const cmds = [
+        {
+          id: `${prefix}-undo`,
+          title: 'Grid: Undo Layout Change',
+          icon: 'undo',
+          category: 'Grid',
+          shortcut: 'Ctrl+Z',
+          action: () => this.undo()
+        },
+        {
+          id: `${prefix}-redo`,
+          title: 'Grid: Redo Layout Change',
+          icon: 'redo',
+          category: 'Grid',
+          shortcut: 'Ctrl+Y',
+          action: () => this.redo()
+        },
+        {
+          id: `${prefix}-compact`,
+          title: 'Grid: Compact Layout Vertically',
+          icon: 'compress',
+          category: 'Grid',
+          action: () => this.compact()
+        }
+      ];
+      this.unregisterCommands = this.commandPalette.registerCommands(cmds);
+    }
   }
 
   public asBadgeSeverity(sev?: string): GpBadgeSeverity {
@@ -320,6 +529,9 @@ export class GpGrid extends GpBase {
   public override onDestroy(): void {
     this.resizeObserver?.disconnect();
     this.removeGlobalListeners();
+    this.setBodyCursor(null);
+    this.unregisterCommands?.();
+    this.unregisterCommands = undefined;
   }
 
   /**
@@ -327,8 +539,8 @@ export class GpGrid extends GpBase {
    */
   public getItemStyle(item: GpGridItem): Record<string, string> {
     const colW = this.columnWidth();
-    const rowH = this.rowHeight();
-    const g = this.gap();
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
 
     const isDraggingThis = this.activeDrag()?.itemId === item.id;
     const isResizingThis = this.activeResize()?.itemId === item.id;
@@ -379,8 +591,8 @@ export class GpGrid extends GpBase {
     }
 
     const colW = this.columnWidth();
-    const rowH = this.rowHeight();
-    const g = this.gap();
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
 
     const leftPx = ph.x * (colW + g);
     const topPx = ph.y * (rowH + g);
@@ -398,18 +610,26 @@ export class GpGrid extends GpBase {
   }
 
   // --- DRAG INTERACTION ---
+  private static readonly DRAG_THRESHOLD_PX = 5;
+
   public onWidgetPointerDown(event: PointerEvent, item: GpGridItem): void {
     if (this.readonly() || item.fixed || item.locked || item.draggable === false) {
       return;
     }
 
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+
     const target = event.target as HTMLElement;
 
-    // Check if clicked inside resize handle, close button, or options button
+    // Ignore clicks on interactive controls
     if (
       target.closest('.gp-grid-widget-resize-handle') ||
+      target.closest('.gp-grid-corner-resize-hitbox') ||
       target.closest('.gp-grid-widget-action-btn') ||
       target.closest('button') ||
+      target.closest('a') ||
       target.closest('input') ||
       target.closest('select') ||
       target.closest('textarea')
@@ -420,23 +640,25 @@ export class GpGrid extends GpBase {
     const isHeaderOrHandle =
       target.closest('.gp-grid-widget-drag-handle') ||
       target.closest('.gp-grid-drag-handle') ||
-      target.closest('.gp-grid-widget-header');
+      target.closest('.gp-grid-widget-header') ||
+      target.closest('.gp-grid-kpi-top') ||
+      target.closest('.gp-grid-chart-header') ||
+      target.closest('.gp-grid-table-header') ||
+      target.closest('.gp-grid-list-header') ||
+      target.closest('.gp-grid-progress-header');
 
     if (!isHeaderOrHandle) {
       return;
     }
 
-    event.preventDefault();
-    event.stopPropagation();
-
     const colW = this.columnWidth();
-    const rowH = this.rowHeight();
-    const g = this.gap();
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
 
     const startPixelX = item.x * (colW + g);
     const startPixelY = item.y * (rowH + g);
 
-    const dragState: DragState = {
+    const pendingDrag: DragState = {
       itemId: item.id,
       startX: event.clientX,
       startY: event.clientY,
@@ -449,21 +671,50 @@ export class GpGrid extends GpBase {
       originalItem: { ...item }
     };
 
-    this.activeDrag.set(dragState);
-    this.placeholderPos.set({ x: item.x, y: item.y, w: item.w, h: item.h, valid: true });
+    let dragStarted = false;
 
     this.ngZone.runOutsideAngular(() => {
-      const onPointerMove = (e: PointerEvent) => this.handleDragMove(e);
-      const onPointerUp = (e: PointerEvent) => this.handleDragEnd(e);
+      const onPointerMove = (e: PointerEvent) => {
+        if (!dragStarted) {
+          const dist = Math.hypot(e.clientX - pendingDrag.startX, e.clientY - pendingDrag.startY);
+          if (dist < GpGrid.DRAG_THRESHOLD_PX) {
+            return;
+          }
+          dragStarted = true;
+          this.setBodyCursor('grabbing');
+          this.ngZone.run(() => {
+            this.activeDrag.set(pendingDrag);
+            this.placeholderPos.set({ x: item.x, y: item.y, w: item.w, h: item.h, valid: true });
+          });
+        }
+        this.handleDragMove(e);
+      };
+
+      const onPointerUp = (e: PointerEvent) => {
+        if (!dragStarted) {
+          this.removeGlobalListeners();
+          return;
+        }
+        this.handleDragEnd(e);
+      };
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.cancelActiveInteraction('Drag cancelled.');
+        }
+      };
 
       window.addEventListener('pointermove', onPointerMove, { passive: false });
       window.addEventListener('pointerup', onPointerUp);
       window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('keydown', onKeyDown);
 
       this.cleanupListeners.push(() => {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('keydown', onKeyDown);
       });
     });
   }
@@ -476,6 +727,16 @@ export class GpGrid extends GpBase {
 
     e.preventDefault();
 
+    // Smooth viewport auto-scroll when dragging near top/bottom edges
+    if (typeof window !== 'undefined') {
+      const edgeThreshold = 48;
+      if (e.clientY < edgeThreshold) {
+        window.scrollBy(0, -12);
+      } else if (e.clientY > window.innerHeight - edgeThreshold) {
+        window.scrollBy(0, 12);
+      }
+    }
+
     const deltaX = e.clientX - drag.startX;
     const deltaY = e.clientY - drag.startY;
 
@@ -483,9 +744,9 @@ export class GpGrid extends GpBase {
     const currentPixelY = drag.startPixelY + deltaY;
 
     const colW = this.columnWidth();
-    const rowH = this.rowHeight();
-    const g = this.gap();
-    const cols = this.columns();
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
+    const cols = this.effectiveColumns();
 
     // Calculate tentative grid column & row
     let tentativeCol = Math.round(currentPixelX / (colW + g));
@@ -500,8 +761,10 @@ export class GpGrid extends GpBase {
       y: tentativeRow
     };
 
+    const currentLayout = this.getActiveDeviceWorkingItems();
+
     // Check collision with locked items
-    const isOverlappingLocked = GpGridEngine.overlapsLockedItem(candidate, this.items());
+    const isOverlappingLocked = GpGridEngine.overlapsLockedItem(candidate, currentLayout);
 
     this.ngZone.run(() => {
       this.activeDrag.set({
@@ -531,7 +794,7 @@ export class GpGrid extends GpBase {
         });
 
         // Realign non-locked items in live preview
-        const realigned = GpGridEngine.realignGrid(this.items(), candidate, cols, this.compactType());
+        const realigned = GpGridEngine.realignGrid(currentLayout, candidate, cols, this.compactType());
         this.previewItems.set(realigned);
       }
     });
@@ -540,6 +803,7 @@ export class GpGrid extends GpBase {
   private handleDragEnd(e: PointerEvent): void {
     const drag = this.activeDrag();
     this.removeGlobalListeners();
+    this.setBodyCursor(null);
 
     if (!drag) {
       return;
@@ -547,6 +811,7 @@ export class GpGrid extends GpBase {
 
     this.ngZone.run(() => {
       const ph = this.placeholderPos();
+      const currentLayout = this.getActiveDeviceWorkingItems();
       let updatedItems: GpGridItem[];
 
       if (ph && ph.valid) {
@@ -556,7 +821,7 @@ export class GpGrid extends GpBase {
           y: ph.y
         };
 
-        updatedItems = GpGridEngine.realignGrid(this.items(), finalItem, this.columns(), this.compactType());
+        updatedItems = GpGridEngine.realignGrid(currentLayout, finalItem, this.effectiveColumns(), this.compactType());
 
         const changeEvent: GpGridChangeEvent = {
           item: finalItem,
@@ -571,8 +836,13 @@ export class GpGrid extends GpBase {
           allItems: updatedItems
         };
 
-        this.history.push(this.items());
-        this.items.set(updatedItems);
+        this.history.push(currentLayout);
+        if (this.isMultiDeviceMode()) {
+          this.commitDeviceLayout(updatedItems);
+        } else {
+          this.items.set(updatedItems);
+        }
+        this.persistCurrentLayout();
         this.itemMoved.emit(changeEvent);
         this.layoutChanged.emit(updatedItems);
       } else {
@@ -587,7 +857,7 @@ export class GpGrid extends GpBase {
   }
 
   // --- RESIZE INTERACTION ---
-  public onResizePointerDown(event: PointerEvent, item: GpGridItem): void {
+  public onResizePointerDown(event: PointerEvent, item: GpGridItem, axis: 'se' | 'e' | 's' = 'se'): void {
     if (this.readonly() || item.fixed || item.locked || item.resizable === false) {
       return;
     }
@@ -597,6 +867,7 @@ export class GpGrid extends GpBase {
 
     const resizeState: ResizeState = {
       itemId: item.id,
+      axis,
       startX: event.clientX,
       startY: event.clientY,
       startW: item.w,
@@ -608,19 +879,28 @@ export class GpGrid extends GpBase {
 
     this.activeResize.set(resizeState);
     this.placeholderPos.set({ x: item.x, y: item.y, w: item.w, h: item.h, valid: true });
+    this.setBodyCursor(axis === 'e' ? 'e-resize' : axis === 's' ? 's-resize' : 'se-resize');
 
     this.ngZone.runOutsideAngular(() => {
       const onPointerMove = (e: PointerEvent) => this.handleResizeMove(e);
       const onPointerUp = (e: PointerEvent) => this.handleResizeEnd(e);
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.cancelActiveInteraction('Resize cancelled.');
+        }
+      };
 
       window.addEventListener('pointermove', onPointerMove, { passive: false });
       window.addEventListener('pointerup', onPointerUp);
       window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('keydown', onKeyDown);
 
       this.cleanupListeners.push(() => {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('keydown', onKeyDown);
       });
     });
   }
@@ -637,12 +917,12 @@ export class GpGrid extends GpBase {
     const deltaY = e.clientY - res.startY;
 
     const colW = this.columnWidth();
-    const rowH = this.rowHeight();
-    const g = this.gap();
-    const cols = this.columns();
+    const rowH = this.effectiveRowHeight();
+    const g = this.effectiveGap();
+    const cols = this.effectiveColumns();
 
-    const deltaCols = Math.round(deltaX / (colW + g));
-    const deltaRows = Math.round(deltaY / (rowH + g));
+    const deltaCols = res.axis === 's' ? 0 : Math.round(deltaX / (colW + g));
+    const deltaRows = res.axis === 'e' ? 0 : Math.round(deltaY / (rowH + g));
 
     const minW = Math.max(1, res.originalItem.minW ?? 1);
     const maxW = Math.min(cols - res.originalItem.x, res.originalItem.maxW ?? cols);
@@ -658,7 +938,8 @@ export class GpGrid extends GpBase {
       h: targetH
     };
 
-    const isOverlappingLocked = GpGridEngine.overlapsLockedItem(candidate, this.items());
+    const currentLayout = this.getActiveDeviceWorkingItems();
+    const isOverlappingLocked = GpGridEngine.overlapsLockedItem(candidate, currentLayout);
 
     this.ngZone.run(() => {
       this.activeResize.set({
@@ -684,7 +965,7 @@ export class GpGrid extends GpBase {
           valid: true
         });
 
-        const realigned = GpGridEngine.resolveResize(this.items(), candidate, cols);
+        const realigned = GpGridEngine.resolveResize(currentLayout, candidate, cols);
         this.previewItems.set(realigned);
       }
     });
@@ -693,6 +974,7 @@ export class GpGrid extends GpBase {
   private handleResizeEnd(e: PointerEvent): void {
     const res = this.activeResize();
     this.removeGlobalListeners();
+    this.setBodyCursor(null);
 
     if (!res) {
       return;
@@ -700,6 +982,7 @@ export class GpGrid extends GpBase {
 
     this.ngZone.run(() => {
       const ph = this.placeholderPos();
+      const currentLayout = this.getActiveDeviceWorkingItems();
       let updatedItems: GpGridItem[];
 
       if (ph && ph.valid) {
@@ -709,7 +992,7 @@ export class GpGrid extends GpBase {
           h: ph.h
         };
 
-        updatedItems = GpGridEngine.resolveResize(this.items(), finalItem, this.columns());
+        updatedItems = GpGridEngine.resolveResize(currentLayout, finalItem, this.effectiveColumns());
 
         const changeEvent: GpGridChangeEvent = {
           item: finalItem,
@@ -724,8 +1007,13 @@ export class GpGrid extends GpBase {
           allItems: updatedItems
         };
 
-        this.history.push(this.items());
-        this.items.set(updatedItems);
+        this.history.push(currentLayout);
+        if (this.isMultiDeviceMode()) {
+          this.commitDeviceLayout(updatedItems);
+        } else {
+          this.items.set(updatedItems);
+        }
+        this.persistCurrentLayout();
         this.itemResized.emit(changeEvent);
         this.layoutChanged.emit(updatedItems);
       } else {
@@ -738,6 +1026,243 @@ export class GpGrid extends GpBase {
     });
   }
 
+  private announce(message: string): void {
+    this.liveAnnouncement.set(message);
+    this.liveAnnouncer?.announce(message, 'polite');
+  }
+
+  private cancelActiveInteraction(announcement: string): void {
+    this.removeGlobalListeners();
+    this.setBodyCursor(null);
+    this.ngZone.run(() => {
+      this.previewItems.set(null);
+      this.activeDrag.set(null);
+      this.activeResize.set(null);
+      this.placeholderPos.set(null);
+      this.announce(announcement);
+    });
+  }
+
+  /**
+   * Switch the active authoring device viewport ('auto' | 'desktop' | 'tablet' | 'mobile').
+   */
+  public setDeviceMode(mode: GpGridDeviceMode): void {
+    if (mode !== 'auto' && !this.responsiveLayouts()) {
+      const seeded = GpGridEngine.createResponsiveDocument(this.items(), this.devicePresets(), 'desktop');
+      this.responsiveLayouts.set(seeded);
+    }
+    this.deviceMode.set(mode);
+    this.deviceChanged.emit({
+      device: this.activeDevice(),
+      cols: this.effectiveColumns(),
+      customized: this.isActiveDeviceCustomized()
+    });
+  }
+
+  /**
+   * Discard custom overrides for a device so it re-derives cleanly from the nearest larger device.
+   */
+  public resetDeviceLayout(device: string = this.activeDevice()): void {
+    const doc = this.responsiveLayouts();
+    if (!doc) {
+      return;
+    }
+    const nextDoc = GpGridEngine.resetDeviceLayout(doc, device);
+    this.responsiveLayouts.set(nextDoc);
+    this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+    this.persistCurrentLayout();
+  }
+
+  /**
+   * Copy and reflow one device's layout onto another device.
+   */
+  public copyDeviceLayout(fromDevice: string, toDevice: string): void {
+    const baseDoc =
+      this.responsiveLayouts() ?? GpGridEngine.createResponsiveDocument(this.items(), this.devicePresets(), 'desktop');
+    const nextDoc = GpGridEngine.copyDeviceLayout(
+      baseDoc,
+      fromDevice,
+      toDevice,
+      this.items(),
+      this.devicePresets(),
+      this.compactType()
+    );
+    this.responsiveLayouts.set(nextDoc);
+    this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+    this.persistCurrentLayout();
+  }
+
+  /**
+   * Toggle whether a widget is hidden specifically on the active (or specified) device.
+   */
+  public toggleWidgetVisibilityOnDevice(itemId: string, device: string = this.activeDevice()): void {
+    const baseDoc =
+      this.responsiveLayouts() ?? GpGridEngine.createResponsiveDocument(this.items(), this.devicePresets(), 'desktop');
+    const nextDoc = GpGridEngine.toggleItemVisibilityOnDevice(
+      baseDoc,
+      itemId,
+      device,
+      this.items(),
+      this.devicePresets(),
+      this.compactType()
+    );
+    this.responsiveLayouts.set(nextDoc);
+    this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+    this.persistCurrentLayout();
+  }
+
+  /**
+   * Returns true if the given widget is hidden on the active (or specified) device.
+   */
+  public isWidgetHiddenOnDevice(itemId: string, device: string = this.activeDevice()): boolean {
+    const doc = this.responsiveLayouts();
+    if (!doc) {
+      return false;
+    }
+    const placements = doc.layouts[device];
+    return !!placements?.find((p) => p.id === itemId)?.hidden;
+  }
+
+  /**
+   * Build and return the current v3 multi-device responsive layout document.
+   */
+  public exportResponsiveDocument(): GpGridResponsiveLayoutDocument {
+    return (
+      this.responsiveLayouts() ??
+      GpGridEngine.createResponsiveDocument(this.items(), this.devicePresets(), this.activeDevice())
+    );
+  }
+
+  /**
+   * Export the multi-device responsive layout document as a JSON string for external storage.
+   */
+  public exportResponsiveLayout(pretty = false): string {
+    return GpGridEngine.serializeResponsiveLayout(this.exportResponsiveDocument(), pretty);
+  }
+
+  /**
+   * Import a v3 multi-device layout JSON string or object (auto-upgrades v2 single layouts).
+   */
+  public importResponsiveLayout(input: string | GpGridResponsiveLayoutDocument): boolean {
+    const parsed = GpGridEngine.parseResponsiveLayout(input, this.devicePresets());
+    if (!parsed) {
+      return false;
+    }
+    this.responsiveLayouts.set(parsed);
+    const activeItems = GpGridEngine.resolveDeviceItems(
+      parsed,
+      this.items(),
+      this.activeDevice(),
+      this.devicePresets(),
+      this.compactType()
+    );
+    this.items.set(activeItems);
+    this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(parsed));
+    this.layoutChanged.emit(activeItems);
+    return true;
+  }
+
+  private getActiveDeviceWorkingItems(): GpGridItem[] {
+    if (!this.isMultiDeviceMode()) {
+      return this.items();
+    }
+    return GpGridEngine.resolveDeviceItems(
+      this.responsiveLayouts(),
+      this.items(),
+      this.activeDevice(),
+      this.devicePresets(),
+      this.compactType()
+    ).filter((it) => !it['hidden']);
+  }
+
+  private commitDeviceLayout(updatedVisibleItems: GpGridItem[]): void {
+    const device = this.activeDevice();
+    const baseDoc =
+      this.responsiveLayouts() ?? GpGridEngine.createResponsiveDocument(this.items(), this.devicePresets(), 'desktop');
+
+    // Preserve any hidden items for this device while updating visible items
+    const existingPlacements = baseDoc.layouts[device] ?? [];
+    const hiddenItems = this.items()
+      .filter((it) => existingPlacements.some((p) => p.id === it.id && p.hidden))
+      .map((it) => ({ ...it, hidden: true }));
+
+    const mergedForDevice = [...updatedVisibleItems, ...hiddenItems];
+    const nextDoc = GpGridEngine.updateDeviceLayout(baseDoc, device, mergedForDevice, this.devicePresets());
+    this.responsiveLayouts.set(nextDoc);
+
+    // Keep canonical `items` coordinates synced when editing the primary/desktop device
+    if (device === 'desktop') {
+      this.items.set(mergedForDevice);
+    }
+
+    this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+  }
+
+  private commitLayout(updatedItems: GpGridItem[]): void {
+    if (this.isMultiDeviceMode()) {
+      this.commitDeviceLayout(updatedItems);
+    } else {
+      this.items.set(updatedItems);
+    }
+    this.persistCurrentLayout();
+  }
+
+  private applyLoadedJson(json: string): void {
+    try {
+      const raw = JSON.parse(json);
+      if (raw && typeof raw === 'object' && raw.version === 3) {
+        const parsed = GpGridEngine.parseResponsiveLayout(raw, this.devicePresets());
+        if (parsed) {
+          this.responsiveLayouts.set(parsed);
+          if (this.items().length > 0) {
+            const resolved = GpGridEngine.resolveDeviceItems(
+              parsed,
+              this.items(),
+              this.activeDevice(),
+              this.devicePresets(),
+              this.compactType()
+            );
+            this.items.set(resolved);
+          }
+          return;
+        }
+      }
+    } catch {
+      // Fall through to v2/v1 single-device restore
+    }
+    if (this.items().length > 0) {
+      const restored = GpGridEngine.applySerializedLayout(this.items(), json);
+      this.items.set(restored);
+    }
+  }
+
+  private persistCurrentLayout(): void {
+    const adapter = this.persistence();
+    const payload = this.isMultiDeviceMode() ? this.exportResponsiveLayout() : this.exportLayout();
+    if (!adapter) {
+      return;
+    }
+    this.saveStatus.set('saving');
+    try {
+      const res = adapter.save(payload);
+      if (res && typeof (res as Promise<void>).then === 'function') {
+        (res as Promise<void>)
+          .then(() => this.saveStatus.set('saved'))
+          .catch(() => this.saveStatus.set('error'));
+      } else {
+        this.saveStatus.set('saved');
+      }
+    } catch {
+      this.saveStatus.set('error');
+    }
+  }
+
+  private setBodyCursor(cursor: string | null): void {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.style.cursor = cursor ?? '';
+    }
+  }
+
   // --- ITEM ACTIONS ---
   public onWidgetClose(item: GpGridItem): void {
     if (this.readonly()) {
@@ -747,6 +1272,13 @@ export class GpGrid extends GpBase {
     const remaining = this.items().filter((i) => i.id !== item.id);
     this.history.push(this.items());
     this.items.set(remaining);
+    const doc = this.responsiveLayouts();
+    if (doc) {
+      const nextDoc = GpGridEngine.syncRemovedItemInDocument(doc, item.id);
+      this.responsiveLayouts.set(nextDoc);
+      this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+    }
+    this.persistCurrentLayout();
     this.itemRemoved.emit(item);
     this.layoutChanged.emit(remaining);
   }
@@ -756,10 +1288,19 @@ export class GpGrid extends GpBase {
     this.itemOptionsClick.emit({ event: event.event, item: it });
   }
 
+  public onWidgetOptionsClose(event: GpGridOptionsCloseEvent, fallbackItem: GpGridItem): void {
+    this.itemOptionsClose.emit({
+      ...event,
+      item: event.item || fallbackItem
+    });
+  }
+
   public onWidgetLockToggle(event: { item?: GpGridItem; locked: boolean }, fallbackItem: GpGridItem): void {
     const targetItem = event.item || fallbackItem;
-    const updated = this.items().map((it) => (it.id === targetItem.id ? { ...it, locked: event.locked } : it));
-    this.items.set(updated);
+    const current = this.getActiveDeviceWorkingItems();
+    const updated = current.map((it) => (it.id === targetItem.id ? { ...it, locked: event.locked } : it));
+    this.history.push(current);
+    this.commitLayout(updated);
     this.layoutChanged.emit(updated);
   }
 
@@ -767,44 +1308,74 @@ export class GpGrid extends GpBase {
    * Helper method to programmatically add a new widget at the next available position.
    */
   public addWidget(widgetPartial: Partial<GpGridItem> & { id: string }, w = 4, h = 2): GpGridItem {
-    const pos = GpGridEngine.findAvailablePosition(
-      this.items(),
-      widgetPartial.w || w,
-      widgetPartial.h || h,
-      this.columns()
-    );
+    const cols = this.effectiveColumns();
+    const clampedW = Math.max(1, Math.min(cols, widgetPartial.w || w));
+    const working = this.getActiveDeviceWorkingItems();
+    const pos = GpGridEngine.findAvailablePosition(working, clampedW, widgetPartial.h || h, cols);
 
     const newItem: GpGridItem = {
       x: pos.x,
       y: pos.y,
-      w: widgetPartial.w || w,
       h: widgetPartial.h || h,
       draggable: true,
       resizable: true,
       closeable: true,
       fixed: false,
       locked: false,
-      ...widgetPartial
+      ...widgetPartial,
+      w: clampedW
     };
 
     const nextList = [...this.items(), newItem];
     this.history.push(this.items());
     this.items.set(nextList);
+    const doc = this.responsiveLayouts();
+    if (doc) {
+      const nextDoc = GpGridEngine.syncAddedItemInDocument(doc, newItem, this.activeDevice(), this.devicePresets());
+      this.responsiveLayouts.set(nextDoc);
+      this.layoutJsonChanged.emit(GpGridEngine.serializeResponsiveLayout(nextDoc));
+    }
+    this.persistCurrentLayout();
     this.layoutChanged.emit(nextList);
     return newItem;
+  }
+
+  /**
+   * Instantiates and adds a widget registered in `GpGridWidgetCatalogService` by type.
+   */
+  public addWidgetFromCatalog(type: string, overrides?: Partial<GpGridItem>): GpGridItem | null {
+    const entry = this.widgetCatalog?.get(type);
+    if (!entry) {
+      return null;
+    }
+    const id = overrides?.id || `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const defaults = entry.createItem(id);
+    return this.addWidget(
+      {
+        title: entry.label,
+        minW: entry.minW,
+        minH: entry.minH,
+        ...defaults,
+        ...overrides,
+        id
+      },
+      entry.defaultW,
+      entry.defaultH
+    );
   }
 
   /**
    * Undo the most recent layout mutation.
    */
   public undo(): boolean {
-    const previous = this.history.undo(this.items());
+    const current = this.getActiveDeviceWorkingItems();
+    const previous = this.history.undo(current);
     if (!previous) {
       return false;
     }
-    this.items.set(previous);
+    this.commitLayout(previous);
     this.layoutChanged.emit(previous);
-    this.liveAnnouncement.set('Layout change undone.');
+    this.announce('Layout change undone.');
     return true;
   }
 
@@ -812,13 +1383,14 @@ export class GpGrid extends GpBase {
    * Redo the most recently undone layout mutation.
    */
   public redo(): boolean {
-    const next = this.history.redo(this.items());
+    const current = this.getActiveDeviceWorkingItems();
+    const next = this.history.redo(current);
     if (!next) {
       return false;
     }
-    this.items.set(next);
+    this.commitLayout(next);
     this.layoutChanged.emit(next);
-    this.liveAnnouncement.set('Layout change redone.');
+    this.announce('Layout change redone.');
     return true;
   }
 
@@ -901,12 +1473,13 @@ export class GpGrid extends GpBase {
         return;
       }
       const resized: GpGridItem = { ...item, w: targetW, h: targetH };
-      if (GpGridEngine.overlapsLockedItem(resized, this.items())) {
+      const currentLayout = this.getActiveDeviceWorkingItems();
+      if (GpGridEngine.overlapsLockedItem(resized, currentLayout)) {
         return;
       }
-      const updated = GpGridEngine.resolveResize(this.items(), resized, cols);
-      this.history.push(this.items());
-      this.items.set(updated);
+      const updated = GpGridEngine.resolveResize(currentLayout, resized, cols);
+      this.history.push(currentLayout);
+      this.commitLayout(updated);
       this.itemResized.emit({
         item: resized,
         oldX: item.x,
@@ -920,7 +1493,7 @@ export class GpGrid extends GpBase {
         allItems: updated
       });
       this.layoutChanged.emit(updated);
-      this.liveAnnouncement.set(`Resized ${item.title || item.id} to ${resized.w} by ${resized.h}.`);
+      this.announce(`Resized ${item.title || item.id} to ${resized.w} by ${resized.h}.`);
     } else {
       if (item.draggable === false) {
         return;
@@ -931,12 +1504,13 @@ export class GpGrid extends GpBase {
         return;
       }
       const moved: GpGridItem = { ...item, x: targetX, y: targetY };
-      if (GpGridEngine.overlapsLockedItem(moved, this.items())) {
+      const currentLayout = this.getActiveDeviceWorkingItems();
+      if (GpGridEngine.overlapsLockedItem(moved, currentLayout)) {
         return;
       }
-      const updated = GpGridEngine.realignGrid(this.items(), moved, cols, this.compactType());
-      this.history.push(this.items());
-      this.items.set(updated);
+      const updated = GpGridEngine.realignGrid(currentLayout, moved, cols, this.compactType());
+      this.history.push(currentLayout);
+      this.commitLayout(updated);
       this.itemMoved.emit({
         item: moved,
         oldX: item.x,
@@ -950,7 +1524,7 @@ export class GpGrid extends GpBase {
         allItems: updated
       });
       this.layoutChanged.emit(updated);
-      this.liveAnnouncement.set(`Moved ${item.title || item.id} to column ${moved.x + 1}, row ${moved.y + 1}.`);
+      this.announce(`Moved ${item.title || item.id} to column ${moved.x + 1}, row ${moved.y + 1}.`);
     }
   }
 
@@ -968,13 +1542,14 @@ export class GpGrid extends GpBase {
    * Compact the grid layout immediately.
    */
   public compact(): void {
-    const current = this.items();
+    const current = this.getActiveDeviceWorkingItems();
     const compacted = GpGridEngine.compactGrid(
       current.map((i) => ({ ...i })),
       undefined,
-      this.columns()
+      this.effectiveColumns()
     );
-    this.items.set(compacted);
+    this.history.push(current);
+    this.commitLayout(compacted);
     this.layoutChanged.emit(compacted);
   }
 

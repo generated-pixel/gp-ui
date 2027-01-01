@@ -4,7 +4,6 @@ import { GpTree, GpOrgChart, GpTreeNode } from 'gp-ui';
 
 @Component({
   selector: 'app-tree-demo',
-  standalone: true,
   imports: [GpTree, GpOrgChart],
   templateUrl: './tree-demo.html',
   styleUrl: './tree-demo.scss'

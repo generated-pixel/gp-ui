@@ -19,7 +19,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-overlay-demo',
-  standalone: true,
   imports: [
     GpButton,
     GpDialog,

@@ -22,8 +22,10 @@
       "@generatedpixel/gp-ui/*": ["packages/gp-ui/src/*"],
       "gp-ui-theme": ["packages/gp-ui-theme/src/index.ts"],
       "gp-ui-theme/*": ["packages/gp-ui-theme/*"],
-      "gp-ui-icons": ["packages/gp-ui-icons/src/public-api.ts"],
+      "gp-ui-icons": ["packages/gp-ui-icons/src/public-api.ts", "dist/packages/gp-ui-icons"],
       "gp-ui-icons/*": ["packages/gp-ui-icons/src/*"],
+      "@generatedpixel/gp-ui-icons": ["packages/gp-ui-icons/src/public-api.ts", "dist/packages/gp-ui-icons"],
+      "@generatedpixel/gp-ui-icons/*": ["packages/gp-ui-icons/src/*"],
       "@generatedpixel/gp-css": ["packages/gp-css/src/index.ts"],
       "@generatedpixel/gp-css/*": ["packages/gp-css/src/*"],
       "gp-css": ["packages/gp-css/src/index.ts"],
@@ -34,7 +36,10 @@
       "gp-rules": ["packages/gp-rules/src/public-api.ts"],
       "gp-rules/*": ["packages/gp-rules/src/*"],
       "@generatedpixel/gp-rules": ["packages/gp-rules/src/public-api.ts"],
-      "@generatedpixel/gp-rules/*": ["packages/gp-rules/src/*"]
+      "@generatedpixel/gp-rules/core": ["packages/gp-rules/src/core.ts"],
+      "@generatedpixel/gp-rules/*": ["packages/gp-rules/src/*"],
+      "@generatedpixel/gp-analytics": ["packages/gp-analytics/src/public-api.ts"],
+      "@generatedpixel/gp-analytics/*": ["packages/gp-analytics/src/*"]
     },
     "strict": true,
     "noImplicitOverride": true,

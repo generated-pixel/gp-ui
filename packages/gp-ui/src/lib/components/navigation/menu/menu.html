@@ -26,7 +26,10 @@
         [attr.href]="item.url || null"
         [attr.target]="item.target || null"
         role="menuitem"
+        [attr.tabindex]="item.disabled ? -1 : 0"
         [attr.aria-disabled]="item.disabled || null"
+        (keydown.enter)="onItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); onItemClick(item, $event)"
         class="gp-menu__item-link gp-menu-item-link"
       >
         @if (item.icon) {

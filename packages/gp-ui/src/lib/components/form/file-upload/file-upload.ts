@@ -15,7 +15,6 @@ export interface GpFileItem {
 
 @Component({
   selector: 'gp-file-upload',
-  standalone: true,
   imports: [GpIcon, GpButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

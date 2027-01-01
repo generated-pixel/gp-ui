@@ -3,7 +3,6 @@ import { GpAnnouncementBar } from './announcement-bar';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpAnnouncementBar],
   template: `
     <gp-announcement-bar

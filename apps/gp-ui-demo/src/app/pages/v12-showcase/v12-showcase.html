@@ -45,7 +45,9 @@
               </gp-stack>
 
               <gp-stack direction="horizontal" gap="xs" align="center" [wrap]="true">
-                <span class="v12-label">New Presets:</span>
+                <span class="v12-label">Presets:</span>
+                <gp-button label="Pride (LGBTQ+)" variant="outlined" size="sm" (onClickEvent)="applyPreset('pride')" />
+                <gp-button label="Prism (GP)" variant="outlined" size="sm" (onClickEvent)="applyPreset('prism')" />
                 <gp-button label="Obsidian" variant="outlined" size="sm" (onClickEvent)="applyPreset('obsidian')" />
                 <gp-button label="Slate" variant="outlined" size="sm" (onClickEvent)="applyPreset('slate')" />
                 <gp-button label="Warm Sand" variant="outlined" size="sm" (onClickEvent)="applyPreset('sand')" />

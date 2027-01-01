@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, HostListener, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ViewEncapsulation, signal } from '@angular/core';
 
 import { RouterModule } from '@angular/router';
 import { GpIcon } from '../../../icons/icon';
@@ -12,24 +12,25 @@ export interface GpMenubarItem extends GpMenuItem {
 
 @Component({
   selector: 'gp-menubar',
-  standalone: true,
   imports: [RouterModule, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './menubar.html',
-  styleUrl: './menubar.scss'
+  styleUrl: './menubar.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
 })
 export class GpMenubar extends GpMenuBase<GpMenubarItem> {
   public activeSubItem = signal<GpMenubarItem | null>(null);
 
-  @HostListener('document:click', ['$event'])
   override onDocumentClick(event: MouseEvent): void {
     if (this.menuHostEl?.nativeElement && !this.menuHostEl.nativeElement.contains(event.target)) {
       this.close();
     }
   }
 
-  @HostListener('document:keydown.escape')
   override onEscape(): void {
     this.close();
   }
@@ -49,7 +50,7 @@ export class GpMenubar extends GpMenuBase<GpMenubarItem> {
     }
   }
 
-  public onRootItemClick(item: GpMenubarItem, event: MouseEvent): void {
+  public onRootItemClick(item: GpMenubarItem, event: Event): void {
     if (item.disabled) {
       return;
     }
@@ -63,8 +64,8 @@ export class GpMenubar extends GpMenuBase<GpMenubarItem> {
     }
   }
 
-  public onItemClick(item: GpMenuItem, event: MouseEvent): void {
-    this.handleMenuItemClick(item as GpMenubarItem, event);
+  public onItemClick(item: GpMenuItem, event: Event): void {
+    this.handleMenuItemClick(item as GpMenubarItem, event as MouseEvent);
     this.close();
   }
 

@@ -17,13 +17,22 @@
       [class.gp-menu-item-disabled]="item.disabled"
       [class.gp-menu-item-active]="activeSubItem() === item"
       (mouseenter)="item.items && item.items.length ? activeSubItem.set(item) : activeSubItem.set(null)"
-      role="menuitem"
-      (click)="onItemClick(item, $event)"
+      role="none"
     >
       <a
         [routerLink]="item.routerLink"
         [attr.href]="item.url || null"
         [attr.target]="item.target || null"
+        role="menuitem"
+        [attr.tabindex]="item.disabled ? -1 : 0"
+        [attr.aria-disabled]="item.disabled || null"
+        [attr.aria-haspopup]="item.items && item.items.length > 0 ? 'menu' : null"
+        [attr.aria-expanded]="item.items && item.items.length > 0 ? activeSubItem() === item : null"
+        (click)="onItemClick(item, $event)"
+        (keydown.enter)="item.items?.length ? activeSubItem.set(item) : onItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); item.items?.length ? activeSubItem.set(item) : onItemClick(item, $event)"
+        (keydown.arrowright)="item.items?.length ? activeSubItem.set(item) : null"
+        (keydown.arrowleft)="activeSubItem.set(null)"
         class="gp-menu-item-link"
       >
         @if (item.icon) {
@@ -46,13 +55,19 @@
           <li
             class="gp-menu-item"
             [class.gp-menu-item-disabled]="sub.disabled"
-            role="menuitem"
-            (click)="onItemClick(sub, $event)"
+            role="none"
           >
             <a
               [routerLink]="sub.routerLink"
               [attr.href]="sub.url || null"
               [attr.target]="sub.target || null"
+              role="menuitem"
+              [attr.tabindex]="sub.disabled ? -1 : 0"
+              [attr.aria-disabled]="sub.disabled || null"
+              (click)="onItemClick(sub, $event)"
+              (keydown.enter)="onItemClick(sub, $event)"
+              (keydown.space)="$event.preventDefault(); onItemClick(sub, $event)"
+              (keydown.arrowleft)="activeSubItem.set(null)"
               class="gp-menu-item-link"
             >
               @if (sub.icon) {

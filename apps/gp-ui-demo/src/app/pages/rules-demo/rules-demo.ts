@@ -1,5 +1,5 @@
 import { Component, OnInit, signal, inject, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DecimalPipe, JsonPipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   GpInputText,
@@ -19,6 +19,8 @@ import {
   GpRuleEngineService,
   GpRuleSimulator,
   GpRuleValidator,
+  GpUiRuleActionsService,
+  createGpRuleValidator,
   GpBusinessRule,
   GpRuleSimulationResult,
   GP_COUPON_RULE,
@@ -35,9 +37,8 @@ import { DocCode } from '../../shared/doc-code';
 
 @Component({
   selector: 'app-rules-demo',
-  standalone: true,
   imports: [
-    CommonModule,
+    DecimalPipe, JsonPipe, UpperCasePipe,
     FormsModule,
     GpInputText,
     GpInputNumber,
@@ -59,6 +60,31 @@ import { DocCode } from '../../shared/doc-code';
 export class RulesDemo implements OnInit {
   private toastService = inject(GpToastService);
   private engine = inject(GpRuleEngineService);
+  private ruleActions = inject(GpUiRuleActionsService);
+
+  public bridgeDiscount = signal<number>(25);
+  public bridgeDiscountError = signal<string | null>(null);
+  private readonly discountCapValidator = createGpRuleValidator<number>({
+    id: 'discount-cap',
+    message: 'Business rule violation: Discount cannot exceed 50%.',
+    invalidWhen: { field: 'value', operator: 'gt', value: 50 }
+  });
+
+  public onBridgeDiscountChange(val: number | null): void {
+    const num = Number(val ?? 0);
+    this.bridgeDiscount.set(num);
+    const err = this.discountCapValidator(num, {} as any);
+    const msg = err && typeof err === 'object' && 'message' in err ? err.message : null;
+    this.bridgeDiscountError.set(msg);
+  }
+
+  public triggerRuleBridgeToast(): void {
+    this.ruleActions.showToast({
+      severity: this.bridgeDiscountError() ? 'error' : 'success',
+      summary: this.bridgeDiscountError() ? 'Rule Validation Blocked' : 'Rule Action Executed',
+      detail: this.bridgeDiscountError() || `Approved ${this.bridgeDiscount()}% discount via GpUiRuleActionsService.`
+    });
+  }
 
   public readonly version = GP_UI_VERSION;
   public activeTab = signal<'demo' | 'simulator' | 'api' | 'recipes'>('demo');

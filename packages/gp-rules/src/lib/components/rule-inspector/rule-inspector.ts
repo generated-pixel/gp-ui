@@ -8,7 +8,7 @@ import {
   signal,
   computed
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GpButton, GpBadge, GpIcon } from '@generatedpixel/gp-ui';
 import { GpRuleEngineService } from '../../engine/rule-engine.service';
@@ -16,8 +16,7 @@ import { GpRuleExecutionLog } from '../../types/context.types';
 
 @Component({
   selector: 'gp-rule-inspector',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpButton, GpBadge, GpIcon],
+  imports: [DatePipe, JsonPipe, FormsModule, GpButton, GpBadge, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './rule-inspector.html',

@@ -1,1 +1,4 @@
-export type GpInsetLabelSize = 'sm' | 'md' | 'lg';
+import { GpLabelSize, GpLabelSeverity } from '../label/label.interface';
+
+export type GpInsetLabelSize = GpLabelSize;
+export type GpInsetLabelSeverity = GpLabelSeverity;

@@ -12,7 +12,6 @@ export interface GpMeterItem {
 
 @Component({
   selector: 'gp-meter-group',
-  standalone: true,
   imports: [GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

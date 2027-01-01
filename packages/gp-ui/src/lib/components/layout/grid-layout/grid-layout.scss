@@ -1,79 +1,81 @@
-.gp-row {
-  display: grid;
-  grid-template-columns: repeat(var(--gp-grid-cols, 12), minmax(0, 1fr));
-  gap: var(--gp-grid-gap, 1rem);
-  row-gap: var(--gp-grid-row-gap, var(--gp-grid-gap, 1rem));
-  column-gap: var(--gp-grid-col-gap, var(--gp-grid-gap, 1rem));
-  width: 100%;
-  box-sizing: border-box;
-
-  > .gp-col {
-    min-width: 0;
-    grid-column: var(--gp-col-span, span 12 / span 12);
-    grid-column-start: var(--gp-col-start, auto);
-    grid-row: var(--gp-col-row-span, auto);
+@layer gp.components {
+  .gp-row {
+    display: grid;
+    grid-template-columns: repeat(var(--gp-grid-cols, 12), minmax(0, 1fr));
+    gap: var(--gp-grid-gap, 1rem);
+    row-gap: var(--gp-grid-row-gap, var(--gp-grid-gap, 1rem));
+    column-gap: var(--gp-grid-col-gap, var(--gp-grid-gap, 1rem));
+    width: 100%;
     box-sizing: border-box;
-  }
-}
 
-/* Viewport-responsive breakpoints (default) */
-@media (min-width: 640px) {
-  .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-sm {
-    grid-column: var(--gp-col-span-sm);
+    > .gp-col {
+      min-width: 0;
+      grid-column: var(--gp-col-span, span 12 / span 12);
+      grid-column-start: var(--gp-col-start, auto);
+      grid-row: var(--gp-col-row-span, auto);
+      box-sizing: border-box;
+    }
   }
-}
 
-@media (min-width: 768px) {
-  .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-md {
-    grid-column: var(--gp-col-span-md);
+  /* Viewport-responsive breakpoints (default) */
+  @media (min-width: 640px) {
+    .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-sm {
+      grid-column: var(--gp-col-span-sm);
+    }
   }
-}
 
-@media (min-width: 1024px) {
-  .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-lg {
-    grid-column: var(--gp-col-span-lg);
+  @media (min-width: 768px) {
+    .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-md {
+      grid-column: var(--gp-col-span-md);
+    }
   }
-}
 
-@media (min-width: 1280px) {
-  .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-xl {
-    grid-column: var(--gp-col-span-xl);
+  @media (min-width: 1024px) {
+    .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-lg {
+      grid-column: var(--gp-col-span-lg);
+    }
   }
-}
 
-@media (min-width: 1536px) {
-  .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-2xl {
-    grid-column: var(--gp-col-span-2xl);
+  @media (min-width: 1280px) {
+    .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-xl {
+      grid-column: var(--gp-col-span-xl);
+    }
   }
-}
 
-/* Container-query responsive breakpoints (when inside <gp-container> with [containerResponsive]="true") */
-@container gp-layout (min-width: 560px) {
-  .gp-row.gp-row--cq > .gp-col.gp-col--has-sm {
-    grid-column: var(--gp-col-span-sm);
+  @media (min-width: 1536px) {
+    .gp-row:not(.gp-row--cq) > .gp-col.gp-col--has-2xl {
+      grid-column: var(--gp-col-span-2xl);
+    }
   }
-}
 
-@container gp-layout (min-width: 720px) {
-  .gp-row.gp-row--cq > .gp-col.gp-col--has-md {
-    grid-column: var(--gp-col-span-md);
+  /* Container-query responsive breakpoints (when inside <gp-container> with [containerResponsive]="true") */
+  @container gp-layout (min-width: 560px) {
+    .gp-row.gp-row--cq > .gp-col.gp-col--has-sm {
+      grid-column: var(--gp-col-span-sm);
+    }
   }
-}
 
-@container gp-layout (min-width: 960px) {
-  .gp-row.gp-row--cq > .gp-col.gp-col--has-lg {
-    grid-column: var(--gp-col-span-lg);
+  @container gp-layout (min-width: 720px) {
+    .gp-row.gp-row--cq > .gp-col.gp-col--has-md {
+      grid-column: var(--gp-col-span-md);
+    }
   }
-}
 
-@container gp-layout (min-width: 1200px) {
-  .gp-row.gp-row--cq > .gp-col.gp-col--has-xl {
-    grid-column: var(--gp-col-span-xl);
+  @container gp-layout (min-width: 960px) {
+    .gp-row.gp-row--cq > .gp-col.gp-col--has-lg {
+      grid-column: var(--gp-col-span-lg);
+    }
   }
-}
 
-@container gp-layout (min-width: 1440px) {
-  .gp-row.gp-row--cq > .gp-col.gp-col--has-2xl {
-    grid-column: var(--gp-col-span-2xl);
+  @container gp-layout (min-width: 1200px) {
+    .gp-row.gp-row--cq > .gp-col.gp-col--has-xl {
+      grid-column: var(--gp-col-span-xl);
+    }
+  }
+
+  @container gp-layout (min-width: 1440px) {
+    .gp-row.gp-row--cq > .gp-col.gp-col--has-2xl {
+      grid-column: var(--gp-col-span-2xl);
+    }
   }
 }

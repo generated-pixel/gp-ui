@@ -7,10 +7,8 @@ import {
   ViewEncapsulation,
   forwardRef,
   computed,
-  ElementRef,
-  HostListener
+  ElementRef, inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { GpIcon } from '../../../icons/icon';
 import { UniqueId } from '../../../utils/unique-id';
@@ -26,8 +24,7 @@ export interface CalendarDay {
 
 @Component({
   selector: 'gp-date-picker',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpIcon, GpAppendToDirective],
+  imports: [FormsModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -38,7 +35,11 @@ export interface CalendarDay {
     }
   ],
   templateUrl: './date-picker.html',
-  styleUrl: './date-picker.scss'
+  styleUrl: './date-picker.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpDatePicker extends GpDateBase implements ControlValueAccessor {
   public showButtonBar = input<boolean>(true);
@@ -46,14 +47,22 @@ export class GpDatePicker extends GpDateBase implements ControlValueAccessor {
   public onSelect = output<Date>();
   public onChange = output<{ value: Date | null }>();
 
-  constructor(public hostElRef: ElementRef) {
+  public hostElRef = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_datepicker_'));
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.inline() && !this.hostElRef.nativeElement.contains(event.target)) {
+      this.closeOverlay();
+    }
+  }
+
+  protected onEscape(event: Event): void {
+    if (!this.inline() && this.overlayVisible()) {
+      event.preventDefault();
       this.closeOverlay();
     }
   }

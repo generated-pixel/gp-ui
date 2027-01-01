@@ -13,20 +13,21 @@
       <span class="section-badge">Rule Details</span>
       <div class="field-row">
         <div class="form-group flex-2">
-          <label>Rule Name</label>
+          <label [attr.for]="idPrefix + '-name'">Rule Name</label>
           <gp-input-text
+            [inputId]="idPrefix + '-name'"
             [ngModel]="ruleName()"
             (ngModelChange)="ruleName.set($event)"
             placeholder="e.g. Discount Evaluator"
           />
         </div>
         <div class="form-group flex-1">
-          <label>Category</label>
-          <gp-input-text [ngModel]="category()" (ngModelChange)="category.set($event)" placeholder="e.g. pricing" />
+          <label [attr.for]="idPrefix + '-category'">Category</label>
+          <gp-input-text [inputId]="idPrefix + '-category'" [ngModel]="category()" (ngModelChange)="category.set($event)" placeholder="e.g. pricing" />
         </div>
         <div class="form-group flex-1">
-          <label>Priority</label>
-          <gp-input-number [ngModel]="priority()" (ngModelChange)="priority.set($event)" [min]="0" [max]="100" />
+          <label [attr.for]="idPrefix + '-priority'">Priority</label>
+          <gp-input-number [inputId]="idPrefix + '-priority'" ariaLabel="Priority" [ngModel]="priority()" (ngModelChange)="priority.set($event)" [min]="0" [max]="100" />
         </div>
       </div>
     </div>
@@ -36,14 +37,16 @@
       <span class="section-badge">1. When Event Fires</span>
       <div class="field-row">
         <div class="form-group flex-2">
-          <label>Trigger Event</label>
-          <gp-select [options]="triggerOptions" [ngModel]="triggerEvent()" (ngModelChange)="triggerEvent.set($event)" />
+          <label [attr.for]="idPrefix + '-trigger'">Trigger Event</label>
+          <gp-select [inputId]="idPrefix + '-trigger'" ariaLabel="Trigger Event" [options]="triggerOptions" [ngModel]="triggerEvent()" (ngModelChange)="triggerEvent.set($event)" />
         </div>
 
         @if (triggerEvent() === 'keypress' || triggerEvent() === 'input') {
         <div class="form-group flex-1">
-          <label>Debounce (ms)</label>
+          <label [attr.for]="idPrefix + '-debounce'">Debounce (ms)</label>
           <gp-input-number
+            [inputId]="idPrefix + '-debounce'"
+            ariaLabel="Debounce (ms)"
             [ngModel]="debounceMs()"
             (ngModelChange)="debounceMs.set($event)"
             [min]="50"
@@ -60,26 +63,41 @@
       <span class="section-badge">2. If Condition Passes</span>
       <div class="field-row">
         <div class="form-group flex-1">
-          <label>Evaluation Target Field</label>
-          <gp-input-text
+          <label [attr.for]="idPrefix + '-cond-field'">Evaluation Target Field</label>
+          @if (fields().length > 0) {
+          <gp-select
+            [inputId]="idPrefix + '-cond-field'"
+            ariaLabel="Evaluation Target Field"
+            [options]="fieldOptions()"
             [ngModel]="conditionField()"
-            (ngModelChange)="conditionField.set($event)"
+            (ngModelChange)="onConditionFieldChange($event)"
+          />
+          } @else {
+          <gp-input-text
+            [inputId]="idPrefix + '-cond-field'"
+            [ngModel]="conditionField()"
+            (ngModelChange)="onConditionFieldChange($event)"
             placeholder="e.g. promoCode or confirmPassword"
           />
+          }
         </div>
 
         <div class="form-group flex-1">
-          <label>Operator</label>
+          <label [attr.for]="idPrefix + '-operator'">Operator</label>
           <gp-select
-            [options]="operatorOptions"
+            [inputId]="idPrefix + '-operator'"
+            ariaLabel="Operator"
+            [options]="availableOperators()"
             [ngModel]="conditionOperator()"
             (ngModelChange)="conditionOperator.set($event)"
           />
         </div>
 
         <div class="form-group flex-1">
-          <label>Compare Target Mode</label>
+          <label [attr.for]="idPrefix + '-compare-mode'">Compare Target Mode</label>
           <gp-select
+            [inputId]="idPrefix + '-compare-mode'"
+            ariaLabel="Compare Target Mode"
             [options]="compareModeOptions"
             [ngModel]="compareMode()"
             (ngModelChange)="compareMode.set($event)"
@@ -88,8 +106,9 @@
 
         @if (compareMode() === 'staticValue') {
         <div class="form-group flex-1">
-          <label>Expected Value</label>
+          <label [attr.for]="idPrefix + '-cond-value'">Expected Value</label>
           <gp-input-text
+            [inputId]="idPrefix + '-cond-value'"
             [ngModel]="conditionValue()"
             (ngModelChange)="conditionValue.set($event)"
             placeholder="e.g. VIP100"
@@ -97,8 +116,9 @@
         </div>
         } @else {
         <div class="form-group flex-1">
-          <label>Compare to Field</label>
+          <label [attr.for]="idPrefix + '-compare-field'">Compare to Field</label>
           <gp-input-text
+            [inputId]="idPrefix + '-compare-field'"
             [ngModel]="compareToField()"
             (ngModelChange)="compareToField.set($event)"
             placeholder="e.g. password"
@@ -113,14 +133,15 @@
       <span class="section-badge">3. Then Execute (Primary Action)</span>
       <div class="field-row">
         <div class="form-group flex-1">
-          <label>Action Type</label>
-          <gp-select [options]="actionOptions" [ngModel]="actionType()" (ngModelChange)="actionType.set($event)" />
+          <label [attr.for]="idPrefix + '-action-type'">Action Type</label>
+          <gp-select [inputId]="idPrefix + '-action-type'" ariaLabel="Action Type" [options]="actionOptions" [ngModel]="actionType()" (ngModelChange)="actionType.set($event)" />
         </div>
 
         @if (actionType() === 'copyValue') {
         <div class="form-group flex-1">
-          <label>Source Field (fromField)</label>
+          <label [attr.for]="idPrefix + '-from-field'">Source Field (fromField)</label>
           <gp-input-text
+            [inputId]="idPrefix + '-from-field'"
             [ngModel]="fromField()"
             (ngModelChange)="fromField.set($event)"
             placeholder="e.g. billingAddress"
@@ -128,8 +149,10 @@
         </div>
         } @if (actionType() === 'transformValue') {
         <div class="form-group flex-1">
-          <label>Transformation Type</label>
+          <label [attr.for]="idPrefix + '-transform-type'">Transformation Type</label>
           <gp-select
+            [inputId]="idPrefix + '-transform-type'"
+            ariaLabel="Transformation Type"
             [options]="transformOptions"
             [ngModel]="transformType()"
             (ngModelChange)="transformType.set($event)"
@@ -138,8 +161,9 @@
         }
 
         <div class="form-group flex-1">
-          <label>Target Field / Element</label>
+          <label [attr.for]="idPrefix + '-action-target'">Target Field / Element</label>
           <gp-input-text
+            [inputId]="idPrefix + '-action-target'"
             [ngModel]="actionTarget()"
             (ngModelChange)="actionTarget.set($event)"
             placeholder="e.g. discountAmount or submitBtn"
@@ -147,8 +171,9 @@
         </div>
 
         <div class="form-group flex-1">
-          <label>Value / Formula / Message</label>
+          <label [attr.for]="idPrefix + '-action-value'">Value / Formula / Message</label>
           <gp-input-text
+            [inputId]="idPrefix + '-action-value'"
             [ngModel]="actionValue()"
             (ngModelChange)="actionValue.set($event)"
             placeholder="e.g. 100, SUM(a, b), or error msg"
@@ -169,24 +194,28 @@
       @if (enableElseAction()) {
       <div class="field-row" style="margin-top: 0.5rem">
         <div class="form-group flex-1">
-          <label>Else Action Type</label>
+          <label [attr.for]="idPrefix + '-else-action-type'">Else Action Type</label>
           <gp-select
+            [inputId]="idPrefix + '-else-action-type'"
+            ariaLabel="Else Action Type"
             [options]="actionOptions"
             [ngModel]="elseActionType()"
             (ngModelChange)="elseActionType.set($event)"
           />
         </div>
         <div class="form-group flex-1">
-          <label>Else Target Field</label>
+          <label [attr.for]="idPrefix + '-else-target'">Else Target Field</label>
           <gp-input-text
+            [inputId]="idPrefix + '-else-target'"
             [ngModel]="elseActionTarget()"
             (ngModelChange)="elseActionTarget.set($event)"
             placeholder="e.g. discount"
           />
         </div>
         <div class="form-group flex-1">
-          <label>Else Value / Formula</label>
+          <label [attr.for]="idPrefix + '-else-value'">Else Value / Formula</label>
           <gp-input-text
+            [inputId]="idPrefix + '-else-value'"
             [ngModel]="elseActionValue()"
             (ngModelChange)="elseActionValue.set($event)"
             placeholder="e.g. 0"

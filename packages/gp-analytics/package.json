@@ -1,0 +1,43 @@
+{
+  "name": "@generatedpixel/gp-analytics",
+  "version": "1.4.0-alpha.0",
+  "private": true,
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./core": "./src/core.ts"
+  },
+  "description": "Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.",
+  "keywords": [
+    "angular",
+    "bi",
+    "analytics",
+    "reporting",
+    "pivot-grid",
+    "dashboards",
+    "gp-ui"
+  ],
+  "author": "Generated Pixel",
+  "license": "MIT",
+  "homepage": "https://gp-ui.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/generated-pixel/gp-ui.git",
+    "directory": "packages/gp-analytics"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=18.0.0",
+    "@generatedpixel/gp-rules": ">=1.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@generatedpixel/gp-ui": {
+      "optional": true
+    },
+    "@generatedpixel/gp-grid": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

@@ -23,9 +23,13 @@
         [attr.target]="item.target || null"
         class="gp-menubar__item-link gp-menubar-item-link"
         (click)="onRootItemClick(item, $event)"
+        (keydown.enter)="onRootItemClick(item, $event)"
+        (keydown.space)="$event.preventDefault(); onRootItemClick(item, $event)"
+        (keydown.arrowdown)="item.items?.length ? onItemMouseEnter(item) : null"
         role="menuitem"
-        [attr.aria-haspopup]="item.items ? 'true' : null"
-        [attr.aria-expanded]="activeItem() === item"
+        [attr.tabindex]="item.disabled ? -1 : 0"
+        [attr.aria-haspopup]="item.items && item.items.length > 0 ? 'menu' : null"
+        [attr.aria-expanded]="item.items && item.items.length > 0 ? activeItem() === item : null"
         [attr.aria-current]="item.active ? 'page' : null"
       >
         @if (item.icon) {
@@ -56,7 +60,13 @@
             [attr.target]="sub.target || null"
             class="gp-menubar-subitem-link"
             (click)="onItemClick(sub, $event)"
+            (keydown.enter)="sub.items?.length ? onSubItemMouseEnter(sub) : onItemClick(sub, $event)"
+            (keydown.space)="$event.preventDefault(); sub.items?.length ? onSubItemMouseEnter(sub) : onItemClick(sub, $event)"
+            (keydown.arrowright)="sub.items?.length ? onSubItemMouseEnter(sub) : null"
             role="menuitem"
+            [attr.tabindex]="sub.disabled ? -1 : 0"
+            [attr.aria-haspopup]="sub.items && sub.items.length > 0 ? 'menu' : null"
+            [attr.aria-expanded]="sub.items && sub.items.length > 0 ? activeSubItem() === sub : null"
           >
             @if (sub.icon) {
             <gp-icon [name]="sub.icon" class="gp-menubar-icon" />
@@ -81,7 +91,10 @@
                 [attr.target]="nested.target || null"
                 class="gp-menubar-subitem-link"
                 (click)="onItemClick(nested, $event)"
+                (keydown.enter)="onItemClick(nested, $event)"
+                (keydown.space)="$event.preventDefault(); onItemClick(nested, $event)"
                 role="menuitem"
+                [attr.tabindex]="nested.disabled ? -1 : 0"
               >
                 @if (nested.icon) {
                 <gp-icon [name]="nested.icon" class="gp-menubar-icon" />

@@ -25,7 +25,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-navigation-demo',
-  standalone: true,
   imports: [
     GpMenubar,
     GpMenu,

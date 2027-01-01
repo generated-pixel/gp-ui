@@ -26,6 +26,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Signature Generated Pixel Pride & Prism radial backdrops (layered under gp.theme) */
+@layer gp.theme {
+  [data-gp-theme='pride'] body {
+    background-image:
+      radial-gradient(circle at 12% 16%, rgba(91, 206, 250, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 86% 14%, rgba(245, 169, 184, 0.18) 0%, transparent 44%),
+      radial-gradient(circle at 52% 92%, rgba(168, 85, 247, 0.12) 0%, transparent 48%);
+    background-attachment: fixed;
+  }
+
+  [data-gp-theme='pride'].gp-dark body,
+  [data-gp-theme='pride'][data-gp-mode='dark'] body {
+    background-image:
+      radial-gradient(circle at 12% 16%, rgba(91, 206, 250, 0.14) 0%, transparent 46%),
+      radial-gradient(circle at 86% 14%, rgba(245, 169, 184, 0.15) 0%, transparent 44%),
+      radial-gradient(circle at 50% 90%, rgba(192, 132, 252, 0.16) 0%, transparent 48%);
+  }
+
+  [data-gp-theme='prism'] body {
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(194, 120, 3, 0.08) 0%, transparent 42%),
+      radial-gradient(circle at 86% 16%, rgba(13, 148, 136, 0.08) 0%, transparent 42%);
+    background-attachment: fixed;
+  }
+
+  [data-gp-theme='prism'].gp-dark body,
+  [data-gp-theme='prism'][data-gp-mode='dark'] body {
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(245, 183, 79, 0.11) 0%, transparent 44%),
+      radial-gradient(circle at 86% 16%, rgba(45, 212, 191, 0.11) 0%, transparent 44%),
+      radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.12) 0%, transparent 48%);
+  }
+}
+
 a,
 a:visited {
   color: var(--gp-primary, #38bdf8);
@@ -83,47 +117,51 @@ pre {
   margin-bottom: 1rem;
 }
 
-/* Shared input surface used by password, number, mask, picker, and text controls. */
-.gp-input-wrapper {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-  width: 100%;
-}
+/* Shared input surface fallback used by controls without component-level .gp-inputtext styles.
+   Placed in @layer gp.compat (declared before gp.components in gp-ui-theme) so @layer gp.components rules
+   (e.g. .gp-input-with-prefix padding) always win. */
+@layer gp.compat {
+  .gp-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+  }
 
-.gp-inputtext {
-  width: 100%;
-  font-family: inherit;
-  font-size: var(--gp-font-size-sm);
-  color: var(--gp-text-color);
-  background: var(--gp-input-bg);
-  border: 1px solid var(--gp-input-border);
-  border-radius: var(--gp-border-radius);
-  padding: var(--gp-input-padding-y) var(--gp-input-padding-x);
-  height: var(--gp-input-height);
-  transition:
-    border-color var(--gp-transition-duration),
-    box-shadow var(--gp-transition-duration);
-  outline: none;
-}
+  .gp-inputtext {
+    width: 100%;
+    font-family: inherit;
+    font-size: var(--gp-font-size-sm);
+    color: var(--gp-text-color);
+    background: var(--gp-input-bg);
+    border: 1px solid var(--gp-input-border);
+    border-radius: var(--gp-border-radius);
+    padding: var(--gp-input-padding-y) var(--gp-input-padding-x);
+    height: var(--gp-input-height);
+    transition:
+      border-color var(--gp-transition-duration),
+      box-shadow var(--gp-transition-duration);
+    outline: none;
+  }
 
-.gp-inputtext:hover:not(:disabled):not([readonly]) {
-  border-color: var(--gp-input-border-hover);
-}
+  .gp-inputtext:hover:not(:disabled):not([readonly]) {
+    border-color: var(--gp-input-border-hover);
+  }
 
-.gp-inputtext:focus-visible {
-  border-color: var(--gp-input-border-focus);
-  box-shadow: var(--gp-focus-ring);
-}
+  .gp-inputtext:focus-visible {
+    border-color: var(--gp-input-border-focus);
+    box-shadow: var(--gp-focus-ring);
+  }
 
-.gp-input-disabled .gp-inputtext {
-  opacity: 0.6;
-  cursor: not-allowed;
-  background: var(--gp-surface-ground);
-}
+  .gp-input-disabled .gp-inputtext {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: var(--gp-surface-ground);
+  }
 
-.gp-input-invalid .gp-inputtext {
-  border-color: var(--gp-danger);
+  .gp-input-invalid .gp-inputtext {
+    border-color: var(--gp-danger);
+  }
 }
 
 .doc-code-box {

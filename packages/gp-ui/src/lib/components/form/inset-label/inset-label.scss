@@ -1,97 +1,171 @@
-.gp-inset-label {
-    display: block;
-    position: relative;
-    width: 100%;
+@layer gp.components {
+  .gp-inset-label {
+      display: block;
+      position: relative;
+      width: 100%;
 
-    label,
-    .gp-label {
-        position: absolute;
-        top: 0.45rem;
-        left: 0.75rem;
-        font-size: var(--gp-inset-label-font-size, 0.7rem);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: var(--gp-inset-label-letter-spacing, 0.04em);
-        color: var(--gp-inset-label-color, var(--gp-text-color-secondary, #64748b));
-        pointer-events: none;
-        z-index: 2;
-        transition: color var(--gp-transition-duration, 150ms) ease;
-        line-height: 1;
-    }
+      label,
+      .gp-label {
+          position: absolute;
+          top: 0.45rem;
+          left: 0.75rem;
+          font-size: var(--gp-inset-label-font-size, 0.7rem);
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: var(--gp-inset-label-letter-spacing, 0.04em);
+          color: var(--gp-inset-label-color, var(--gp-color-text-secondary, #64748b));
+          pointer-events: none;
+          z-index: 2;
+          transition: color var(--gp-duration-normal, 150ms) ease;
+          line-height: 1;
+          margin-bottom: 0;
 
-    /* Style direct input / gp-inputtext / select / textarea inside inset-label */
-    input,
-    textarea,
-    .gp-inputtext {
-        display: block;
-        width: 100%;
-        font-family: inherit;
-        font-size: var(--gp-font-size-sm, 0.875rem);
-        color: var(--gp-text-color, #1e293b);
-        background: var(--gp-input-bg, var(--gp-surface-card, #ffffff));
-        border: 1px solid var(--gp-input-border, var(--gp-surface-border, #cbd5e1));
-        border-radius: var(--gp-border-radius, 6px);
-        padding: var(--gp-inset-label-padding-top, 1.35rem) var(--gp-input-padding-x, 0.75rem) 0.35rem
-            var(--gp-input-padding-x, 0.75rem) !important;
-        min-height: 3.25rem;
-        line-height: 1.5;
-        transition:
-            border-color var(--gp-transition-duration, 150ms) ease,
-            box-shadow var(--gp-transition-duration, 150ms) ease,
-            background-color var(--gp-transition-duration, 150ms) ease;
-        outline: none;
-        box-sizing: border-box;
+          .gp-label__help-icon {
+              pointer-events: auto;
+          }
 
-        &:hover:not(:disabled):not([readonly]) {
-            border-color: var(--gp-input-border-hover, var(--gp-primary-hover, #4f46e5));
-        }
+          .gp-label__optional-text {
+              text-transform: none;
+          }
+      }
 
-        &:focus,
-        &:focus-visible {
-            border-color: var(--gp-input-border-focus, var(--gp-primary, #6366f1));
-            box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
-        }
-    }
+      /* Style direct input / gp-inputtext / select / textarea inside inset-label */
+      input,
+      textarea,
+      .gp-inputtext {
+          display: block;
+          width: 100%;
+          font-family: inherit;
+          font-size: var(--gp-text-sm, 0.875rem);
+          color: var(--gp-color-text, #1e293b);
+          background: var(--gp-input-bg, var(--gp-color-surface, #ffffff));
+          border: 1px solid var(--gp-input-border, var(--gp-color-border, #cbd5e1));
+          border-radius: var(--gp-radius-md, 6px);
+          padding: var(--gp-inset-label-padding-top, 1.35rem) var(--gp-input-padding-x, 0.75rem) 0.35rem
+              var(--gp-input-padding-x, 0.75rem) !important;
+          min-height: 3.25rem;
+          line-height: 1.5;
+          transition:
+              border-color var(--gp-duration-normal, 150ms) ease,
+              box-shadow var(--gp-duration-normal, 150ms) ease,
+              background-color var(--gp-duration-normal, 150ms) ease;
+          outline: none;
+          box-sizing: border-box;
 
-    &:focus-within {
-        label,
-        .gp-label {
-            color: var(--gp-inset-label-active-color, var(--gp-primary, #6366f1));
-        }
-    }
+          &:hover:not(:disabled):not([readonly]) {
+              border-color: var(--gp-input-border-hover, var(--gp-color-primary-hover, #4f46e5));
+          }
 
-    &--sm {
-        label,
-        .gp-label {
-            top: 0.3rem;
-            font-size: calc(var(--gp-inset-label-font-size, 0.7rem) * 0.9);
-        }
+          &:focus,
+          &:focus-visible {
+              border-color: var(--gp-input-border-focus, var(--gp-color-primary, #6366f1));
+              box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
+          }
+      }
 
-        input,
-        textarea,
-        .gp-inputtext {
-            padding-top: 1.15rem !important;
-            min-height: 2.75rem;
-        }
-    }
+      &:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-inset-label-active-color, var(--gp-color-primary, #6366f1));
+          }
+      }
 
-    &--lg {
-        label,
-        .gp-label {
-            top: 0.55rem;
-            font-size: calc(var(--gp-inset-label-font-size, 0.7rem) * 1.1);
-        }
+      &--sm {
+          label,
+          .gp-label {
+              top: 0.3rem;
+              font-size: calc(var(--gp-inset-label-font-size, 0.7rem) * 0.9);
+          }
 
-        input,
-        textarea,
-        .gp-inputtext {
-            padding-top: 1.55rem !important;
-            min-height: 3.75rem;
-        }
-    }
+          input,
+          textarea,
+          .gp-inputtext {
+              padding-top: 1.15rem !important;
+              min-height: 2.75rem;
+          }
+      }
 
-    &--disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
+      &--lg {
+          label,
+          .gp-label {
+              top: 0.55rem;
+              font-size: calc(var(--gp-inset-label-font-size, 0.7rem) * 1.1);
+          }
+
+          input,
+          textarea,
+          .gp-inputtext {
+              padding-top: 1.55rem !important;
+              min-height: 3.75rem;
+          }
+      }
+
+      &--disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+      }
+
+      /* Projected <label> required / optional markers when using content projection without built-in text */
+      &--required {
+          label:not(:has(.gp-label__required-marker))::after {
+              content: ' *';
+              color: var(--gp-label-required-color, var(--gp-color-danger, #ef4444));
+              font-weight: 700;
+          }
+      }
+
+      &--optional:not(&--required) {
+          label:not(:has(.gp-label__optional-text))::after {
+              content: ' (optional)';
+              font-size: 0.85em;
+              font-weight: 400;
+              text-transform: none;
+              color: var(--gp-label-optional-color, var(--gp-color-text-muted, #94a3b8));
+          }
+      }
+
+      /* Severities */
+      &--primary,
+      &--primary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-primary, #6366f1);
+          }
+      }
+      &--secondary,
+      &--secondary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-secondary, var(--gp-color-text-secondary, #64748b));
+          }
+      }
+      &--success,
+      &--success:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-success, #10b981);
+          }
+      }
+      &--info,
+      &--info:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-info, #0ea5e9);
+          }
+      }
+      &--warning,
+      &--warning:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-warning, #f59e0b);
+          }
+      }
+      &--danger,
+      &--danger:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-danger, #ef4444);
+          }
+      }
+  }
 }

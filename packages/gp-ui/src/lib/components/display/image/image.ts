@@ -1,20 +1,24 @@
 import { GpBase } from '../../../base/gp-base';
-import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, signal, inject } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, signal, inject, ElementRef, viewChild } from '@angular/core';
 
 import { GpIcon } from '../../../icons/icon';
 import { ZIndexService } from '../../../overlay/z-index.service';
+import { GpFocusTrapDirective } from '../../../overlay/focus-trap.directive';
 
 @Component({
   selector: 'gp-image',
-  standalone: true,
-  imports: [GpIcon],
+  imports: [GpIcon, GpFocusTrapDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './image.html',
-  styleUrl: './image.scss'
+  styleUrl: './image.scss',
+  host: {
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpImage extends GpBase {
   private zIndexService = inject(ZIndexService);
+  private previewTriggerRef = viewChild<ElementRef<HTMLElement>>('previewTrigger');
 
   public src = input<string>('');
   public alt = input<string>('');
@@ -36,7 +40,18 @@ export class GpImage extends GpBase {
   }
 
   public hidePreview(): void {
+    if (!this.previewVisible()) {
+      return;
+    }
     this.previewVisible.set(false);
+    this.previewTriggerRef()?.nativeElement?.focus();
+  }
+
+  protected onEscape(event: Event): void {
+    if (this.previewVisible()) {
+      event.preventDefault();
+      this.hidePreview();
+    }
   }
 
   public zoomIn(): void {

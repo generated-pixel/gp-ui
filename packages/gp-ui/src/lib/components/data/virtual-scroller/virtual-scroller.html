@@ -1,4 +1,11 @@
-<div class="gp-virtual-scroller" [style.height]="scrollHeight()" (scroll)="onScroll($event)" tabindex="0">
+<div
+  class="gp-virtual-scroller"
+  [style.height]="scrollHeight()"
+  (scroll)="onScroll($event)"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="ariaLabel() || 'Scrollable list'"
+>
   <div class="gp-virtual-scroller__spacer gp-virtual-scroller-spacer" [style.height.px]="totalHeight()"></div>
   <div
     class="gp-virtual-scroller__content gp-virtual-scroller-content"

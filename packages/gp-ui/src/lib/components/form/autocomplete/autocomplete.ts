@@ -9,7 +9,6 @@ import {
   signal,
   computed,
   ElementRef,
-  HostListener,
   OnDestroy,
   OnInit,
   WritableSignal,
@@ -20,7 +19,7 @@ import {
   inject,
   Type
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { Observable, Subscription, isObservable } from 'rxjs';
 import { GpIcon } from '../../../icons/icon';
@@ -43,8 +42,7 @@ export interface GpAutoCompleteAdvancedSearchEvent {
 
 @Component({
   selector: 'gp-autocomplete',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpIcon, GpAppendToDirective],
+  imports: [NgTemplateOutlet, FormsModule, GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -55,7 +53,10 @@ export interface GpAutoCompleteAdvancedSearchEvent {
     }
   ],
   templateUrl: './autocomplete.html',
-  styleUrl: './autocomplete.scss'
+  styleUrl: './autocomplete.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class GpAutoComplete extends GpEditableBase implements ControlValueAccessor, OnInit, OnDestroy {
   public listboxId = computed<string>(() => this.inputId() + '_listbox');
@@ -175,7 +176,9 @@ export class GpAutoComplete extends GpEditableBase implements ControlValueAccess
       (this.totalResults() ?? 0) > (this.visibleSuggestions()?.length || 0)
   );
 
-  constructor(public hostElRef: ElementRef) {
+  public hostElRef = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_autocomplete_'));
 
@@ -216,7 +219,6 @@ export class GpAutoComplete extends GpEditableBase implements ControlValueAccess
     }
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.hostElRef.nativeElement.contains(event.target)) {
       this.overlayVisible.set(false);
@@ -546,6 +548,12 @@ export class GpAutoComplete extends GpEditableBase implements ControlValueAccess
       return;
     }
 
+    if (event.key === 'Escape' && this.overlayVisible()) {
+      event.preventDefault();
+      this.overlayVisible.set(false);
+      return;
+    }
+
     if (!this.overlayVisible() || !suggs || !suggs.length) {
       return;
     }
@@ -562,8 +570,6 @@ export class GpAutoComplete extends GpEditableBase implements ControlValueAccess
         this.selectItem(suggs[idx], event);
         event.preventDefault();
       }
-    } else if (event.key === 'Escape') {
-      this.overlayVisible.set(false);
     }
   }
 }

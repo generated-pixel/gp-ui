@@ -26,7 +26,6 @@ function resolveGap(val: string | number | undefined): string | null {
 
 @Component({
   selector: 'gp-row',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',
@@ -84,7 +83,6 @@ function formatSpan(val: GpColSpan | undefined): string | null {
 
 @Component({
   selector: 'gp-col',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',

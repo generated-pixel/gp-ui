@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy, ViewEncapsulation, HostListener } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, ViewEncapsulation } from '@angular/core';
 
 import { RouterModule } from '@angular/router';
 import { GpIcon } from '../../../icons/icon';
@@ -35,24 +35,25 @@ export interface GpMegaMenuItem extends GpMenuItem {
 
 @Component({
   selector: 'gp-mega-menu',
-  standalone: true,
   imports: [RouterModule, GpIcon, GpButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './mega-menu.html',
-  styleUrl: './mega-menu.scss'
+  styleUrl: './mega-menu.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
 })
 export class GpMegaMenu extends GpMenuBase<GpMegaMenuItem> {
   public orientation = input<'horizontal' | 'vertical'>('horizontal');
 
-  @HostListener('document:click', ['$event'])
   override onDocumentClick(event: MouseEvent): void {
     if (this.menuHostEl?.nativeElement && !this.menuHostEl.nativeElement.contains(event.target)) {
       this.close();
     }
   }
 
-  @HostListener('document:keydown.escape')
   override onEscape(): void {
     this.close();
   }
@@ -63,7 +64,7 @@ export class GpMegaMenu extends GpMenuBase<GpMegaMenuItem> {
     }
   }
 
-  public onRootItemClick(item: GpMegaMenuItem, event: MouseEvent): void {
+  public onRootItemClick(item: GpMegaMenuItem, event: Event): void {
     if (item.disabled) {
       return;
     }
@@ -76,8 +77,8 @@ export class GpMegaMenu extends GpMenuBase<GpMegaMenuItem> {
     }
   }
 
-  public onItemClick(item: any, event: MouseEvent): void {
-    this.handleMenuItemClick(item, event);
+  public onItemClick(item: any, event: Event): void {
+    this.handleMenuItemClick(item, event as MouseEvent);
     this.close();
   }
 

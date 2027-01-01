@@ -3,7 +3,6 @@ import { GpMeterGroup, GpMeterItem } from './meter-group';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpMeterGroup],
   template: ' <gp-meter-group [value]="meters" [max]="100" /> '
 })

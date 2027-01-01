@@ -25,6 +25,7 @@
     [attr.aria-multiselectable]="multiple()"
     [attr.aria-disabled]="isEffectivelyDisabled()"
     [attr.aria-required]="required()"
+    [attr.aria-invalid]="isInvalid()"
     [attr.tabindex]="isEffectivelyDisabled() ? -1 : (tabindex() !== undefined ? tabindex() : 0)"
   >
     @for (opt of filteredOptions(); track $index) {
@@ -35,7 +36,7 @@
       role="option"
       [attr.aria-selected]="isSelected(opt)"
       [attr.aria-disabled]="opt.disabled || null"
-      tabindex="0"
+      [attr.tabindex]="opt.disabled ? -1 : 0"
       (click)="onOptionClick(opt, $event)"
       (keydown.enter)="onOptionClick(opt, $event)"
       (keydown.space)="$event.preventDefault(); onOptionClick(opt, $event)"

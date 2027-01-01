@@ -1,141 +1,243 @@
-.gp-floatlabel {
-    display: block;
-    position: relative;
-    width: 100%;
+@layer gp.components {
+  .gp-floatlabel {
+      display: block;
+      position: relative;
+      width: 100%;
 
-    input,
-    textarea,
-    .gp-inputtext {
-        display: block;
-        width: 100%;
-        font-family: inherit;
-        font-size: var(--gp-font-size-sm, 0.875rem);
-        color: var(--gp-text-color, #1e293b);
-        background: var(--gp-input-bg, var(--gp-surface-card, #ffffff));
-        border: 1px solid var(--gp-input-border, var(--gp-surface-border, #cbd5e1));
-        border-radius: var(--gp-border-radius, 6px);
-        padding: var(--gp-input-padding-y, 0.55rem) var(--gp-input-padding-x, 0.75rem);
-        min-height: var(--gp-input-height, 2.5rem);
-        line-height: 1.5;
-        transition:
-            border-color var(--gp-transition-duration, 150ms) ease,
-            box-shadow var(--gp-transition-duration, 150ms) ease,
-            background-color var(--gp-transition-duration, 150ms) ease;
-        outline: none;
-        box-sizing: border-box;
+      input,
+      textarea,
+      .gp-inputtext {
+          display: block;
+          width: 100%;
+          font-family: inherit;
+          font-size: var(--gp-text-sm, 0.875rem);
+          color: var(--gp-color-text, #1e293b);
+          background: var(--gp-input-bg, var(--gp-color-surface, #ffffff));
+          border: 1px solid var(--gp-input-border, var(--gp-color-border, #cbd5e1));
+          border-radius: var(--gp-radius-md, 6px);
+          padding: var(--gp-input-padding-y, 0.55rem) var(--gp-input-padding-x, 0.75rem);
+          min-height: var(--gp-input-height, 2.5rem);
+          line-height: 1.5;
+          transition:
+              border-color var(--gp-duration-normal, 150ms) ease,
+              box-shadow var(--gp-duration-normal, 150ms) ease,
+              background-color var(--gp-duration-normal, 150ms) ease;
+          outline: none;
+          box-sizing: border-box;
 
-        &:hover:not(:disabled):not([readonly]) {
-            border-color: var(--gp-input-border-hover, var(--gp-primary-hover, #4f46e5));
-        }
+          &:hover:not(:disabled):not([readonly]) {
+              border-color: var(--gp-input-border-hover, var(--gp-color-primary-hover, #4f46e5));
+          }
 
-        &:focus,
-        &:focus-visible {
-            border-color: var(--gp-input-border-focus, var(--gp-primary, #6366f1));
-            box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
-        }
-    }
+          &:focus,
+          &:focus-visible {
+              border-color: var(--gp-input-border-focus, var(--gp-color-primary, #6366f1));
+              box-shadow: var(--gp-focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.2));
+          }
+      }
 
-    label,
-    .gp-label {
-        position: absolute;
-        pointer-events: none;
-        top: 50%;
-        left: 0.75rem;
-        transform: translateY(-50%);
-        transition: var(
-            --gp-float-label-transition,
-            transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
-            font-size 150ms cubic-bezier(0.4, 0, 0.2, 1),
-            top 150ms cubic-bezier(0.4, 0, 0.2, 1),
-            color 150ms ease
-        );
-        font-size: var(--gp-label-font-size-md, 0.875rem);
-        font-weight: 500;
-        color: var(--gp-label-color-muted, #94a3b8);
-        margin-bottom: 0;
-        z-index: 1;
-    }
+      label,
+      .gp-label {
+          position: absolute;
+          pointer-events: none;
+          top: 50%;
+          left: 0.75rem;
+          transform: translateY(-50%);
+          transition: var(
+              --gp-float-label-transition,
+              transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              font-size 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              top 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              color 150ms ease
+          );
+          font-size: var(--gp-label-font-size-md, 0.875rem);
+          font-weight: 500;
+          color: var(--gp-label-color-muted, #94a3b8);
+          margin-bottom: 0;
+          z-index: 1;
 
-    /* Float Label Active States */
-    &:focus-within,
-    &:has(input:focus),
-    &:has(input:not(:placeholder-shown)),
-    &:has(textarea:focus),
-    &:has(textarea:not(:placeholder-shown)),
-    &:has(.gp-input-filled),
-    &:has(.gp-select-open),
-    &--always {
-        label,
-        .gp-label {
-            color: var(--gp-float-label-active-color, var(--gp-primary, #6366f1));
-            font-weight: 600;
-        }
-    }
+          .gp-label__help-icon {
+              pointer-events: auto;
+          }
+      }
 
-    /* Variant: 'on' (On the top border with background cutout) */
-    &--on {
-        &:focus-within,
-        &:has(input:focus),
-        &:has(input:not(:placeholder-shown)),
-        &:has(textarea:focus),
-        &:has(textarea:not(:placeholder-shown)),
-        &:has(.gp-input-filled),
-        &:has(.gp-select-open),
-        &.gp-floatlabel--always {
-            label,
-            .gp-label {
-                top: 0;
-                transform: translateY(-50%) scale(var(--gp-float-label-scale, 0.85));
-                transform-origin: left top;
-                background: var(--gp-float-label-active-bg, var(--gp-surface-card, #ffffff));
-                padding: 0 0.25rem;
-                border-radius: var(--gp-border-radius-sm, 2px);
-            }
-        }
-    }
+      /* Sizes */
+      &--sm {
+          label,
+          .gp-label {
+              font-size: var(--gp-label-font-size-sm, var(--gp-text-xs, 0.75rem));
+          }
 
-    /* Variant: 'in' (Inside the top edge of input) */
-    &--in {
-        input,
-        textarea,
-        .gp-inputtext {
-            padding-top: 1.1rem;
-            padding-bottom: 0.25rem;
-        }
+          input,
+          textarea,
+          .gp-inputtext {
+              font-size: var(--gp-text-xs, 0.75rem);
+              min-height: 2rem;
+          }
+      }
 
-        &:focus-within,
-        &:has(input:focus),
-        &:has(input:not(:placeholder-shown)),
-        &:has(textarea:focus),
-        &:has(textarea:not(:placeholder-shown)),
-        &:has(.gp-input-filled),
-        &.gp-floatlabel--always {
-            label,
-            .gp-label {
-                top: 0.35rem;
-                transform: translateY(0) scale(0.75);
-                transform-origin: left top;
-            }
-        }
-    }
+      &--lg {
+          label,
+          .gp-label {
+              font-size: var(--gp-label-font-size-lg, var(--gp-text-base, 1rem));
+          }
 
-    /* Variant: 'over' (Floating cleanly above the input) */
-    &--over {
-        margin-top: 0.75rem;
+          input,
+          textarea,
+          .gp-inputtext {
+              font-size: var(--gp-text-base, 1rem);
+              min-height: 3rem;
+          }
+      }
 
-        &:focus-within,
-        &:has(input:focus),
-        &:has(input:not(:placeholder-shown)),
-        &:has(textarea:focus),
-        &:has(textarea:not(:placeholder-shown)),
-        &:has(.gp-input-filled),
-        &.gp-floatlabel--always {
-            label,
-            .gp-label {
-                top: -0.65rem;
-                transform: translateY(0) scale(var(--gp-float-label-scale, 0.85));
-                transform-origin: left top;
-            }
-        }
-    }
+      &--disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+      }
+
+      /* Projected <label> required / optional markers when using content projection without built-in text */
+      &--required {
+          label:not(:has(.gp-label__required-marker))::after {
+              content: ' *';
+              color: var(--gp-label-required-color, var(--gp-color-danger, #ef4444));
+              font-weight: 700;
+          }
+      }
+
+      &--optional:not(&--required) {
+          label:not(:has(.gp-label__optional-text))::after {
+              content: ' (optional)';
+              font-size: 0.75em;
+              font-weight: 400;
+              color: var(--gp-label-optional-color, var(--gp-color-text-muted, #94a3b8));
+          }
+      }
+
+      /* Float Label Active States */
+      &:focus-within,
+      &:has(input:focus),
+      &:has(input:not(:placeholder-shown)),
+      &:has(textarea:focus),
+      &:has(textarea:not(:placeholder-shown)),
+      &:has(.gp-input-filled),
+      &:has(.gp-select-open),
+      &--always {
+          label,
+          .gp-label {
+              color: var(--gp-float-label-active-color, var(--gp-color-primary, #6366f1));
+              font-weight: 600;
+          }
+      }
+
+      /* Variant: 'on' (On the top border with background cutout) */
+      &--on {
+          &:focus-within,
+          &:has(input:focus),
+          &:has(input:not(:placeholder-shown)),
+          &:has(textarea:focus),
+          &:has(textarea:not(:placeholder-shown)),
+          &:has(.gp-input-filled),
+          &:has(.gp-select-open),
+          &.gp-floatlabel--always {
+              label,
+              .gp-label {
+                  top: 0;
+                  transform: translateY(-50%) scale(var(--gp-float-label-scale, 0.85));
+                  transform-origin: left top;
+                  background: var(--gp-float-label-active-bg, var(--gp-color-surface, #ffffff));
+                  padding: 0 0.25rem;
+                  border-radius: var(--gp-radius-sm, 2px);
+              }
+          }
+      }
+
+      /* Variant: 'in' (Inside the top edge of input) */
+      &--in {
+          input,
+          textarea,
+          .gp-inputtext {
+              padding-top: 1.1rem;
+              padding-bottom: 0.25rem;
+          }
+
+          &:focus-within,
+          &:has(input:focus),
+          &:has(input:not(:placeholder-shown)),
+          &:has(textarea:focus),
+          &:has(textarea:not(:placeholder-shown)),
+          &:has(.gp-input-filled),
+          &.gp-floatlabel--always {
+              label,
+              .gp-label {
+                  top: 0.35rem;
+                  transform: translateY(0) scale(0.75);
+                  transform-origin: left top;
+              }
+          }
+      }
+
+      /* Variant: 'over' (Floating cleanly above the input) */
+      &--over {
+          margin-top: 0.75rem;
+
+          &:focus-within,
+          &:has(input:focus),
+          &:has(input:not(:placeholder-shown)),
+          &:has(textarea:focus),
+          &:has(textarea:not(:placeholder-shown)),
+          &:has(.gp-input-filled),
+          &.gp-floatlabel--always {
+              label,
+              .gp-label {
+                  top: -0.65rem;
+                  transform: translateY(0) scale(var(--gp-float-label-scale, 0.85));
+                  transform-origin: left top;
+              }
+          }
+      }
+
+      /* Severities */
+      &--primary,
+      &--primary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-primary, #6366f1);
+          }
+      }
+      &--secondary,
+      &--secondary:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-secondary, var(--gp-color-text-secondary, #64748b));
+          }
+      }
+      &--success,
+      &--success:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-success, #10b981);
+          }
+      }
+      &--info,
+      &--info:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-info, #0ea5e9);
+          }
+      }
+      &--warning,
+      &--warning:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-warning, #f59e0b);
+          }
+      }
+      &--danger,
+      &--danger:focus-within {
+          label,
+          .gp-label {
+              color: var(--gp-color-danger, #ef4444);
+          }
+      }
+  }
 }

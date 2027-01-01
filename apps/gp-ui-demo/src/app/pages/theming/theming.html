@@ -1,8 +1,9 @@
 <div class="theming-page">
   <div class="theming-page__header">
     <div class="header-badge-row">
-      <gp-tag value="Multi-Theme Architecture" severity="primary" [rounded]="true" />
-      <gp-tag value="Light & Dark Modes" severity="success" [rounded]="true" />
+      <gp-tag value="v1.3 CSS-First Engine" severity="primary" [rounded]="true" />
+      <gp-tag value="oklch() + light-dark() + @layer" severity="success" [rounded]="true" />
+      <gp-tag value="~1 KB Delta Themes" severity="info" [rounded]="true" />
     </div>
     <h1>Design Tokens & Multi-Theme System</h1>
     <p class="theming-page__desc">
@@ -38,11 +39,28 @@
       browser application startup.
     </p>
     <doc-code [code]="installationCode" language="bash" />
+    <doc-code [code]="deltaArchitectureCode" language="css" />
     <doc-code [code]="startupCode" language="typescript" />
+    <doc-code [code]="ssrBootstrapCode" language="typescript" />
     <p class="theming-page__section-desc">
-      Initialization sets <code>data-gp-theme</code> and <code>data-gp-mode</code> on the document root. The manager
-      also restores persisted choices and follows operating-system changes when mode is <code>system</code>.
+      Initialization sets <code>data-gp-theme</code> and <code>data-gp-mode</code> on the document root. With the v1.3.0
+      delta engine, each theme file is ~1–1.8 KB and derives hover, active, subtle, and border states natively in CSS
+      using <code>color-mix(in oklch, ...)</code> and <code>light-dark()</code>.
     </p>
+  </div>
+
+  <!-- Live Delta CSS Inspector -->
+  <div class="theming-page__section">
+    <div class="section-title-bar">
+      <h2 class="theming-page__section-title">
+        <gp-icon name="code" size="1em" />
+        Live Delta CSS Output ({{ activeThemeId() }} &mdash; {{ activeDeltaKb() }} KB)
+      </h2>
+    </div>
+    <p class="theming-page__section-desc">
+      Every theme compiles to a minimal <code>@layer gp.theme</code> delta stylesheet instead of duplicating base tokens.
+    </p>
+    <doc-code [code]="activeDeltaCss()" language="css" />
   </div>
 
   <!-- Section 1: Theme Gallery -->
@@ -81,8 +99,8 @@
       </div>
     </div>
     <p class="theming-page__section-desc">
-      Select any of the 8 curated themes below. Each theme adapts automatically to the selected Light or Dark color
-      scheme.
+      Select any of the {{ themes().length }} built-in themes below (including the 5 curated core themes: Default, Prism,
+      Pride, Obsidian, and High Contrast). Each theme adapts automatically to Light and Dark modes.
     </p>
 
     <div class="theme-cards-grid">

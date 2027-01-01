@@ -8,13 +8,12 @@ import {
   ViewEncapsulation,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { GpIcon } from '../../../icons/icon';
 
 @Component({
   selector: 'gp-carousel',
-  standalone: true,
-  imports: [CommonModule, GpIcon],
+  imports: [NgTemplateOutlet, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './carousel.html',
@@ -29,18 +28,61 @@ export class GpCarousel extends GpBase {
   public itemTemplate = contentChild<TemplateRef<any>>('item');
 
   protected activeIndex = signal<number>(0);
-  private intervalId?: any;
+  protected paused = signal<boolean>(false);
+  private userPaused = false;
+  private intervalId?: ReturnType<typeof setInterval>;
 
   override onInit(): void {
     const interval = this.autoplayInterval();
-    if (interval > 0) {
-      this.intervalId = setInterval(() => this.next(), interval);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (interval > 0 && !prefersReducedMotion) {
+      this.startAutoplay(interval);
+    } else if (interval > 0 && prefersReducedMotion) {
+      this.userPaused = true;
+      this.paused.set(true);
     }
   }
 
   override onDestroy(): void {
+    this.stopAutoplay();
+  }
+
+  private startAutoplay(interval: number): void {
+    this.stopAutoplay();
+    this.intervalId = setInterval(() => {
+      if (!this.paused()) {
+        this.next();
+      }
+    }, interval);
+  }
+
+  private stopAutoplay(): void {
     if (this.intervalId) {
       clearInterval(this.intervalId);
+      this.intervalId = undefined;
+    }
+  }
+
+  public onHoverOrFocusPause(): void {
+    if (this.autoplayInterval() > 0) {
+      this.paused.set(true);
+    }
+  }
+
+  public onHoverOrFocusResume(): void {
+    if (this.autoplayInterval() > 0 && !this.userPaused) {
+      this.paused.set(false);
+    }
+  }
+
+  public toggleAutoplay(): void {
+    this.userPaused = !this.userPaused;
+    this.paused.set(this.userPaused);
+    if (!this.userPaused && this.autoplayInterval() > 0 && !this.intervalId) {
+      this.startAutoplay(this.autoplayInterval());
     }
   }
 

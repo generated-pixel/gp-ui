@@ -1,74 +1,76 @@
-.gp-tabs,
-.gp-tabview {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+@layer gp.components {
+  .gp-tabs,
+  .gp-tabview {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
 
-    &__nav-container,
-    .gp-tabview-nav-container {
-        border-bottom: 2px solid var(--gp-surface-border);
-        position: relative;
-    }
+      &__nav-container,
+      .gp-tabview-nav-container {
+          border-bottom: 2px solid var(--gp-color-border);
+          position: relative;
+      }
 
-    &__nav,
-    .gp-tabview-nav {
-        display: flex;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        gap: 0.5rem;
-    }
+      &__nav,
+      .gp-tabview-nav {
+          display: flex;
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          gap: 0.5rem;
+      }
 
-    &__nav-link,
-    .gp-tabview-nav-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
-        font-size: var(--gp-font-size-sm);
-        font-weight: 500;
-        color: var(--gp-text-color-secondary);
-        cursor: pointer;
-        font-family: inherit;
-        transition: all var(--gp-transition-duration);
+      &__nav-link,
+      .gp-tabview-nav-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.75rem 1.25rem;
+          background: transparent;
+          border: none;
+          border-bottom: 2px solid transparent;
+          margin-bottom: -2px;
+          font-size: var(--gp-text-sm);
+          font-weight: 500;
+          color: var(--gp-color-text-secondary);
+          cursor: pointer;
+          font-family: inherit;
+          transition: all var(--gp-duration-normal);
 
-        &:hover:not(:disabled) {
-            color: var(--gp-text-color);
-            border-bottom-color: var(--gp-input-border-hover);
-        }
-    }
+          &:hover:not(:disabled) {
+              color: var(--gp-color-text);
+              border-bottom-color: var(--gp-input-border-hover);
+          }
+      }
 
-    &__header--active,
-    .gp-tabview-header-active {
-        .gp-tabs__nav-link,
-        .gp-tabview-nav-link {
-            color: var(--gp-primary) !important;
-            border-bottom-color: var(--gp-primary) !important;
-            font-weight: 600;
-        }
-    }
+      &__header--active,
+      .gp-tabview-header-active {
+          .gp-tabs__nav-link,
+          .gp-tabview-nav-link {
+              color: var(--gp-color-primary) !important;
+              border-bottom-color: var(--gp-color-primary) !important;
+              font-weight: 600;
+          }
+      }
 
-    &__close-btn,
-    .gp-tabview-close-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: var(--gp-text-color-muted);
-        padding: 0.15rem;
-        display: inline-flex;
-        border-radius: 50%;
+      &__close-btn,
+      .gp-tabview-close-btn {
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: var(--gp-color-text-muted);
+          padding: 0.15rem;
+          display: inline-flex;
+          border-radius: 50%;
 
-        &:hover {
-            color: var(--gp-danger);
-        }
-    }
+          &:hover {
+              color: var(--gp-color-danger);
+          }
+      }
 
-    &__panels,
-    .gp-tabview-panels {
-        padding: 1rem 0;
-    }
+      &__panels,
+      .gp-tabview-panels {
+          padding: 1rem 0;
+      }
+  }
 }

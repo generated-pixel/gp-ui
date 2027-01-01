@@ -5,6 +5,11 @@ import { compile } from '../dist/compiler/index.js';
 import { processDirectives } from '../dist/compiler/directives.js';
 import { defaultTokens } from '../dist/tokens/default-tokens.js';
 import { definePlugin } from '../dist/compiler/plugins.js';
+import { gpCssPostcssPlugin } from '../dist/plugins/postcss.js';
+import { gpCssVitePlugin } from '../dist/plugins/vite.js';
+import { gpCssEsbuildPlugin } from '../dist/plugins/angular-esbuild.js';
+import { fromGpThemeManifest } from '../dist/plugins/theme-manifest.js';
+import { exportGpCssMetadata } from '../dist/compiler/file-cache.js';
 
 console.log('Running expanded gp-css test suite...');
 
@@ -116,7 +121,8 @@ console.log('Running expanded gp-css test suite...');
 `;
   const result = processDirectives(cssInput, gen, '.flex { display: flex; }', defaultTokens);
   assert.ok(result.css.includes('@keyframes gp-spin'), 'Keyframes injected in base');
-  assert.ok(result.css.includes('--gp-color-primary'), 'Theme variables injected');
+  assert.ok(result.css.includes('--gp-color-primary: #4f46e5;'), 'Theme variables emit literal fallbacks without self-referential cycles');
+  assert.ok(!result.css.includes('--gp-color-primary: var(--gp-color-primary'), 'No circular CSS variable self-reference');
   assert.ok(result.css.includes('--gp-space-0-5:'), 'Fractional token keys produce valid CSS variable names');
   assert.ok(!result.css.includes('--gp-space-0.5:'), 'Theme variables do not contain invalid fractional names');
   console.log('✓ Directives & Keyframes test passed');
@@ -143,12 +149,82 @@ console.log('Running expanded gp-css test suite...');
     content: ['<div class="@md:grid-cols-2 dark:bg-surface-1 h-control-md duration-instant"></div>'],
     useLayer: true
   });
-  assert.ok(compiled.css.includes('@layer gp-theme, gp-base, gp-components, gp-utilities;'), '@layer declaration emitted');
-  assert.ok(compiled.css.includes('@layer gp-utilities'), '@layer gp-utilities emitted');
+  assert.ok(
+    compiled.css.includes('@layer gp.reset, gp.tokens, gp.compat, gp.theme, gp.components, gp.utilities;'),
+    '@layer declaration emitted'
+  );
+  assert.ok(compiled.css.includes('@layer gp.utilities'), '@layer gp.utilities emitted');
   assert.ok(compiled.css.includes('@container (min-width: 720px)'), '@md: container query emitted');
   assert.ok(compiled.css.includes('--gp-control-height-md'), 'density control height token resolved');
   assert.ok(compiled.css.includes('--gp-duration-instant'), 'v1.2 motion duration token resolved');
   console.log('✓ v1.2 Variants, Token Sync & @layer test passed');
+}
+
+// Test 7: v1.3 CSS-first @theme, color-mix() opacity, logical spacing, starting:, PostCSS/Vite plugins
+{
+  const compiled = compile({
+    inputCss: `
+@theme {
+  --color-brand: oklch(0.62 0.22 295);
+  --spacing-card: 1.75rem;
+  --radius-pill: 9999px;
+}
+@gp-css utilities;
+`,
+    content: [
+      '<div class="bg-brand p-card rounded-pill bg-primary/20 border-danger/40 ps-4 me-2 starting:opacity-0"></div>'
+    ],
+    useLayer: true
+  });
+
+  assert.ok(compiled.css.includes('--gp-color-brand: oklch(0.62 0.22 295);'), '@theme emits --gp-color-brand');
+  assert.ok(compiled.css.includes('@layer gp.tokens'), '@theme wraps in @layer gp.tokens');
+  assert.ok(compiled.css.includes('background-color: var(--gp-color-brand, oklch(0.62 0.22 295));'), 'bg-brand utility generated from @theme');
+  assert.ok(compiled.css.includes('padding: var(--gp-space-card, 1.75rem);'), 'p-card utility generated from @theme');
+  assert.ok(compiled.css.includes('border-radius: var(--gp-radius-pill, 9999px);'), 'rounded-pill utility generated from @theme');
+  assert.ok(compiled.css.includes('color-mix(in oklch,'), 'bg-primary/20 uses native color-mix(in oklch, ...)');
+  assert.ok(compiled.css.includes('padding-inline-start: var(--gp-space-4, 1rem);'), 'ps-4 logical spacing generated');
+  assert.ok(compiled.css.includes('margin-inline-end: var(--gp-space-2, 0.5rem);'), 'me-2 logical spacing generated');
+  assert.ok(compiled.css.includes('@starting-style {'), 'starting:opacity-0 emits @starting-style');
+
+  const postcssPlugin = gpCssPostcssPlugin({ contentDirs: [] });
+  assert.strictEqual(postcssPlugin.postcssPlugin, '@generatedpixel/gp-css');
+
+  const vitePlugin = gpCssVitePlugin({ contentDirs: [] });
+  assert.strictEqual(vitePlugin.name, '@generatedpixel/gp-css');
+
+  const esbuildPlugin = gpCssEsbuildPlugin({ contentDirs: [] });
+  assert.strictEqual(esbuildPlugin.name, 'gp-css-esbuild');
+
+  const manifestCompiled = compile({
+    inputCss: '@gp-css utilities;',
+    content: ['<div class="bg-brand-accent p-gutter rounded-card"></div>'],
+    plugins: [
+      fromGpThemeManifest({
+        colors: { 'brand-accent': '#ff00aa', unused: '#123456', white: '#ffffff' },
+        spacing: { gutter: '1.5rem' },
+        radius: { card: '12px' }
+      })
+    ]
+  });
+  assert.ok(manifestCompiled.css.includes('--gp-color-brand-accent'), 'manifest color token emitted when used');
+  assert.ok(!manifestCompiled.css.includes('bg-unused'), 'unused manifest color utility tree-shaken');
+  assert.ok(manifestCompiled.css.includes('--gp-space-gutter'), 'manifest spacing token emitted when used');
+  assert.ok(manifestCompiled.css.includes('--gp-radius-card'), 'manifest radius token emitted when used');
+
+  const containerCompiled = compile({
+    inputCss: '@gp-css utilities;',
+    content: ['<div class="@container w-[calc(100%_+_2rem)] bg-[oklch(0.6_0.2_250_/_0.5)]"></div>']
+  });
+  assert.ok(containerCompiled.css.includes('container-type: inline-size;'), '@container utility emitted');
+  assert.ok(containerCompiled.css.includes('width: calc(100% + 2rem);'), 'calc with + operator allowed');
+  assert.ok(containerCompiled.css.includes('background-color: oklch(0.6 0.2 250 / 0.5);'), 'oklch with / alpha allowed');
+
+  const meta = exportGpCssMetadata();
+  assert.strictEqual(meta.version, '1.3.0');
+  assert.ok(meta.containerUtilities.includes('@container'), 'metadata includes @container');
+
+  console.log('✓ v1.3 @theme, color-mix(), logical spacing, starting: & plugins test passed');
 }
 
 console.log('All expanded gp-css tests passed successfully!');

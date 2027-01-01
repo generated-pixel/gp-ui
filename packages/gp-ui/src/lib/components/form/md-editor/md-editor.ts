@@ -7,10 +7,9 @@ import {
   ViewEncapsulation,
   ChangeDetectionStrategy,
   forwardRef,
-  ElementRef,
-  ViewChild
+  ElementRef, inject,
+  viewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { GpEditableBase } from '../../../base/gp-editable-base';
 import { GpIcon } from '../../../icons/icon';
@@ -42,8 +41,7 @@ const DEFAULT_MD_CONTROLS: GpMdEditorControl[] = [
 
 @Component({
   selector: 'gp-md-editor',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpIcon],
+  imports: [FormsModule, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -57,7 +55,7 @@ const DEFAULT_MD_CONTROLS: GpMdEditorControl[] = [
   styleUrl: './md-editor.scss'
 })
 export class GpMdEditor extends GpEditableBase<string> implements ControlValueAccessor {
-  @ViewChild('textareaRef') textareaRef?: ElementRef<HTMLTextAreaElement>;
+  public textareaRef = viewChild<ElementRef<HTMLTextAreaElement>>('textareaRef');
 
   public controls = input<GpMdEditorControl[]>(DEFAULT_MD_CONTROLS);
   public customActions = input<GpMdEditorCustomAction[]>([]);
@@ -94,7 +92,9 @@ export class GpMdEditor extends GpEditableBase<string> implements ControlValueAc
     return this.parseMarkdown(this.internalValue() || '');
   });
 
-  constructor(private el: ElementRef) {
+  private el = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_mdeditor_'));
   }
@@ -127,7 +127,7 @@ export class GpMdEditor extends GpEditableBase<string> implements ControlValueAc
       return;
     }
 
-    const textarea = this.textareaRef?.nativeElement;
+    const textarea = this.textareaRef()?.nativeElement;
     if (!textarea) {
       return;
     }
@@ -239,20 +239,6 @@ export class GpMdEditor extends GpEditableBase<string> implements ControlValueAc
         event.preventDefault();
         this.insertFormatting('link');
       }
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      const textarea = this.textareaRef?.nativeElement;
-      if (!textarea) {
-        return;
-      }
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const text = textarea.value;
-      const newText = text.substring(0, start) + '  ' + text.substring(end);
-      this.updateValue(newText);
-      setTimeout(() => {
-        textarea.setSelectionRange(start + 2, start + 2);
-      });
     }
   }
 

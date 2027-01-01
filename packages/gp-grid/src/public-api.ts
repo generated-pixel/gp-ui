@@ -17,6 +17,12 @@ export * from './lib/base/gp-grid-widget.base';
 
 // Services & Reactive Resolvers
 export * from './lib/services/widget-data-resolver';
+export * from './lib/services/grid-persistence';
+export * from './lib/services/grid-rule-evaluator';
+export * from './lib/services/grid-widget-catalog.service';
+
+// Directives
+export * from './lib/directives/gp-grid-drag-handle.directive';
 
 // Components
 export * from './lib/components/gp-grid-widget/grid-widget';

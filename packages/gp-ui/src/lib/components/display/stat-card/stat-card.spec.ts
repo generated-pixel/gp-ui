@@ -3,7 +3,6 @@ import { GpStatCard } from './stat-card';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpStatCard],
   template: `
     <gp-stat-card

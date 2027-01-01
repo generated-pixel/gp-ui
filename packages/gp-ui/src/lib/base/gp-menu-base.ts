@@ -1,4 +1,4 @@
-import { Directive, input, output, signal, ElementRef, HostListener, inject } from '@angular/core';
+import { Directive, input, output, signal, ElementRef, inject } from '@angular/core';
 import { GpBase } from './gp-base';
 import { GpMenuItem } from '../components/button/split-button/split-button';
 
@@ -6,7 +6,12 @@ import { GpMenuItem } from '../components/button/split-button/split-button';
  * Base class for all Menu and Navigation overlay components in gp-ui (Menu, TieredMenu, ContextMenu, Menubar, MegaMenu, PanelMenu, Dock, Breadcrumb).
  * Provides popup mode, dynamic viewport-safe coordinate positioning, outside-click auto-dismissal, escape key listener, and standard item click lifecycle.
  */
-@Directive()
+@Directive({
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()'
+  }
+})
 export abstract class GpMenuBase<T extends GpMenuItem = GpMenuItem> extends GpBase {
   protected menuHostEl = inject(ElementRef);
 
@@ -48,7 +53,6 @@ export abstract class GpMenuBase<T extends GpMenuItem = GpMenuItem> extends GpBa
   /** Currently hovered or active menu item */
   public activeItem = signal<T | null>(null);
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (
       this.popup() &&
@@ -60,7 +64,6 @@ export abstract class GpMenuBase<T extends GpMenuItem = GpMenuItem> extends GpBa
     }
   }
 
-  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.popup() && this.visible()) {
       this.hide();

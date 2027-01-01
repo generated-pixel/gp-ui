@@ -17,7 +17,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-panels-demo',
-  standalone: true,
   imports: [
     GpCard,
     GpPanel,

@@ -55,3 +55,23 @@ export interface GpGridLockToggleEvent {
   item: GpGridItem;
   locked: boolean;
 }
+
+/**
+ * Describes a single property change detected while a widget's options modal was open.
+ */
+export interface GpGridWidgetFieldChange {
+  field: string;
+  previousValue: any;
+  currentValue: any;
+}
+
+/**
+ * Event emitted when a widget's options modal closes, including any changes made while open.
+ */
+export interface GpGridOptionsCloseEvent {
+  item?: GpGridItem;
+  previousItem?: GpGridItem;
+  changed: boolean;
+  changes: GpGridWidgetFieldChange[];
+  summary: string;
+}

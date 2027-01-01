@@ -8,7 +8,6 @@ import { GpCheckableBase } from '../../../base/gp-checkable-base';
 
 @Component({
   selector: 'gp-checkbox',
-  standalone: true,
   imports: [GpIcon, GpRippleDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

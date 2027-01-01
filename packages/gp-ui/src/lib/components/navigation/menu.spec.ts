@@ -10,7 +10,6 @@ import { GpSplitButton, GpMenuItem } from '../button/split-button/split-button';
 import { GpSpeedDial } from '../button/speed-dial/speed-dial';
 
 @Component({
-  standalone: true,
   imports: [GpMenu, GpMenubar, GpContextMenu, GpTieredMenu, GpPanelMenu, GpMegaMenu, GpSplitButton, GpSpeedDial],
   template: `
     <gp-menu #menu [model]="menuItems" [popup]="true" />

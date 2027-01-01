@@ -3,7 +3,6 @@ import { Component, signal } from '@angular/core';
 import { GpInputTextDirective } from './input-text.directive';
 
 @Component({
-  standalone: true,
   imports: [GpInputTextDirective],
   template: ' <input gpInputText size="sm" [invalid]="isInvalid()" [disabled]="isDisabled()" /> '
 })

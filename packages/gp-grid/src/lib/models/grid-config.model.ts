@@ -5,6 +5,13 @@
 export type GpGridCompactType = 'vertical' | 'none';
 
 /**
+ * How clicking a widget's options button behaves:
+ * - 'event': emits optionsClick / itemOptionsClick only (default)
+ * - 'modal': opens a gp-dialog modal with the widget's options
+ */
+export type GpGridWidgetOptionsMode = 'event' | 'modal';
+
+/**
  * Responsive breakpoint identifiers for GpGrid.
  */
 export type GpGridBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -25,6 +32,63 @@ export const DEFAULT_GRID_BREAKPOINTS: Required<GpGridBreakpointsConfig> = {
   sm: { minWidth: 560, cols: 6 },
   xs: { minWidth: 0, cols: 4 }
 };
+
+/**
+ * Named device breakpoint key for multi-device responsive layouts.
+ */
+export type GpGridDeviceKey = 'desktop' | 'tablet' | 'mobile' | (string & {});
+
+/**
+ * Active device mode: 'auto' follows ResizeObserver container width; any device key locks to that authoring viewport.
+ */
+export type GpGridDeviceMode = 'auto' | GpGridDeviceKey;
+
+/**
+ * Configuration for a single device breakpoint (columns, optional rowHeight/gap, and authoring preview width).
+ */
+export interface GpGridDeviceConfig {
+  minWidth: number;
+  cols: number;
+  rowHeight?: number;
+  gap?: number;
+  /** Optional simulated max-width in pixels when authoring this device on a larger screen */
+  previewWidth?: number;
+  label?: string;
+}
+
+export const DEFAULT_GRID_DEVICES: Record<string, GpGridDeviceConfig> = {
+  desktop: { minWidth: 1024, cols: 12, label: 'Desktop' },
+  tablet: { minWidth: 640, cols: 8, previewWidth: 768, label: 'Tablet' },
+  mobile: { minWidth: 0, cols: 4, previewWidth: 390, label: 'Mobile' }
+};
+
+/**
+ * Device-specific geometry and visibility placement for a single grid widget.
+ */
+export interface GpGridDeviceItemPlacement {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hidden?: boolean;
+  locked?: boolean;
+  fixed?: boolean;
+}
+
+/**
+ * Portable, external-storage-ready multi-device responsive layout document (Schema v3).
+ */
+export interface GpGridResponsiveLayoutDocument {
+  version: 3;
+  schema: 'gp-grid-responsive-layout';
+  updatedAt: string;
+  breakpoints: Record<string, GpGridDeviceConfig>;
+  /** Device keys explicitly customized by the user (pinned against desktop cascade overwrites) */
+  customized: string[];
+  /** Per-device widget placements keyed by device name */
+  layouts: Record<string, GpGridDeviceItemPlacement[]>;
+}
 
 /**
  * Configuration options for a GpGrid instance.

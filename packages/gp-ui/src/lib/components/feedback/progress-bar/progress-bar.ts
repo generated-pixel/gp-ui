@@ -5,7 +5,6 @@ export type GpProgressBarMode = 'determinate' | 'indeterminate';
 
 @Component({
   selector: 'gp-progress-bar',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

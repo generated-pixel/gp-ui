@@ -3,7 +3,6 @@ import { Component, ChangeDetectionStrategy, ViewEncapsulation, input } from '@a
 
 @Component({
   selector: 'gp-button-group',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './button-group.html',

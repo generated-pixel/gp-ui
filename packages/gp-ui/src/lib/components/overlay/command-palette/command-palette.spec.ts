@@ -5,7 +5,6 @@ import { GpHotkeyService } from '../../../services/hotkey.service';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpCommandPalette],
   template: ' <gp-command-palette [items]="commands" [visible]="isOpen" /> '
 })

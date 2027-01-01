@@ -1,18 +1,20 @@
-.gp-skeleton {
-    background: linear-gradient(
-        90deg,
-        var(--gp-surface-hover) 25%,
-        var(--gp-surface-border) 50%,
-        var(--gp-surface-hover) 75%
-    );
-    background-size: 200% 100%;
-    animation: gp-skeleton-shimmer 1.5s infinite;
-    border-radius: var(--gp-border-radius);
-    height: 1.25rem;
-    width: 100%;
+@layer gp.components {
+  .gp-skeleton {
+      background: linear-gradient(
+          90deg,
+          var(--gp-color-surface-hover) 25%,
+          var(--gp-color-border) 50%,
+          var(--gp-color-surface-hover) 75%
+      );
+      background-size: 200% 100%;
+      animation: gp-skeleton-shimmer 1.5s infinite;
+      border-radius: var(--gp-radius-md);
+      height: 1.25rem;
+      width: 100%;
 
-    &--circle,
-    &-circle {
-        border-radius: 50% !important;
-    }
+      &--circle,
+      &-circle {
+          border-radius: 50% !important;
+      }
+  }
 }

@@ -8,11 +8,10 @@ import {
   ChangeDetectionStrategy,
   forwardRef,
   ElementRef,
-  ViewChild,
-  HostListener,
+  viewChild,
   inject
 } from '@angular/core';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { GpEditableBase } from '../../../base/gp-editable-base';
 import { GpIcon } from '../../../icons/icon';
@@ -53,8 +52,7 @@ const DEFAULT_CONTROLS: GpHtmlEditorControl[] = [
 
 @Component({
   selector: 'gp-html-editor',
-  standalone: true,
-  imports: [CommonModule, FormsModule, GpIcon],
+  imports: [FormsModule, GpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
@@ -65,11 +63,14 @@ const DEFAULT_CONTROLS: GpHtmlEditorControl[] = [
     }
   ],
   templateUrl: './html-editor.html',
-  styleUrl: './html-editor.scss'
+  styleUrl: './html-editor.scss',
+  host: {
+    '(document:selectionchange)': 'onSelectionChange()'
+  }
 })
 export class GpHtmlEditor extends GpEditableBase<string> implements ControlValueAccessor {
-  @ViewChild('contentArea') contentAreaRef?: ElementRef<HTMLDivElement>;
-  @ViewChild('sourceTextarea') sourceTextareaRef?: ElementRef<HTMLTextAreaElement>;
+  public contentAreaRef = viewChild<ElementRef<HTMLDivElement>>('contentArea');
+  public sourceTextareaRef = viewChild<ElementRef<HTMLTextAreaElement>>('sourceTextarea');
 
   public controls = input<GpHtmlEditorControl[]>(DEFAULT_CONTROLS);
   public customActions = input<GpHtmlEditorCustomAction[]>([]);
@@ -115,7 +116,9 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
 
   private document = inject(DOCUMENT);
 
-  constructor(private el: ElementRef) {
+  private el = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_htmleditor_'));
   }
@@ -130,8 +133,9 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
   public override writeValue(value: any): void {
     const val = value != null ? String(value) : '';
     this.internalValue.set(val);
-    if (this.contentAreaRef?.nativeElement) {
-      this.contentAreaRef.nativeElement.innerHTML = val;
+    const contentArea = this.contentAreaRef()?.nativeElement;
+    if (contentArea) {
+      contentArea.innerHTML = val;
     }
   }
 
@@ -146,8 +150,9 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
   public onSourceInput(newVal: string): void {
     this.updateValue(newVal);
     this.onHtmlChange.emit(newVal);
-    if (this.contentAreaRef?.nativeElement) {
-      this.contentAreaRef.nativeElement.innerHTML = newVal;
+    const contentArea = this.contentAreaRef()?.nativeElement;
+    if (contentArea) {
+      contentArea.innerHTML = newVal;
     }
   }
 
@@ -165,7 +170,7 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
       return;
     }
     this.restoreSelection();
-    this.contentAreaRef?.nativeElement.focus();
+    this.contentAreaRef()?.nativeElement.focus();
 
     this.document.execCommand(command, false, value);
     this.syncContent();
@@ -236,8 +241,9 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
   public toggleSourceMode(): void {
     const next = !this.isSourceMode();
     this.isSourceMode.set(next);
-    if (!next && this.contentAreaRef?.nativeElement) {
-      this.contentAreaRef.nativeElement.innerHTML = this.internalValue() || '';
+    const contentArea = this.contentAreaRef()?.nativeElement;
+    if (!next && contentArea) {
+      contentArea.innerHTML = this.internalValue() || '';
     }
   }
 
@@ -263,7 +269,6 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
     } catch (_) {}
   }
 
-  @HostListener('document:selectionchange')
   onSelectionChange(): void {
     if (this.isFocused()) {
       this.checkActiveFormats();
@@ -323,8 +328,9 @@ export class GpHtmlEditor extends GpEditableBase<string> implements ControlValue
   }
 
   private syncContent(): void {
-    if (this.contentAreaRef?.nativeElement) {
-      const html = this.contentAreaRef.nativeElement.innerHTML;
+    const contentArea = this.contentAreaRef()?.nativeElement;
+    if (contentArea) {
+      const html = contentArea.innerHTML;
       this.updateValue(html);
       this.onHtmlChange.emit(html);
     }

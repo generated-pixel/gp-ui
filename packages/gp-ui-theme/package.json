@@ -1,9 +1,42 @@
 {
   "name": "@generatedpixel/gp-ui-theme",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Design Token Driven Theming System for gp-ui",
-  "main": "src/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "type": "module",
   "style": "src/index.css",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./base.css": "./src/base.css",
+    "./compat.css": "./src/compat.css",
+    "./compat-components.css": "./src/compat-components.css",
+    "./index.css": "./src/index.css",
+    "./src/index.css": "./src/index.css",
+    "./src/themes/*": "./src/themes/*",
+    "./tokens-manifest.json": "./src/tokens-manifest.json",
+    "./themes/*": "./src/themes/*",
+    "./css/*": "./src/themes/*",
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./schema": {
+      "types": "./dist/tokens/schema.d.ts",
+      "default": "./dist/tokens/schema.js"
+    }
+  },
   "keywords": [
     "design-tokens",
     "theme",

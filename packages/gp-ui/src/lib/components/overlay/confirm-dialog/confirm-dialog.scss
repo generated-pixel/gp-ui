@@ -1,27 +1,29 @@
-.gp-confirm-dialog {
-    &__body,
-    &-body {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
+@layer gp.components {
+  .gp-confirm-dialog {
+      &__body,
+      &-body {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+      }
 
-    &__icon,
-    &-icon {
-        color: var(--gp-primary);
-        flex-shrink: 0;
-    }
+      &__icon,
+      &-icon {
+          color: var(--gp-color-primary);
+          flex-shrink: 0;
+      }
 
-    &__message,
-    &-message {
-        font-size: var(--gp-font-size-base);
-        color: var(--gp-text-color);
-    }
+      &__message,
+      &-message {
+          font-size: var(--gp-text-base);
+          color: var(--gp-color-text);
+      }
 
-    &__footer,
-    &-footer {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
-    }
+      &__footer,
+      &-footer {
+          display: flex;
+          gap: 0.5rem;
+          justify-content: flex-end;
+      }
+  }
 }

@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import {
@@ -25,10 +24,8 @@ import { GpThemeManager, GpThemeDensity, GpRadiusPreset } from 'gp-ui-theme';
 
 @Component({
   selector: 'app-v12-showcase',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     FormsModule,
     RouterModule,
     GpButton,

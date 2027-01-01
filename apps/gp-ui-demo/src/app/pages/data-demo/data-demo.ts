@@ -7,7 +7,6 @@ import { getComponentDoc } from '../component-docs/component-docs.data';
 
 @Component({
   selector: 'app-data-demo',
-  standalone: true,
   imports: [GpTable, GpColumn, GpButton, GpTag, GpDataView, DocCode, DocApiTable],
   templateUrl: './data-demo.html',
   styleUrl: './data-demo.scss'

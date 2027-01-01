@@ -14,11 +14,14 @@
           type="text"
           class="gp-grid-search-input"
           [placeholder]="normalizedData().filterPlaceholder || filterPlaceholder()"
+          [attr.aria-label]="normalizedData().filterPlaceholder || filterPlaceholder() || 'Filter table'"
           [value]="filterQuery()"
           (input)="filterQuery.set($any($event.target).value)"
         />
         @if (filterQuery()) {
-        <button type="button" class="gp-grid-search-clear" (click)="filterQuery.set('')">×</button>
+        <button type="button" class="gp-grid-search-clear" aria-label="Clear search" (click)="filterQuery.set('')">
+          <span aria-hidden="true">×</span>
+        </button>
         }
       </div>
       } @if (normalizedData().exportable !== false) {
@@ -60,10 +63,10 @@
       <tbody>
         @for (row of effectiveRows(); track $index) {
         <tr
-          [class.gp-grid-table-row--clickable]="!!row['routerLink'] || !!rowClick"
+          [class.gp-grid-table-row--clickable]="!!row['routerLink'] || !!row['onClick'] || !!normalizedData().onRowClick"
           (click)="onRowClicked(row, $event)"
           (keydown.enter)="onRowClicked(row, $event)"
-          tabindex="0"
+          [attr.tabindex]="row['routerLink'] || row['onClick'] || normalizedData().onRowClick ? 0 : null"
         >
           @for (col of effectiveColumns(); track col.field) {
           <td [style.textAlign]="col.align || 'left'">

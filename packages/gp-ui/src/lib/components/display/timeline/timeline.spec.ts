@@ -3,7 +3,6 @@ import { GpTimeline, GpTimelineEvent } from './timeline';
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpTimeline],
   template: ' <gp-timeline [value]="events" layout="vertical" align="alternate" /> '
 })

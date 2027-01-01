@@ -165,12 +165,31 @@ export class GpRuleEngineService {
   }
 
   /**
-   * Import rules from JSON string.
+   * Export registered rules wrapped in a versioned schema envelope for durable persistence.
+   */
+  public exportRulesEnvelopeAsJson(): string {
+    return JSON.stringify(
+      {
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        rules: this.rules()
+      },
+      null,
+      2
+    );
+  }
+
+  /**
+   * Import rules from JSON string (supports raw rule arrays, single rules, or `{ schemaVersion, rules }` envelopes).
    */
   public importRulesFromJson(json: string): GpRuleValidationResult {
     try {
       const parsed = JSON.parse(json);
-      const list = Array.isArray(parsed) ? parsed : [parsed];
+      const rawRules =
+        parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.rules)
+          ? parsed.rules
+          : parsed;
+      const list = Array.isArray(rawRules) ? rawRules : [rawRules];
       const validation = GpRuleValidator.validate(list);
       if (validation.valid) {
         this.registerRules(list);
@@ -208,9 +227,7 @@ export class GpRuleEngineService {
     }
 
     const availableRules = scopedRules || this.rules();
-    const activeRules = availableRules
-      .filter((r) => r.enabled !== false)
-      .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+    const activeRules = this.sortRulesTopologically(availableRules.filter((r) => r.enabled !== false));
 
     const matchingRules = activeRules.filter((rule) => {
       return this.matchesTrigger(rule, eventType, targetField, context);
@@ -234,6 +251,60 @@ export class GpRuleEngineService {
     }
 
     return executionResults;
+  }
+
+  private sortRulesTopologically(rules: GpBusinessRule[]): GpBusinessRule[] {
+    const byPriority = (a: GpBusinessRule, b: GpBusinessRule) => (b.priority || 0) - (a.priority || 0);
+    // Deduplicate by ID (latest wins) before building dependency graph
+    const uniqueMap = new Map<string, GpBusinessRule>();
+    for (const r of rules) {
+      uniqueMap.set(r.id, r);
+    }
+    const deduped = Array.from(uniqueMap.values());
+    if (deduped.length <= 1 || !deduped.some((r) => r.dependsOn && r.dependsOn.length > 0)) {
+      return deduped.sort(byPriority);
+    }
+
+    const inDegree = new Map<string, number>();
+    const dependents = new Map<string, string[]>();
+
+    for (const r of deduped) {
+      inDegree.set(r.id, 0);
+      dependents.set(r.id, []);
+    }
+
+    for (const r of deduped) {
+      for (const depId of new Set(r.dependsOn || [])) {
+        if (depId !== r.id && uniqueMap.has(depId)) {
+          inDegree.set(r.id, (inDegree.get(r.id) || 0) + 1);
+          dependents.get(depId)!.push(r.id);
+        }
+      }
+    }
+
+    const ready: GpBusinessRule[] = deduped.filter((r) => (inDegree.get(r.id) || 0) === 0).sort(byPriority);
+    const ordered: GpBusinessRule[] = [];
+
+    while (ready.length > 0) {
+      const current = ready.shift()!;
+      ordered.push(current);
+      for (const nextId of dependents.get(current.id) || []) {
+        const nextDeg = (inDegree.get(nextId) || 0) - 1;
+        inDegree.set(nextId, nextDeg);
+        if (nextDeg === 0) {
+          ready.push(uniqueMap.get(nextId)!);
+          ready.sort(byPriority);
+        }
+      }
+    }
+
+    if (ordered.length < deduped.length) {
+      const seen = new Set(ordered.map((r) => r.id));
+      const remaining = deduped.filter((r) => !seen.has(r.id)).sort(byPriority);
+      ordered.push(...remaining);
+    }
+
+    return ordered;
   }
 
   /**

@@ -1,51 +1,53 @@
-.gp-meter-group,
-.gp-metergroup {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
+@layer gp.components {
+  .gp-meter-group,
+  .gp-metergroup {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
 
-    &__meters,
-    &-meters {
-        display: flex;
-        height: 0.75rem;
-        background: var(--gp-surface-hover);
-        border-radius: var(--gp-border-radius-full);
-        overflow: hidden;
-    }
+      &__meters,
+      &-meters {
+          display: flex;
+          height: 0.75rem;
+          background: var(--gp-color-surface-hover);
+          border-radius: var(--gp-radius-full);
+          overflow: hidden;
+      }
 
-    &__meter,
-    &-meter {
-        height: 100%;
-        transition: width 0.3s ease;
-    }
+      &__meter,
+      &-meter {
+          height: 100%;
+          transition: width 0.3s ease;
+      }
 
-    &__labels,
-    &-labels {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
+      &__labels,
+      &-labels {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+      }
 
-    &__label-item,
-    &-label-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        font-size: var(--gp-font-size-xs);
-        color: var(--gp-text-color-secondary);
-    }
+      &__label-item,
+      &-label-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-size: var(--gp-text-xs);
+          color: var(--gp-color-text-secondary);
+      }
 
-    &__label-dot,
-    &-label-dot {
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
-    }
+      &__label-dot,
+      &-label-dot {
+          width: 0.5rem;
+          height: 0.5rem;
+          border-radius: 50%;
+      }
 
-    &__label-text,
-    &-label-text {
-        font-weight: 500;
-        color: var(--gp-text-color);
-    }
+      &__label-text,
+      &-label-text {
+          font-weight: 500;
+          color: var(--gp-color-text);
+      }
+  }
 }

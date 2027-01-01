@@ -7,8 +7,7 @@ import {
   ViewEncapsulation,
   forwardRef,
   computed,
-  ElementRef,
-  HostListener,
+  ElementRef, inject,
   signal
 } from '@angular/core';
 
@@ -17,7 +16,6 @@ import { UniqueId } from '../../../utils/unique-id';
 
 @Component({
   selector: 'gp-slider',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -29,7 +27,10 @@ import { UniqueId } from '../../../utils/unique-id';
     }
   ],
   templateUrl: './slider.html',
-  styleUrl: './slider.scss'
+  styleUrl: './slider.scss',
+  host: {
+    '(document:pointerup)': 'onDocumentPointerUp()'
+  }
 })
 export class GpSlider extends GpEditableBase implements ControlValueAccessor {
   public min = input<number>(0);
@@ -43,7 +44,9 @@ export class GpSlider extends GpEditableBase implements ControlValueAccessor {
   public isDragging = signal<boolean>(false);
   private activePointerId: number | null = null;
 
-  constructor(private el: ElementRef) {
+  private el = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_slider_'));
   }
@@ -119,7 +122,6 @@ export class GpSlider extends GpEditableBase implements ControlValueAccessor {
     }
   }
 
-  @HostListener('document:pointerup')
   onDocumentPointerUp(): void {
     if (this.isDragging()) {
       this.isDragging.set(false);

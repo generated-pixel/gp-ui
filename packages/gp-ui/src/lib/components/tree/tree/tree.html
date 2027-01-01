@@ -31,7 +31,8 @@
   <li
     class="gp-tree__node gp-tree-node"
     role="treeitem"
-    [attr.aria-expanded]="node.expanded"
+    [attr.aria-expanded]="node.children && node.children.length > 0 ? !!node.expanded : null"
+    [attr.aria-selected]="selectionMode() ? isNodeSelected(node) : null"
     [style.padding-left.rem]="level * 1.25"
   >
     <div
@@ -39,10 +40,11 @@
       [class.gp-tree__node-content--selected]="isNodeSelected(node)"
       [class.gp-tree-node-selected]="isNodeSelected(node)"
       tabindex="0"
-      [attr.aria-selected]="isNodeSelected(node)"
       (click)="onNodeClick(node, $event)"
       (keydown.enter)="onNodeClick(node, $event)"
       (keydown.space)="$event.preventDefault(); onNodeClick(node, $event)"
+      (keydown.arrowright)="node.children?.length && !node.expanded ? toggleNode(node, $event) : null"
+      (keydown.arrowleft)="node.children?.length && node.expanded ? toggleNode(node, $event) : null"
     >
       @if (node.children && node.children.length > 0) {
       <button

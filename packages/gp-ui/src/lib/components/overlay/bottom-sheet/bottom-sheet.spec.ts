@@ -4,7 +4,6 @@ import { GpBottomSheetService } from './bottom-sheet.service';
 import { Component, signal } from '@angular/core';
 
 @Component({
-  standalone: true,
   imports: [GpBottomSheet],
   template: ' <gp-bottom-sheet [visible]="isVisible()" title="Quick Options" /> '
 })

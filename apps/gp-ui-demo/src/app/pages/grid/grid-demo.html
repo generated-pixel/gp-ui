@@ -39,9 +39,18 @@
     <section class="studio-toolbar">
       <div class="toolbar-group">
         <!-- Add Widget Dropdown -->
-        <div class="add-widget-dropdown">
-          <gp-button label="Add Widget" icon="plus" styleClass="btn-primary add-btn" />
-          <div class="dropdown-menu">
+        <div class="add-widget-dropdown" [class.add-widget-dropdown--open]="addMenuOpen()" (keydown.escape)="closeAddMenu()">
+          <gp-button
+            label="Add Widget"
+            icon="plus"
+            styleClass="btn-primary add-btn"
+            [attr.aria-expanded]="addMenuOpen()"
+            aria-haspopup="menu"
+            (onClickEvent)="toggleAddMenu($event)"
+          />
+          @if (addMenuOpen()) {
+          <div class="add-widget-backdrop" (click)="closeAddMenu()"></div>
+          <div class="dropdown-menu" role="menu">
             <gp-button
               label="Revenue KPI Card (4x2)"
               icon="star"
@@ -85,6 +94,7 @@
               (onClickEvent)="addWidget('notes')"
             />
           </div>
+          }
         </div>
 
         <!-- Preset & Reset Actions -->
@@ -107,6 +117,26 @@
           title="Pack widgets upwards"
         />
         <gp-button
+          label="Undo"
+          icon="undo"
+          variant="outlined"
+          severity="secondary"
+          styleClass="btn-secondary"
+          [disabled]="!gridComponent()?.canUndo()"
+          (onClickEvent)="undoGrid()"
+          title="Undo last layout change (Ctrl+Z)"
+        />
+        <gp-button
+          label="Redo"
+          icon="redo"
+          variant="outlined"
+          severity="secondary"
+          styleClass="btn-secondary"
+          [disabled]="!gridComponent()?.canRedo()"
+          (onClickEvent)="redoGrid()"
+          title="Redo layout change (Ctrl+Y)"
+        />
+        <gp-button
           label="Clear Grid"
           icon="trash"
           variant="outlined"
@@ -118,6 +148,43 @@
       </div>
 
       <div class="toolbar-group toolbar-group--settings">
+        <!-- Multi-Device Authoring Switcher -->
+        <div class="setting-item">
+          <label>Device:</label>
+          <gp-segmented-control
+            [options]="deviceModeOptions"
+            [value]="deviceMode()"
+            size="sm"
+            (segmentChange)="onDeviceModeChange($event)"
+          />
+          @if (deviceMode() !== 'desktop' && deviceMode() !== 'auto' && gridComponent()?.isActiveDeviceCustomized()) {
+          <gp-button
+            label="Reset Device"
+            icon="refresh"
+            size="sm"
+            variant="text"
+            (onClickEvent)="resetActiveDevice()"
+            title="Re-derive this device layout from Desktop"
+          />
+          }
+          @if (hiddenCountOnActiveDevice() > 0) {
+          <gp-button
+            [label]="'Show ' + hiddenCountOnActiveDevice() + ' Hidden'"
+            icon="eye"
+            size="sm"
+            variant="outlined"
+            severity="info"
+            (onClickEvent)="showAllHiddenOnDevice()"
+          />
+          }
+        </div>
+
+        <!-- Rule-Driven Alert Toggle -->
+        <div class="setting-item setting-item--toggle">
+          <label>Alert Rules:</label>
+          <gp-switch [value]="alertRulesEnabled()" (valueChange)="alertRulesEnabled.set($event)" />
+        </div>
+
         <!-- Column Selector -->
         <div class="setting-item">
           <label>Columns:</label>
@@ -137,6 +204,17 @@
             [value]="rowHeight()"
             ariaLabel="Grid row height"
             (onChange)="rowHeight.set($event.value)"
+          />
+        </div>
+
+        <!-- Options Mode Selector -->
+        <div class="setting-item">
+          <label>Options UI:</label>
+          <gp-select
+            [options]="optionsModeOptions"
+            [value]="optionsMode()"
+            ariaLabel="Widget options mode"
+            (onChange)="optionsMode.set($event.value)"
           />
         </div>
 
@@ -192,6 +270,8 @@
     <main class="grid-canvas-wrapper">
       <gp-grid
         [(items)]="widgets"
+        [(deviceMode)]="deviceMode"
+        [(responsiveLayouts)]="responsiveLayouts"
         [columns]="columns()"
         [rowHeight]="rowHeight()"
         [gap]="gap()"
@@ -199,10 +279,16 @@
         [animate]="animateTransitions()"
         [readonly]="isReadonly()"
         [showGridLines]="showGridLines()"
+        [optionsMode]="optionsMode()"
+        [showLockButton]="true"
+        [registerCommands]="true"
+        [respectDensity]="respectDensity()"
+        [itemRules]="activeItemRules()"
         (itemMoved)="onItemMoved($event)"
         (itemResized)="onItemResized($event)"
         (itemRemoved)="onItemRemoved($event)"
         (itemOptionsClick)="onOptionsClicked($event)"
+        (itemOptionsClose)="onOptionsClosed($event)"
       >
         <!-- Custom Widget Template Outlet -->
         <ng-template #widgetTemplate let-item>
@@ -216,10 +302,60 @@
             [closeable]="item.closeable"
             [fixed]="item.fixed"
             [locked]="item.locked"
-            (close)="gridComponent?.removeWidget(item.id)"
+            [optionsMode]="optionsMode()"
+            [showLockButton]="true"
+            (close)="gridComponent()?.removeWidget(item.id)"
             (optionsClick)="onOptionsClicked({ event: $event.event, item: item })"
+            (optionsClose)="onOptionsClosed($event)"
             (lockToggle)="toggleItemLock(item)"
           >
+            <!-- Custom Options Panel (rendered on 3D flip back-face OR in gp-dialog modal) -->
+            <ng-template #widgetOptions let-close="close">
+              <div class="demo-widget-options">
+                <div class="demo-opt-field">
+                  <label class="demo-opt-label">Widget Title</label>
+                  <input
+                    type="text"
+                    class="demo-opt-input"
+                    [value]="item.title || ''"
+                    (input)="updateItemTitle(item, $any($event.target).value)"
+                  />
+                </div>
+
+                <div class="demo-opt-field">
+                  <label class="demo-opt-label">Quick Size ({{ item.w }} × {{ item.h }})</label>
+                  <div class="demo-opt-chips">
+                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 4, 2)">4×2</button>
+                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 6, 3)">6×3</button>
+                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 8, 3)">8×3</button>
+                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 12, 3)">Full</button>
+                  </div>
+                </div>
+
+                <div class="demo-opt-actions">
+                  <button
+                    type="button"
+                    class="gp-grid-widget-opt-btn"
+                    [class.gp-grid-widget-opt-btn--active]="item.locked"
+                    (click)="toggleItemLock(item)"
+                  >
+                    <gp-icon [name]="item.locked ? 'lock-open' : 'lock'" size="13px" />
+                    <span>{{ item.locked ? 'Unlock' : 'Lock' }}</span>
+                  </button>
+                  <button type="button" class="gp-grid-widget-opt-btn" (click)="toggleHideOnDevice(item); close()">
+                    <gp-icon name="eye-slash" size="13px" />
+                    <span>Hide on {{ gridComponent()?.activeDevice() || 'device' }}</span>
+                  </button>
+                  <button type="button" class="gp-grid-widget-opt-btn" (click)="duplicateWidget(item); close()">
+                    <gp-icon name="copy" size="13px" />
+                    <span>Duplicate</span>
+                  </button>
+                  <button type="button" class="gp-grid-widget-opt-btn demo-opt-done" (click)="close()">
+                    <span>Done</span>
+                  </button>
+                </div>
+              </div>
+            </ng-template>
             <!-- WIDGET BODY 1: KPI REVENUE -->
             @if (item.customData?.type === 'kpi-revenue') {
             <div class="widget-kpi-content">
@@ -464,6 +600,34 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Multi-Device Portable JSON (Schema v3) -->
+      <details class="json-details" open>
+        <summary>Portable Multi-Device Layout JSON (Schema v3 — Save to External DB / API)</summary>
+        <div class="flex justify-end gap-2 mb-2">
+          <gp-button label="Copy v3 JSON" icon="copy" size="sm" variant="outlined" (onClickEvent)="copyResponsiveJson()" />
+        </div>
+        <pre class="json-viewer">{{ formattedResponsiveJson() }}</pre>
+        <div class="mt-3 flex flex-col gap-2">
+          <textarea
+            class="demo-opt-input"
+            rows="3"
+            placeholder="Paste v2 or v3 layout JSON here to import..."
+            [value]="importJsonDraft()"
+            (input)="importJsonDraft.set($any($event.target).value)"
+          ></textarea>
+          <div class="flex justify-end">
+            <gp-button
+              label="Import JSON"
+              icon="upload"
+              size="sm"
+              severity="primary"
+              [disabled]="!importJsonDraft().trim()"
+              (onClickEvent)="applyImportedJson()"
+            />
+          </div>
+        </div>
+      </details>
 
       <!-- Raw Reactive JSON -->
       <details class="json-details">

@@ -8,8 +8,7 @@ import {
   forwardRef,
   signal,
   computed,
-  ElementRef,
-  HostListener
+  ElementRef, inject
 } from '@angular/core';
 
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -27,7 +26,6 @@ export interface GpCascadeSelectItem {
 
 @Component({
   selector: 'gp-cascade-select',
-  standalone: true,
   imports: [GpIcon, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -39,7 +37,11 @@ export interface GpCascadeSelectItem {
     }
   ],
   templateUrl: './cascade-select.html',
-  styleUrl: './cascade-select.scss'
+  styleUrl: './cascade-select.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)'
+  }
 })
 export class GpCascadeSelect extends GpEditableBase implements ControlValueAccessor {
   public listboxId = computed<string>(() => this.inputId() + '_tree');
@@ -55,12 +57,13 @@ export class GpCascadeSelect extends GpEditableBase implements ControlValueAcces
   protected activeItemLevel1 = signal<any>(null);
   protected activeItemLevel2 = signal<any>(null);
 
-  constructor(public hostElRef: ElementRef) {
+  public hostElRef = inject(ElementRef);
+
+  constructor() {
     super();
     this.defaultInputId.set(UniqueId.generate('gp_cascadeselect_'));
   }
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.hostElRef.nativeElement.contains(event.target)) {
       this.overlayVisible.set(false);
@@ -99,12 +102,39 @@ export class GpCascadeSelect extends GpEditableBase implements ControlValueAcces
   public onItemClick(item: any, level: number): void {
     const childrenKey = this.optionGroupChildren();
     const children = item[childrenKey];
-    if (!children || children.length === 0) {
-      const valKey = this.optionValue();
-      const val = valKey ? item[valKey] || item : item;
-      this.updateValue(val);
-      this.handleControlBlur();
-      this.onChange.emit({ value: val });
+    if (children && children.length > 0) {
+      if (level === 1) {
+        this.onLevel1Hover(item);
+      } else if (level === 2) {
+        this.onLevel2Hover(item);
+      }
+      return;
+    }
+    const valKey = this.optionValue();
+    const val = valKey ? item[valKey] || item : item;
+    this.updateValue(val);
+    this.handleControlBlur();
+    this.onChange.emit({ value: val });
+    this.overlayVisible.set(false);
+  }
+
+  public onKeyDown(event: KeyboardEvent): void {
+    if (this.isEffectivelyDisabled() || this.readonly()) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!this.overlayVisible()) {
+        this.overlayVisible.set(true);
+      }
+    } else if (event.key === 'Escape') {
+      this.overlayVisible.set(false);
+    }
+  }
+
+  protected onEscape(event: Event): void {
+    if (this.overlayVisible()) {
+      event.preventDefault();
       this.overlayVisible.set(false);
     }
   }
