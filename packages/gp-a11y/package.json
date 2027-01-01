@@ -1,0 +1,45 @@
+{
+  "name": "@generatedpixel/gp-a11y",
+  "version": "1.4.0",
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./core": "./src/core.ts",
+    "./styles.css": "./styles.css"
+  },
+  "description": "First-party, token-native Angular Accessibility Widget & Suite — one-click profiles, typography scaling, dyslexia mode, contrast/color-blindness filters, reading guide & mask, and skip links.",
+  "keywords": [
+    "angular",
+    "accessibility",
+    "a11y",
+    "wcag",
+    "ada",
+    "dyslexia",
+    "high-contrast",
+    "reading-guide",
+    "gp-ui"
+  ],
+  "author": "Generated Pixel",
+  "license": "MIT",
+  "homepage": "https://gp-ui.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/generated-pixel/gp-ui.git",
+    "directory": "packages/gp-a11y"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=18.0.0",
+    "@angular/common": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@generatedpixel/gp-ui": {
+      "optional": true
+    },
+    "@generatedpixel/gp-ui-icons": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
