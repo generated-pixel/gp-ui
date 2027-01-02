@@ -25,6 +25,7 @@
     "test": "node tools/run-tests.js",
     "test:consumer": "node tools/validate-consumer.js",
     "generate": "node tools/generate-component.js",
+    "generate:stats": "node tools/generate-stats.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "node tools/lint.js",

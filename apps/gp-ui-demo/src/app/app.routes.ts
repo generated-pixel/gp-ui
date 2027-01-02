@@ -59,6 +59,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cicd-guide/cicd-guide').then((m) => m.CiCdGuidePage)
   },
   {
+    path: 'stats-for-nerds',
+    loadComponent: () => import('./pages/stats-for-nerds/stats-for-nerds').then((m) => m.StatsForNerdsPage)
+  },
+  {
     path: 'component/grid',
     loadComponent: () => import('./pages/grid/grid-demo').then((m) => m.GridDemo)
   },

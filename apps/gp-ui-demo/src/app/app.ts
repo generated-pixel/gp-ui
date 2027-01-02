@@ -116,6 +116,7 @@ export class App {
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },
     { name: 'CI/CD Integration', route: '/cicd', category: 'General', icon: 'terminal', badge: 'Guide' },
+    { name: 'Stats for Nerds', route: '/stats-for-nerds', category: 'General', icon: 'meter', badge: 'v1.4' },
     { name: 'Button', route: '/component/button', category: 'Components', icon: 'check' },
     { name: 'Split Button', route: '/component/split-button', category: 'Components', icon: 'check' },
     { name: 'Speed Dial', route: '/component/speed-dial', category: 'Components', icon: 'check' },
@@ -279,6 +280,10 @@ export class App {
         '/rules': {
           title: 'Reactive Business Rule Engine & Visual Builder — gp-ui',
           desc: 'Dynamic JSON-based rule engine with condition inspectors, directive bindings, and visual expression builders for Angular.'
+        },
+        '/stats-for-nerds': {
+          title: 'Stats for Nerds — gp-ui Codebase Telemetry',
+          desc: 'Live lines-of-code, file count, language breakdown, and package telemetry across the @generatedpixel/gp-ui monorepo.'
         }
       };
 
