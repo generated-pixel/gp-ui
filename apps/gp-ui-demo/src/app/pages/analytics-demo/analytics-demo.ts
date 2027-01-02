@@ -22,7 +22,7 @@ import { DocCode } from '../../shared/doc-code';
     <div class="doc-section">
       <div class="doc-section-title">
         <span>&#64;generatedpixel/gp-analytics — Designer, Dashboards &amp; Standalone Widgets</span>
-        <gp-badge value="GA v1.4.0" severity="success" size="sm" />
+        <gp-badge value="v1.4.0" severity="success" size="sm" />
       </div>
       <p class="doc-section-desc">
         Full-stack Angular 22.3 BI suite supporting three first-class modes:
