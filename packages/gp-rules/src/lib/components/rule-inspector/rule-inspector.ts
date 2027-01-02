@@ -10,13 +10,13 @@ import {
 } from '@angular/core';
 import { DatePipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { GpButton, GpBadge, GpIcon } from '@generatedpixel/gp-ui';
+import { GpButton, GpBadge, GpIcon, GpInputText } from '@generatedpixel/gp-ui';
 import { GpRuleEngineService } from '../../engine/rule-engine.service';
 import { GpRuleExecutionLog } from '../../types/context.types';
 
 @Component({
   selector: 'gp-rule-inspector',
-  imports: [DatePipe, JsonPipe, FormsModule, GpButton, GpBadge, GpIcon],
+  imports: [DatePipe, JsonPipe, FormsModule, GpButton, GpBadge, GpIcon, GpInputText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './rule-inspector.html',

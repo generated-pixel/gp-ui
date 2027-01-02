@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GpButton, GpInputText, GpSelect, GpIcon, GpInputNumber, UniqueId } from '@generatedpixel/gp-ui';
+import { GpButton, GpCheckbox, GpInputText, GpLabel, GpSelect, GpIcon, GpInputNumber, UniqueId } from '@generatedpixel/gp-ui';
 import { GpBusinessRule } from '../../types/rule.types';
 import { GpRuleEventType } from '../../types/trigger.types';
 import { GpRuleOperator } from '../../types/condition.types';
@@ -9,7 +9,7 @@ import { GpRuleFieldSchema } from '../../types/schema.types';
 
 @Component({
   selector: 'gp-rule-builder',
-  imports: [FormsModule, GpButton, GpInputText, GpSelect, GpIcon, GpInputNumber],
+  imports: [FormsModule, GpButton, GpCheckbox, GpInputText, GpLabel, GpSelect, GpIcon, GpInputNumber],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './rule-builder.html',

@@ -54,45 +54,44 @@
   <!-- Filter & Search Controls -->
   @if (engine.logs().length > 0) {
   <div class="inspector-filters">
-    <input
-      type="text"
-      class="inspector-search-input"
+    <gp-input-text
+      size="sm"
+      iconLeft="search"
+      [clearable]="true"
+      styleClass="inspector-search-input"
       placeholder="Filter logs by rule, event, or action..."
-      aria-label="Filter logs by rule, event, or action"
+      ariaLabel="Filter logs by rule, event, or action"
       [ngModel]="filterQuery()"
-      (ngModelChange)="filterQuery.set($event)"
+      (ngModelChange)="filterQuery.set($event ?? '')"
     />
     <div class="status-toggle-group" role="group" aria-label="Filter logs by execution status">
-      <button
-        type="button"
-        class="status-filter-btn"
-        [class.active]="statusFilter() === 'all'"
-        [attr.aria-pressed]="statusFilter() === 'all'"
-        aria-label="Show all logs"
-        (click)="statusFilter.set('all')"
-      >
-        All ({{ engine.logs().length }})
-      </button>
-      <button
-        type="button"
-        class="status-filter-btn"
-        [class.active]="statusFilter() === 'matched'"
-        [attr.aria-pressed]="statusFilter() === 'matched'"
-        aria-label="Show matched logs"
-        (click)="statusFilter.set('matched')"
-      >
-        Matched ({{ engine.matchedExecutions() }})
-      </button>
-      <button
-        type="button"
-        class="status-filter-btn"
-        [class.active]="statusFilter() === 'unmatched'"
-        [attr.aria-pressed]="statusFilter() === 'unmatched'"
-        aria-label="Show unmatched logs"
-        (click)="statusFilter.set('unmatched')"
-      >
-        Unmatched ({{ engine.logs().length - engine.matchedExecutions() }})
-      </button>
+      <gp-button
+        size="sm"
+        [label]="'All (' + engine.logs().length + ')'"
+        [severity]="statusFilter() === 'all' ? 'primary' : 'secondary'"
+        [variant]="statusFilter() === 'all' ? 'filled' : 'outlined'"
+        [styleClass]="'status-filter-btn' + (statusFilter() === 'all' ? ' active' : '')"
+        ariaLabel="Show all logs"
+        (onClickEvent)="statusFilter.set('all')"
+      />
+      <gp-button
+        size="sm"
+        [label]="'Matched (' + engine.matchedExecutions() + ')'"
+        [severity]="statusFilter() === 'matched' ? 'primary' : 'secondary'"
+        [variant]="statusFilter() === 'matched' ? 'filled' : 'outlined'"
+        [styleClass]="'status-filter-btn' + (statusFilter() === 'matched' ? ' active' : '')"
+        ariaLabel="Show matched logs"
+        (onClickEvent)="statusFilter.set('matched')"
+      />
+      <gp-button
+        size="sm"
+        [label]="'Unmatched (' + (engine.logs().length - engine.matchedExecutions()) + ')'"
+        [severity]="statusFilter() === 'unmatched' ? 'primary' : 'secondary'"
+        [variant]="statusFilter() === 'unmatched' ? 'filled' : 'outlined'"
+        [styleClass]="'status-filter-btn' + (statusFilter() === 'unmatched' ? ' active' : '')"
+        ariaLabel="Show unmatched logs"
+        (onClickEvent)="statusFilter.set('unmatched')"
+      />
     </div>
   </div>
   }
