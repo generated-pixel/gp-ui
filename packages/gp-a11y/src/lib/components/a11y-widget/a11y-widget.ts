@@ -8,6 +8,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
+import { GpButton, GpSegmentedControl, GpSegmentedOption } from '@generatedpixel/gp-ui';
 import {
   GP_A11Y_PROFILES,
   GpA11yColorBlindFilter,
@@ -31,7 +32,7 @@ export type GpA11yWidgetTab = 'profiles' | 'content' | 'color' | 'orientation';
  */
 @Component({
   selector: 'gp-a11y-widget',
-  imports: [GpA11yReadingGuide, GpA11yReadingMask],
+  imports: [GpButton, GpSegmentedControl, GpA11yReadingGuide, GpA11yReadingMask],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './a11y-widget.html',
@@ -61,6 +62,13 @@ export class GpA11yWidget {
 
   protected readonly profiles = GP_A11Y_PROFILES;
 
+  protected readonly tabOptions: GpSegmentedOption<GpA11yWidgetTab>[] = [
+    { label: 'Profiles', value: 'profiles' },
+    { label: 'Content', value: 'content' },
+    { label: 'Color', value: 'color' },
+    { label: 'Orientation', value: 'orientation' }
+  ];
+
   protected readonly contrastModes: { value: GpA11yContrastMode; label: string }[] = [
     { value: 'default', label: 'Default' },
     { value: 'high-contrast', label: 'High Contrast' },
@@ -77,19 +85,19 @@ export class GpA11yWidget {
     { value: 'tritanopia', label: 'Tritanopia' }
   ];
 
-  protected readonly saturations: { value: GpA11ySaturation; label: string }[] = [
+  protected readonly saturations: GpSegmentedOption<GpA11ySaturation>[] = [
     { value: 'default', label: 'Normal' },
     { value: 'low', label: 'Low' },
     { value: 'high', label: 'High' }
   ];
 
-  protected readonly cursors: { value: GpA11yCursorMode; label: string }[] = [
+  protected readonly cursors: GpSegmentedOption<GpA11yCursorMode>[] = [
     { value: 'default', label: 'Default' },
     { value: 'black', label: 'Big Black' },
     { value: 'white', label: 'Big White' }
   ];
 
-  protected readonly alignments: { value: GpA11yTextAlign; label: string }[] = [
+  protected readonly alignments: GpSegmentedOption<GpA11yTextAlign>[] = [
     { value: 'default', label: 'Default' },
     { value: 'left', label: 'Left' },
     { value: 'center', label: 'Center' },

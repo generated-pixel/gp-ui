@@ -73,56 +73,22 @@
       </div>
       <div class="gp-a11y-panel__header-actions">
         @if (a11y.hasActiveAdjustments()) {
-          <button type="button" class="gp-a11y-btn-ghost" (click)="a11y.resetAll()">Reset</button>
+          <gp-button label="Reset" size="sm" variant="text" severity="secondary" styleClass="gp-a11y-btn-ghost" (onClickEvent)="a11y.resetAll()" />
         }
-        <button type="button" class="gp-a11y-btn-close" aria-label="Close accessibility menu" (click)="closePanel()">
-          <span aria-hidden="true">×</span>
-        </button>
+        <gp-button icon="times" [iconOnly]="true" size="sm" variant="text" severity="secondary" styleClass="gp-a11y-btn-close" ariaLabel="Close accessibility menu" (onClickEvent)="closePanel()" />
       </div>
     </header>
 
     <!-- Section Tabs -->
-    <div class="gp-a11y-tabs" role="tablist" aria-label="Accessibility categories">
-      <button
-        type="button"
-        role="tab"
-        class="gp-a11y-tab"
-        [class.gp-a11y-tab--active]="activeTab() === 'profiles'"
-        [attr.aria-selected]="activeTab() === 'profiles'"
-        (click)="setTab('profiles')"
-      >
-        Profiles
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="gp-a11y-tab"
-        [class.gp-a11y-tab--active]="activeTab() === 'content'"
-        [attr.aria-selected]="activeTab() === 'content'"
-        (click)="setTab('content')"
-      >
-        Content
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="gp-a11y-tab"
-        [class.gp-a11y-tab--active]="activeTab() === 'color'"
-        [attr.aria-selected]="activeTab() === 'color'"
-        (click)="setTab('color')"
-      >
-        Color
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="gp-a11y-tab"
-        [class.gp-a11y-tab--active]="activeTab() === 'orientation'"
-        [attr.aria-selected]="activeTab() === 'orientation'"
-        (click)="setTab('orientation')"
-      >
-        Orientation
-      </button>
+    <div class="gp-a11y-tabs">
+      <gp-segmented-control
+        size="sm"
+        [fullWidth]="true"
+        ariaLabel="Accessibility categories"
+        [options]="tabOptions"
+        [value]="activeTab()"
+        (segmentChange)="setTab($event)"
+      />
     </div>
 
     <!-- Panel Body -->
@@ -150,8 +116,8 @@
           <div class="gp-a11y-stepper">
             <span class="gp-a11y-stepper__label">Text Size ({{ Math.round(a11y.preferences().fontScale * 100) }}%)</span>
             <div class="gp-a11y-stepper__btns">
-              <button type="button" class="gp-a11y-step-btn" aria-label="Decrease text size" (click)="a11y.stepFontScale(-0.1)">−</button>
-              <button type="button" class="gp-a11y-step-btn" aria-label="Increase text size" (click)="a11y.stepFontScale(0.1)">+</button>
+              <gp-button icon="minus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Decrease text size" (onClickEvent)="a11y.stepFontScale(-0.1)" />
+              <gp-button icon="plus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Increase text size" (onClickEvent)="a11y.stepFontScale(0.1)" />
             </div>
           </div>
 
@@ -159,8 +125,8 @@
           <div class="gp-a11y-stepper">
             <span class="gp-a11y-stepper__label">Line Height ({{ Math.round(a11y.preferences().lineHeightScale * 100) }}%)</span>
             <div class="gp-a11y-stepper__btns">
-              <button type="button" class="gp-a11y-step-btn" aria-label="Decrease line height" (click)="a11y.stepLineHeight(-0.15)">−</button>
-              <button type="button" class="gp-a11y-step-btn" aria-label="Increase line height" (click)="a11y.stepLineHeight(0.15)">+</button>
+              <gp-button icon="minus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Decrease line height" (onClickEvent)="a11y.stepLineHeight(-0.15)" />
+              <gp-button icon="plus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Increase line height" (onClickEvent)="a11y.stepLineHeight(0.15)" />
             </div>
           </div>
 
@@ -168,8 +134,8 @@
           <div class="gp-a11y-stepper">
             <span class="gp-a11y-stepper__label">Letter Spacing ({{ a11y.preferences().letterSpacing }}em)</span>
             <div class="gp-a11y-stepper__btns">
-              <button type="button" class="gp-a11y-step-btn" aria-label="Decrease letter spacing" (click)="a11y.stepLetterSpacing(-0.025)">−</button>
-              <button type="button" class="gp-a11y-step-btn" aria-label="Increase letter spacing" (click)="a11y.stepLetterSpacing(0.025)">+</button>
+              <gp-button icon="minus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Decrease letter spacing" (onClickEvent)="a11y.stepLetterSpacing(-0.025)" />
+              <gp-button icon="plus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Increase letter spacing" (onClickEvent)="a11y.stepLetterSpacing(0.025)" />
             </div>
           </div>
 
@@ -177,67 +143,62 @@
           <div class="gp-a11y-stepper">
             <span class="gp-a11y-stepper__label">Word Spacing ({{ a11y.preferences().wordSpacing }}em)</span>
             <div class="gp-a11y-stepper__btns">
-              <button type="button" class="gp-a11y-step-btn" aria-label="Decrease word spacing" (click)="a11y.stepWordSpacing(-0.05)">−</button>
-              <button type="button" class="gp-a11y-step-btn" aria-label="Increase word spacing" (click)="a11y.stepWordSpacing(0.05)">+</button>
+              <gp-button icon="minus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Decrease word spacing" (onClickEvent)="a11y.stepWordSpacing(-0.05)" />
+              <gp-button icon="plus" [iconOnly]="true" size="sm" variant="outlined" severity="secondary" styleClass="gp-a11y-step-btn" ariaLabel="Increase word spacing" (onClickEvent)="a11y.stepWordSpacing(0.05)" />
             </div>
           </div>
 
           <!-- Toggle Grid -->
           <div class="gp-a11y-toggle-grid">
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().dyslexiaFont"
-              [attr.aria-pressed]="a11y.preferences().dyslexiaFont"
-              (click)="a11y.update('dyslexiaFont', !a11y.preferences().dyslexiaFont, 'Dyslexia friendly font toggled.')"
-            >
-              Dyslexia Font
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().highlightLinks"
-              [attr.aria-pressed]="a11y.preferences().highlightLinks"
-              (click)="a11y.update('highlightLinks', !a11y.preferences().highlightLinks, 'Highlight links toggled.')"
-            >
-              Highlight Links
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().highlightHeadings"
-              [attr.aria-pressed]="a11y.preferences().highlightHeadings"
-              (click)="a11y.update('highlightHeadings', !a11y.preferences().highlightHeadings, 'Highlight headings toggled.')"
-            >
-              Highlight Headings
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().hideImages"
-              [attr.aria-pressed]="a11y.preferences().hideImages"
-              (click)="a11y.update('hideImages', !a11y.preferences().hideImages, 'Hide images toggled.')"
-            >
-              Hide Images
-            </button>
+            <gp-button
+              label="Dyslexia Font"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().dyslexiaFont ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().dyslexiaFont ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().dyslexiaFont ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('dyslexiaFont', !a11y.preferences().dyslexiaFont, 'Dyslexia friendly font toggled.')"
+            />
+            <gp-button
+              label="Highlight Links"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().highlightLinks ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().highlightLinks ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().highlightLinks ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('highlightLinks', !a11y.preferences().highlightLinks, 'Highlight links toggled.')"
+            />
+            <gp-button
+              label="Highlight Headings"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().highlightHeadings ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().highlightHeadings ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().highlightHeadings ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('highlightHeadings', !a11y.preferences().highlightHeadings, 'Highlight headings toggled.')"
+            />
+            <gp-button
+              label="Hide Images"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().hideImages ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().hideImages ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().hideImages ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('hideImages', !a11y.preferences().hideImages, 'Hide images toggled.')"
+            />
           </div>
 
           <!-- Text Alignment -->
           <div class="gp-a11y-group">
             <span class="gp-a11y-group__label">Text Alignment</span>
-            <div class="gp-a11y-pill-row" role="group" aria-label="Text alignment">
-              @for (a of alignments; track a.value) {
-                <button
-                  type="button"
-                  class="gp-a11y-pill"
-                  [class.gp-a11y-pill--active]="a11y.preferences().textAlign === a.value"
-                  [attr.aria-pressed]="a11y.preferences().textAlign === a.value"
-                  (click)="a11y.update('textAlign', a.value, 'Text alignment set to ' + a.label)"
-                >
-                  {{ a.label }}
-                </button>
-              }
-            </div>
+            <gp-segmented-control
+              size="sm"
+              [fullWidth]="true"
+              ariaLabel="Text alignment"
+              [options]="alignments"
+              [value]="a11y.preferences().textAlign"
+              (segmentChange)="a11y.update('textAlign', $event, 'Text alignment set to ' + $event)"
+            />
           </div>
         </div>
       }
@@ -248,15 +209,15 @@
             <span class="gp-a11y-group__label">Contrast Mode</span>
             <div class="gp-a11y-toggle-grid" role="group" aria-label="Contrast mode">
               @for (mode of contrastModes; track mode.value) {
-                <button
-                  type="button"
-                  class="gp-a11y-tile"
-                  [class.gp-a11y-tile--active]="a11y.preferences().contrastMode === mode.value"
-                  [attr.aria-pressed]="a11y.preferences().contrastMode === mode.value"
-                  (click)="a11y.update('contrastMode', mode.value, 'Contrast mode set to ' + mode.label)"
-                >
-                  {{ mode.label }}
-                </button>
+                <gp-button
+                  [label]="mode.label"
+                  size="sm"
+                  [fluid]="true"
+                  [severity]="a11y.preferences().contrastMode === mode.value ? 'primary' : 'secondary'"
+                  [variant]="a11y.preferences().contrastMode === mode.value ? 'filled' : 'outlined'"
+                  [styleClass]="'gp-a11y-tile' + (a11y.preferences().contrastMode === mode.value ? ' gp-a11y-tile--active' : '')"
+                  (onClickEvent)="a11y.update('contrastMode', mode.value, 'Contrast mode set to ' + mode.label)"
+                />
               }
             </div>
           </div>
@@ -265,34 +226,29 @@
             <span class="gp-a11y-group__label">Color-Blindness Filter</span>
             <div class="gp-a11y-toggle-grid" role="group" aria-label="Color-blindness filter">
               @for (f of colorBlindFilters; track f.value) {
-                <button
-                  type="button"
-                  class="gp-a11y-tile"
-                  [class.gp-a11y-tile--active]="a11y.preferences().colorBlindFilter === f.value"
-                  [attr.aria-pressed]="a11y.preferences().colorBlindFilter === f.value"
-                  (click)="a11y.update('colorBlindFilter', f.value, 'Color blindness filter set to ' + f.label)"
-                >
-                  {{ f.label }}
-                </button>
+                <gp-button
+                  [label]="f.label"
+                  size="sm"
+                  [fluid]="true"
+                  [severity]="a11y.preferences().colorBlindFilter === f.value ? 'primary' : 'secondary'"
+                  [variant]="a11y.preferences().colorBlindFilter === f.value ? 'filled' : 'outlined'"
+                  [styleClass]="'gp-a11y-tile' + (a11y.preferences().colorBlindFilter === f.value ? ' gp-a11y-tile--active' : '')"
+                  (onClickEvent)="a11y.update('colorBlindFilter', f.value, 'Color blindness filter set to ' + f.label)"
+                />
               }
             </div>
           </div>
 
           <div class="gp-a11y-group">
             <span class="gp-a11y-group__label">Saturation</span>
-            <div class="gp-a11y-pill-row" role="group" aria-label="Color saturation">
-              @for (s of saturations; track s.value) {
-                <button
-                  type="button"
-                  class="gp-a11y-pill"
-                  [class.gp-a11y-pill--active]="a11y.preferences().saturation === s.value"
-                  [attr.aria-pressed]="a11y.preferences().saturation === s.value"
-                  (click)="a11y.update('saturation', s.value, 'Saturation set to ' + s.label)"
-                >
-                  {{ s.label }}
-                </button>
-              }
-            </div>
+            <gp-segmented-control
+              size="sm"
+              [fullWidth]="true"
+              ariaLabel="Color saturation"
+              [options]="saturations"
+              [value]="a11y.preferences().saturation"
+              (segmentChange)="a11y.update('saturation', $event, 'Saturation set to ' + $event)"
+            />
           </div>
         </div>
       }
@@ -300,68 +256,61 @@
       @if (activeTab() === 'orientation') {
         <div class="gp-a11y-controls" role="tabpanel" aria-label="Orientation and motor adjustments">
           <div class="gp-a11y-toggle-grid">
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().pauseAnimations"
-              [attr.aria-pressed]="a11y.preferences().pauseAnimations"
-              (click)="a11y.update('pauseAnimations', !a11y.preferences().pauseAnimations, 'Pause animations toggled.')"
-            >
-              Pause Animations
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().enhancedFocus"
-              [attr.aria-pressed]="a11y.preferences().enhancedFocus"
-              (click)="a11y.update('enhancedFocus', !a11y.preferences().enhancedFocus, 'Enhanced focus ring toggled.')"
-            >
-              Enhanced Focus
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().readingGuide"
-              [attr.aria-pressed]="a11y.preferences().readingGuide"
-              (click)="a11y.update('readingGuide', !a11y.preferences().readingGuide, 'Reading guide toggled.')"
-            >
-              Reading Guide
-            </button>
-            <button
-              type="button"
-              class="gp-a11y-tile"
-              [class.gp-a11y-tile--active]="a11y.preferences().readingMask"
-              [attr.aria-pressed]="a11y.preferences().readingMask"
-              (click)="a11y.update('readingMask', !a11y.preferences().readingMask, 'Reading mask toggled.')"
-            >
-              Reading Mask
-            </button>
+            <gp-button
+              label="Pause Animations"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().pauseAnimations ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().pauseAnimations ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().pauseAnimations ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('pauseAnimations', !a11y.preferences().pauseAnimations, 'Pause animations toggled.')"
+            />
+            <gp-button
+              label="Enhanced Focus"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().enhancedFocus ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().enhancedFocus ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().enhancedFocus ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('enhancedFocus', !a11y.preferences().enhancedFocus, 'Enhanced focus ring toggled.')"
+            />
+            <gp-button
+              label="Reading Guide"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().readingGuide ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().readingGuide ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().readingGuide ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('readingGuide', !a11y.preferences().readingGuide, 'Reading guide toggled.')"
+            />
+            <gp-button
+              label="Reading Mask"
+              size="sm"
+              [fluid]="true"
+              [severity]="a11y.preferences().readingMask ? 'primary' : 'secondary'"
+              [variant]="a11y.preferences().readingMask ? 'filled' : 'outlined'"
+              [styleClass]="'gp-a11y-tile' + (a11y.preferences().readingMask ? ' gp-a11y-tile--active' : '')"
+              (onClickEvent)="a11y.update('readingMask', !a11y.preferences().readingMask, 'Reading mask toggled.')"
+            />
           </div>
 
           <div class="gp-a11y-group">
             <span class="gp-a11y-group__label">Cursor Size</span>
-            <div class="gp-a11y-pill-row" role="group" aria-label="Cursor size">
-              @for (c of cursors; track c.value) {
-                <button
-                  type="button"
-                  class="gp-a11y-pill"
-                  [class.gp-a11y-pill--active]="a11y.preferences().largeCursor === c.value"
-                  [attr.aria-pressed]="a11y.preferences().largeCursor === c.value"
-                  (click)="a11y.update('largeCursor', c.value, 'Cursor set to ' + c.label)"
-                >
-                  {{ c.label }}
-                </button>
-              }
-            </div>
+            <gp-segmented-control
+              size="sm"
+              [fullWidth]="true"
+              ariaLabel="Cursor size"
+              [options]="cursors"
+              [value]="a11y.preferences().largeCursor"
+              (segmentChange)="a11y.update('largeCursor', $event, 'Cursor set to ' + $event)"
+            />
           </div>
         </div>
       }
     </div>
 
     <footer class="gp-a11y-panel__footer">
-      <button type="button" class="gp-a11y-footer-link" (click)="toggleStatement()">
-        Accessibility Statement
-      </button>
+      <gp-button label="Accessibility Statement" size="sm" variant="link" styleClass="gp-a11y-footer-link" (onClickEvent)="toggleStatement()" />
       <span class="gp-a11y-footer-brand">Powered by @generatedpixel/gp-a11y</span>
     </footer>
 
@@ -369,7 +318,7 @@
       <div class="gp-a11y-statement" role="region" aria-label="Accessibility Statement">
         <div class="gp-a11y-statement__head">
           <strong>Accessibility Statement</strong>
-          <button type="button" class="gp-a11y-btn-ghost" (click)="toggleStatement()">Back</button>
+          <gp-button label="Back" size="sm" variant="text" severity="secondary" styleClass="gp-a11y-btn-ghost" (onClickEvent)="toggleStatement()" />
         </div>
         <p>
           {{ a11y.config.organizationName || 'This application' }} is built with
