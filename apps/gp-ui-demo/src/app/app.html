@@ -225,7 +225,7 @@
                   <gp-icon [name]="item.icon" size="0.9em" class="nav-icon" />
                   <span class="nav-label">{{ item.name }}</span>
                   @if (item.badge) {
-                  <gp-badge [value]="item.badge" severity="primary" size="sm" />
+                  <gp-badge [value]="item.badge" [severity]="getBadgeSeverity(item)" size="sm" />
                   }
                 </a>
 
@@ -313,7 +313,7 @@
               <gp-icon [name]="item.icon" size="0.85em" class="slideout-item__icon" />
               <span class="slideout-item__name">{{ item.name }}</span>
               @if (item.badge) {
-              <gp-badge [value]="item.badge" severity="primary" size="sm" />
+              <gp-badge [value]="item.badge" [severity]="getBadgeSeverity(item)" size="sm" />
               }
             </a>
           </li>

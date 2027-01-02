@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import {
   GpBadge,
+  GpBadgeSeverity,
   GpButton,
   GpDirectionService,
   GpInputText,
@@ -34,6 +35,7 @@ export interface ComponentCatalogueItem {
   category: string;
   icon: string;
   badge?: string;
+  badgeSeverity?: GpBadgeSeverity;
   children?: ComponentCatalogueItem[];
 }
 
@@ -540,6 +542,16 @@ export class App {
       this.flyoutTimer = null;
     }
     this.activeFlyoutCategory.set(null);
+  }
+
+  public getBadgeSeverity(item: ComponentCatalogueItem): GpBadgeSeverity {
+    if (item.badgeSeverity) {
+      return item.badgeSeverity;
+    }
+    if (item.badge?.startsWith('v1.4')) {
+      return 'success';
+    }
+    return 'primary';
   }
 
   public getFlyoutItems(): ComponentCatalogueItem[] {
