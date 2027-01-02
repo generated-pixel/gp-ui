@@ -40,14 +40,29 @@ function analyzeGroup(name, dirPath, kind) {
   let html = 0;
   let cssScss = 0;
   let tests = 0;
+  let testFiles = 0;
+  let unitTests = 0;
 
   for (const file of files) {
-    const lines = countLines(file);
+    const content = fs.readFileSync(file, 'utf8');
+    const lines = content ? content.split(/\r?\n/).length : 0;
     total += lines;
     const base = path.basename(file);
     const ext = path.extname(file).toLowerCase();
-    if (/\.(spec|test)\.(ts|js|mjs)$/.test(base) || name === 'tests') {
+    const isTestFile = /\.(spec|test)\.(ts|js|mjs)$/.test(base) || name === 'tests';
+    if (isTestFile) {
       tests += lines;
+      testFiles++;
+      const itMatches = content.match(/^\s*(?:it|test)\s*\(/gm);
+      if (itMatches && itMatches.length > 0) {
+        unitTests += itMatches.length;
+      } else {
+        // Node assert-style suite (e.g. gp-css compiler.test.ts with numbered // Test N: blocks)
+        const blockMatches = content.match(/^\s*\/\/\s*Test\s+\d+\s*:/gm);
+        if (blockMatches && blockMatches.length > 0) {
+          unitTests += blockMatches.length;
+        }
+      }
     } else if (ext === '.ts' || ext === '.js' || ext === '.mjs') {
       tsJs += lines;
     } else if (ext === '.html') {
@@ -65,7 +80,9 @@ function analyzeGroup(name, dirPath, kind) {
     tsJs,
     html,
     cssScss,
-    tests
+    tests,
+    testFiles,
+    unitTests
   };
 }
 
@@ -112,9 +129,11 @@ const totals = projects.reduce(
     acc.html += p.html;
     acc.cssScss += p.cssScss;
     acc.tests += p.tests;
+    acc.testFiles += p.testFiles;
+    acc.unitTests += p.unitTests;
     return acc;
   },
-  { files: 0, total: 0, tsJs: 0, html: 0, cssScss: 0, tests: 0 }
+  { files: 0, total: 0, tsJs: 0, html: 0, cssScss: 0, tests: 0, testFiles: 0, unitTests: 0 }
 );
 
 const libraryTotals = projects
@@ -212,6 +231,8 @@ export interface ProjectLocRow {
   html: number;
   cssScss: number;
   tests: number;
+  testFiles: number;
+  unitTests: number;
   sharePct: number;
 }
 
@@ -236,6 +257,8 @@ export interface RepoStatsSnapshot {
     html: number;
     cssScss: number;
     tests: number;
+    testFiles: number;
+    unitTests: number;
   };
   libraryTotals: {
     files: number;

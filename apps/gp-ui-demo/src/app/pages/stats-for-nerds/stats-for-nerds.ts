@@ -5,7 +5,7 @@ import { GpIcon } from 'gp-ui-icons';
 import { ProjectKind, ProjectLocRow, REPO_STATS } from './stats-for-nerds.data';
 
 type KindFilter = 'all' | ProjectKind;
-type SortColumn = 'project' | 'files' | 'total' | 'tsJs' | 'html' | 'cssScss' | 'tests';
+type SortColumn = 'project' | 'files' | 'total' | 'tsJs' | 'html' | 'cssScss' | 'tests' | 'unitTests';
 
 interface LanguageSlice {
   label: string;
@@ -76,9 +76,11 @@ export class StatsForNerdsPage {
         acc.html += p.html;
         acc.cssScss += p.cssScss;
         acc.tests += p.tests;
+        acc.testFiles += p.testFiles;
+        acc.unitTests += p.unitTests;
         return acc;
       },
-      { files: 0, total: 0, tsJs: 0, html: 0, cssScss: 0, tests: 0 }
+      { files: 0, total: 0, tsJs: 0, html: 0, cssScss: 0, tests: 0, testFiles: 0, unitTests: 0 }
     );
   });
 

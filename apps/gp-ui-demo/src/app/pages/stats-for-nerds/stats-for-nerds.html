@@ -24,9 +24,9 @@
         <span class="stats-kpi-sub">{{ stats.packageCount }} publishable packages</span>
       </div>
       <div class="stats-kpi-card">
-        <span class="stats-kpi-value">{{ stats.totals.tests | number }}</span>
-        <span class="stats-kpi-label">Test Lines</span>
-        <span class="stats-kpi-sub">Vitest + Node test suites</span>
+        <span class="stats-kpi-value">{{ stats.totals.unitTests | number }}</span>
+        <span class="stats-kpi-label">Unit Tests</span>
+        <span class="stats-kpi-sub">{{ stats.totals.testFiles }} files · {{ stats.totals.tests | number }} LOC</span>
       </div>
       <div class="stats-kpi-card">
         <span class="stats-kpi-value">{{ stats.componentCount }}</span>
@@ -126,7 +126,12 @@
             </th>
             <th class="num">
               <button type="button" class="sort-btn" (click)="toggleSort('tests')">
-                Tests {{ sortIndicator('tests') }}
+                Test LOC {{ sortIndicator('tests') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('unitTests')">
+                Unit Tests {{ sortIndicator('unitTests') }}
               </button>
             </th>
           </tr>
@@ -154,6 +159,7 @@
               <td class="num">{{ row.html | number }}</td>
               <td class="num">{{ row.cssScss | number }}</td>
               <td class="num">{{ row.tests | number }}</td>
+              <td class="num">{{ row.unitTests | number }}</td>
             </tr>
           }
         </tbody>
@@ -167,6 +173,7 @@
             <td class="num"><strong>{{ filteredTotals().html | number }}</strong></td>
             <td class="num"><strong>{{ filteredTotals().cssScss | number }}</strong></td>
             <td class="num"><strong>{{ filteredTotals().tests | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().unitTests | number }}</strong></td>
           </tr>
         </tfoot>
       </table>

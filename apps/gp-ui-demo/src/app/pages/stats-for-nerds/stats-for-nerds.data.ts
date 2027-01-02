@@ -11,6 +11,8 @@ export interface ProjectLocRow {
   html: number;
   cssScss: number;
   tests: number;
+  testFiles: number;
+  unitTests: number;
   sharePct: number;
 }
 
@@ -35,6 +37,8 @@ export interface RepoStatsSnapshot {
     html: number;
     cssScss: number;
     tests: number;
+    testFiles: number;
+    unitTests: number;
   };
   libraryTotals: {
     files: number;
@@ -47,8 +51,8 @@ export interface RepoStatsSnapshot {
 export const REPO_STATS: RepoStatsSnapshot = {
   "generatedAt": "2027-01-02",
   "gitBranch": "1.4.0",
-  "gitSha": "d3e41c1",
-  "gitCommits": 494,
+  "gitSha": "cba7735",
+  "gitCommits": 495,
   "angularVersion": "22.3.4",
   "typescriptVersion": "6.0.3",
   "vitestVersion": "4.1.11",
@@ -60,11 +64,13 @@ export const REPO_STATS: RepoStatsSnapshot = {
   "docsLines": 372,
   "totals": {
     "files": 754,
-    "total": 100709,
-    "tsJs": 56070,
-    "html": 14318,
+    "total": 100741,
+    "tsJs": 56095,
+    "html": 14325,
     "cssScss": 21360,
-    "tests": 8961
+    "tests": 8961,
+    "testFiles": 133,
+    "unitTests": 423
   },
   "libraryTotals": {
     "files": 652,
@@ -81,17 +87,21 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 5876,
       "cssScss": 11810,
       "tests": 5985,
+      "testFiles": 111,
+      "unitTests": 299,
       "sharePct": 42.5
     },
     {
       "project": "apps/gp-ui-demo",
       "kind": "app",
       "files": 87,
-      "total": 24308,
-      "tsJs": 11471,
-      "html": 6891,
+      "total": 24317,
+      "tsJs": 11473,
+      "html": 6898,
       "cssScss": 5946,
       "tests": 0,
+      "testFiles": 0,
+      "unitTests": 0,
       "sharePct": 24.1
     },
     {
@@ -103,6 +113,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 742,
       "cssScss": 1564,
       "tests": 659,
+      "testFiles": 4,
+      "unitTests": 30,
       "sharePct": 7.8
     },
     {
@@ -114,6 +126,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 0,
       "cssScss": 1035,
       "tests": 471,
+      "testFiles": 2,
+      "unitTests": 23,
       "sharePct": 7.6
     },
     {
@@ -125,6 +139,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 390,
       "cssScss": 377,
       "tests": 929,
+      "testFiles": 9,
+      "unitTests": 45,
       "sharePct": 5.7
     },
     {
@@ -136,6 +152,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 0,
       "cssScss": 0,
       "tests": 310,
+      "testFiles": 1,
+      "unitTests": 8,
       "sharePct": 5.3
     },
     {
@@ -147,6 +165,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 0,
       "cssScss": 0,
       "tests": 371,
+      "testFiles": 1,
+      "unitTests": 10,
       "sharePct": 3.4
     },
     {
@@ -158,18 +178,22 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 395,
       "cssScss": 584,
       "tests": 92,
+      "testFiles": 1,
+      "unitTests": 4,
       "sharePct": 1.9
     },
     {
       "project": "tools",
       "kind": "tooling",
       "files": 13,
-      "total": 939,
-      "tsJs": 939,
+      "total": 962,
+      "tsJs": 962,
       "html": 0,
       "cssScss": 0,
       "tests": 0,
-      "sharePct": 0.9
+      "testFiles": 0,
+      "unitTests": 0,
+      "sharePct": 1
     },
     {
       "project": "packages/gp-ui-icons",
@@ -180,6 +204,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 24,
       "cssScss": 44,
       "tests": 53,
+      "testFiles": 2,
+      "unitTests": 4,
       "sharePct": 0.6
     },
     {
@@ -191,6 +217,8 @@ export const REPO_STATS: RepoStatsSnapshot = {
       "html": 0,
       "cssScss": 0,
       "tests": 91,
+      "testFiles": 2,
+      "unitTests": 0,
       "sharePct": 0.1
     }
   ]
