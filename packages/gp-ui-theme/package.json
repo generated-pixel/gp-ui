@@ -1,6 +1,6 @@
 {
   "name": "@generatedpixel/gp-ui-theme",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Design Token Driven Theming System for gp-ui",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

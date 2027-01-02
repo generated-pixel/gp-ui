@@ -79,7 +79,10 @@
   } @case ('split-button') {
   <gp-split-button label="Save" icon="check" [model]="demoMenuItems" severity="primary" />
   } @case ('speed-dial') {
-  <gp-speed-dial [model]="demoMenuItems" direction="up" />
+  <div style="display: flex; align-items: flex-end; gap: 3rem; min-height: 200px; padding: 1rem 1.5rem">
+    <gp-speed-dial [model]="demoMenuItems" direction="up" />
+    <gp-speed-dial [model]="demoMenuItems" direction="right" buttonSeverity="secondary" />
+  </div>
   } @case ('toggle-button') {
   <gp-toggle-button label="Bold" [value]="true" />
   } @case ('label') {
@@ -240,7 +243,27 @@ Live **markdown** rendering with tables, task lists, and code blocks.'"
   } @case ('listbox') {
   <gp-listbox [options]="demoOptions" />
   } @case ('autocomplete') {
-  <gp-autocomplete [suggestions]="demoCities" placeholder="Search cities (e.g. Rome, Paris, Tokyo...)" />
+  <div style="display: flex; flex-wrap: wrap; gap: 1rem; width: 100%; align-items: flex-start">
+    <div style="width: 260px">
+      <gp-autocomplete
+        [suggestions]="demoCities"
+        [dropdown]="true"
+        panelMinWidth="24rem"
+        overlayPlacement="bottom-start"
+        appendTo="body"
+        placeholder="Wider panel, left-aligned (body)..."
+      />
+    </div>
+    <div style="width: 260px">
+      <gp-autocomplete
+        [suggestions]="demoCities"
+        [dropdown]="true"
+        [matchWidth]="true"
+        appendTo="self"
+        placeholder="Match input width (self)..."
+      />
+    </div>
+  </div>
   } @case ('tree-select') {
   <gp-tree-select [options]="demoTreeNodes" placeholder="Select department" />
   } @case ('date-picker') {

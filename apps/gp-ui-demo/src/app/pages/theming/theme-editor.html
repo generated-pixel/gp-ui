@@ -46,22 +46,10 @@
     <!-- Left Column: Guided Controls -->
     <aside class="ts-controls">
       <nav class="ts-tabs" aria-label="Theme studio sections">
-        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'quick'" (click)="activeTab.set('quick')">
-          <gp-icon name="sparkles" size="14px" />
-          <span>Quick Setup</span>
-        </button>
-        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'palette'" (click)="activeTab.set('palette')">
-          <gp-icon name="palette" size="14px" />
-          <span>Surfaces</span>
-        </button>
-        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'advanced'" (click)="activeTab.set('advanced')">
-          <gp-icon name="sliders" size="14px" />
-          <span>Typography</span>
-        </button>
-        <button type="button" class="ts-tab" [class.ts-tab--active]="activeTab() === 'export'" (click)="activeTab.set('export')">
-          <gp-icon name="code" size="14px" />
-          <span>Export</span>
-        </button>
+        <gp-button label="Quick Setup" icon="sparkles" size="sm" [severity]="activeTab() === 'quick' ? 'primary' : 'secondary'" [variant]="activeTab() === 'quick' ? 'filled' : 'text'" (onClickEvent)="activeTab.set('quick')" />
+        <gp-button label="Surfaces" icon="palette" size="sm" [severity]="activeTab() === 'palette' ? 'primary' : 'secondary'" [variant]="activeTab() === 'palette' ? 'filled' : 'text'" (onClickEvent)="activeTab.set('palette')" />
+        <gp-button label="Typography" icon="sliders" size="sm" [severity]="activeTab() === 'advanced' ? 'primary' : 'secondary'" [variant]="activeTab() === 'advanced' ? 'filled' : 'text'" (onClickEvent)="activeTab.set('advanced')" />
+        <gp-button label="Export" icon="code" size="sm" [severity]="activeTab() === 'export' ? 'primary' : 'secondary'" [variant]="activeTab() === 'export' ? 'filled' : 'text'" (onClickEvent)="activeTab.set('export')" />
       </nav>
 
       <div class="ts-controls__body">

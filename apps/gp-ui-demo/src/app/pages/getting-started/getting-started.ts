@@ -1,6 +1,6 @@
 import { Component, signal, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { GpButton, GpTag, GpIcon, GP_UI_VERSION } from 'gp-ui';
+import { GpButton, GpSegmentedControl, GpSegmentedOption, GpTag, GpIcon, GP_UI_VERSION } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
 
 interface GpPackageItem {
@@ -17,13 +17,20 @@ interface GpPackageItem {
 
 @Component({
   selector: 'app-getting-started',
-  imports: [RouterModule, GpButton, GpTag, GpIcon, DocCode],
+  imports: [RouterModule, GpButton, GpSegmentedControl, GpTag, GpIcon, DocCode],
   templateUrl: './getting-started.html',
   styleUrl: './getting-started.scss'
 })
 export class GettingStarted {
   protected readonly version = GP_UI_VERSION;
   public readonly selectedPm = signal<'npm' | 'pnpm' | 'yarn' | 'bun'>('npm');
+
+  public readonly pmOptions: GpSegmentedOption<'npm' | 'pnpm' | 'yarn' | 'bun'>[] = [
+    { label: 'npm', value: 'npm' },
+    { label: 'pnpm', value: 'pnpm' },
+    { label: 'yarn', value: 'yarn' },
+    { label: 'bun', value: 'bun' }
+  ];
 
   public readonly fullSuiteCmd = computed(() => {
     switch (this.selectedPm()) {
@@ -139,16 +146,16 @@ export class GettingStarted {
       tags: ['Multi-Device v3', 'Widget Catalog', 'Touch Resizing', 'External Persistence']
     },
     {
-      name: 'BI, Reporting & Analytics (v1.4.0 Preview)',
+      name: 'BI, Reporting & Analytics (Alpha)',
       npmName: '@generatedpixel/gp-analytics',
       description:
-        'Modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules (releasing in v1.4.0; live preview available now).',
-      category: 'Coming in v1.4.0',
+        'Alpha preview in v1.4.0 (moving to Beta in v1.5.0): modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.',
+      category: 'Alpha (Beta in v1.5.0)',
       icon: 'bar-chart',
       isDev: false,
       demoRoute: '/analytics',
-      demoLabel: 'Try v1.4.0 Preview',
-      tags: ['Coming in v1.4.0', 'Pivot Grid', 'Semantic Datasets', 'Formula Measures']
+      demoLabel: 'Try Alpha Preview',
+      tags: ['Alpha', 'Beta in v1.5.0', 'Pivot Grid', 'Semantic Datasets']
     }
   ];
 

@@ -25,7 +25,7 @@
   <div class="gp-grid-kpi-error">
     <gp-icon name="circle-alert" size="1.5em" class="gp-grid-kpi-error-icon" />
     <span class="gp-grid-kpi-error-text">{{ errorMessage() }}</span>
-    <button type="button" class="gp-grid-kpi-retry-btn" (click)="refresh(); $event.stopPropagation()">Retry</button>
+    <gp-button label="Retry" size="sm" variant="outlined" severity="secondary" styleClass="gp-grid-kpi-retry-btn" (onClickEvent)="refresh(); $event.stopPropagation()" />
   </div>
   } @else {
   <div class="gp-grid-kpi-top">

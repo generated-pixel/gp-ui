@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 
 import {
   GpButton,
+  GpInputText,
+  GpLabel,
   GpTag,
   GpIcon,
   GpDatePicker,
@@ -39,6 +41,8 @@ interface LocalePreset {
   imports: [
     FormsModule,
     GpButton,
+    GpInputText,
+    GpLabel,
     GpTag,
     GpIcon,
     GpDatePicker,

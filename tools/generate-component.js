@@ -77,27 +77,5 @@ describe('${componentClass}', () => {
 `;
 fs.writeFileSync(specFile, specContent);
 
-// 3. Story file
-const storyFile = path.join(compDir, `${kebabName}.stories.ts`);
-const storyContent = `import { Meta, StoryObj } from '@storybook/angular';
-import { ${componentClass} } from './${kebabName}';
-
-const meta: Meta<${componentClass}> = {
-  title: 'Components/${pascalName}',
-  component: ${componentClass},
-  tags: ['autodocs'],
-};
-
-export default meta;
-type Story = StoryObj<${componentClass}>;
-
-export const Default: Story = {
-  args: {
-    disabled: false
-  }
-};
-`;
-fs.writeFileSync(storyFile, storyContent);
-
 console.log(`✅ Component scaffolded successfully at packages/gp-ui/src/lib/components/${kebabName}/`);
 console.log('Remember to export from packages/gp-ui/src/public-api.ts if ready!');

@@ -9,14 +9,14 @@ import {
   Signal
 } from '@angular/core';
 
-import { GpBadge, GpBadgeSeverity, GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
+import { GpBadge, GpBadgeSeverity, GpButton, GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
 import { GpChartWidgetData, GpChartWidgetMonthlyData } from '../../models/grid-widget.model';
 import { normalizeChartWidgetData } from '../../services/widget-data-resolver';
 import { GpGridWidgetBase } from '../../base/gp-grid-widget.base';
 
 @Component({
   selector: 'gp-grid-chart-widget',
-  imports: [GpBadge, GpIcon, GpSkeleton],
+  imports: [GpBadge, GpButton, GpIcon, GpSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './grid-chart-widget.html',

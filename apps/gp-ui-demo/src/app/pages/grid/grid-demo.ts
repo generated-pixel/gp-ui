@@ -14,7 +14,7 @@ import {
   GpGridItemRule,
   GpGridEngine
 } from 'gp-grid';
-import { GpButton, GpCheckbox, GpSelect, GpSwitch, GpSegmentedControl, GpSegmentedOption } from 'gp-ui';
+import { GpButton, GpCheckbox, GpInputText, GpLabel, GpSelect, GpSwitch, GpSegmentedControl, GpSegmentedOption, GpTextarea } from 'gp-ui';
 import { GpIcon } from 'gp-ui-icons';
 import { DocCode } from '../../shared/doc-code';
 import { DocApiTable, DocApiProperty } from '../../shared/doc-api-table';
@@ -40,9 +40,12 @@ export interface WidgetPayload {
     GpGridWidget,
     GpButton,
     GpCheckbox,
+    GpInputText,
+    GpLabel,
     GpSelect,
     GpSwitch,
     GpSegmentedControl,
+    GpTextarea,
     GpIcon,
     DocCode,
     DocApiTable

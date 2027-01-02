@@ -48,66 +48,67 @@
     <div class="gp-grid-widget-header-actions">
       <!-- Render configured action buttons -->
       @for (act of effectiveActions(); track act.id) {
-      <button
-        type="button"
-        class="gp-grid-widget-action-btn"
-        [class.gp-grid-widget-action-btn--disabled]="act.disabled"
-        [disabled]="act.disabled"
+      <gp-button
+        size="sm"
+        variant="text"
+        severity="secondary"
+        [icon]="act.icon || ''"
+        [label]="act.label || ''"
+        [iconOnly]="!!act.icon && !act.label"
+        [disabled]="!!act.disabled"
+        [styleClass]="'gp-grid-widget-action-btn' + (act.disabled ? ' gp-grid-widget-action-btn--disabled' : '')"
         [title]="act.tooltip || act.label || ''"
-        [attr.aria-label]="act.tooltip || act.label || ''"
-        (click)="onActionClick(act, $event)"
-      >
-        @if (act.icon) {
-        <gp-icon [name]="act.icon" size="14px" />
-        } @if (act.label) {
-        <span class="gp-grid-widget-action-label">{{ act.label }}</span>
-        }
-      </button>
+        [ariaLabel]="act.tooltip || act.label || ''"
+        (onClickEvent)="onActionClick(act, $event)"
+      />
       }
 
       <ng-content select="[gpWidgetActions]" />
 
       <!-- Optional Lock / Unlock Toggle Button -->
       @if (showLockButton()) {
-      <button
-        type="button"
-        class="gp-grid-widget-action-btn gp-grid-widget-lock-btn"
-        [class.gp-grid-widget-lock-btn--active]="isLocked()"
-        (click)="toggleLock($event)"
+      <gp-button
+        size="sm"
+        variant="text"
+        [severity]="isLocked() ? 'primary' : 'secondary'"
+        [icon]="isLocked() ? 'lock' : 'lock-open'"
+        [iconOnly]="true"
+        [styleClass]="'gp-grid-widget-action-btn gp-grid-widget-lock-btn' + (isLocked() ? ' gp-grid-widget-lock-btn--active' : '')"
         [title]="isLocked() ? 'Unlock widget' : 'Lock widget in place'"
-        [attr.aria-label]="isLocked() ? 'Unlock widget' : 'Lock widget in place'"
-        [attr.aria-pressed]="isLocked()"
-      >
-        <gp-icon [name]="isLocked() ? 'lock' : 'lock-open'" size="14px" />
-      </button>
+        [ariaLabel]="isLocked() ? 'Unlock widget' : 'Lock widget in place'"
+        (onClickEvent)="toggleLock($event)"
+      />
       }
 
       <!-- Options Button -->
       @if (showOptionsButton()) {
-      <button
-        type="button"
-        class="gp-grid-widget-action-btn gp-grid-widget-options-btn"
-        [class.gp-grid-widget-options-btn--active]="optionsOpen()"
-        (click)="onOptions($event)"
+      <gp-button
+        size="sm"
+        variant="text"
+        [severity]="optionsOpen() ? 'primary' : 'secondary'"
+        icon="ellipsis-v"
+        [iconOnly]="true"
+        [styleClass]="'gp-grid-widget-action-btn gp-grid-widget-options-btn' + (optionsOpen() ? ' gp-grid-widget-options-btn--active' : '')"
         [title]="effectiveOptionsTitle()"
-        [attr.aria-label]="effectiveOptionsAriaLabel()"
-        [attr.aria-expanded]="optionsMode() === 'modal' ? optionsOpen() : null"
-      >
-        <gp-icon name="ellipsis-v" size="15px" />
-      </button>
+        [ariaLabel]="effectiveOptionsAriaLabel()"
+        [ariaExpanded]="optionsMode() === 'modal' ? optionsOpen() : null"
+        (onClickEvent)="onOptions($event)"
+      />
       }
 
       <!-- Close Button -->
       @if (isCloseable()) {
-      <button
-        type="button"
-        class="gp-grid-widget-action-btn gp-grid-widget-close-btn"
-        (click)="onClose($event)"
+      <gp-button
+        size="sm"
+        variant="text"
+        severity="secondary"
+        icon="times"
+        [iconOnly]="true"
+        styleClass="gp-grid-widget-action-btn gp-grid-widget-close-btn"
         [title]="effectiveCloseTitle()"
-        [attr.aria-label]="effectiveCloseAriaLabel()"
-      >
-        <gp-icon name="times" size="15px" />
-      </button>
+        [ariaLabel]="effectiveCloseAriaLabel()"
+        (onClickEvent)="onClose($event)"
+      />
       }
     </div>
   </header>
@@ -155,22 +156,26 @@
       }
 
       <div class="gp-grid-widget-opt-actions">
-        <button
-          type="button"
-          class="gp-grid-widget-opt-btn"
-          [class.gp-grid-widget-opt-btn--active]="isLocked()"
-          [attr.aria-pressed]="isLocked()"
-          (click)="toggleLock($event)"
-        >
-          <gp-icon [name]="isLocked() ? 'lock-open' : 'lock'" size="14px" />
-          <span>{{ isLocked() ? 'Unlock Position' : 'Lock in Place' }}</span>
-        </button>
+        <gp-button
+          size="sm"
+          [severity]="isLocked() ? 'primary' : 'secondary'"
+          [variant]="isLocked() ? 'filled' : 'outlined'"
+          [icon]="isLocked() ? 'lock-open' : 'lock'"
+          [label]="isLocked() ? 'Unlock Position' : 'Lock in Place'"
+          [styleClass]="'gp-grid-widget-opt-btn' + (isLocked() ? ' gp-grid-widget-opt-btn--active' : '')"
+          (onClickEvent)="toggleLock($event)"
+        />
 
         @if (isCloseable()) {
-        <button type="button" class="gp-grid-widget-opt-btn gp-grid-widget-opt-btn--danger" (click)="onClose($event)">
-          <gp-icon name="trash" size="14px" />
-          <span>Remove Widget</span>
-        </button>
+        <gp-button
+          size="sm"
+          severity="danger"
+          variant="outlined"
+          icon="trash"
+          label="Remove Widget"
+          styleClass="gp-grid-widget-opt-btn gp-grid-widget-opt-btn--danger"
+          (onClickEvent)="onClose($event)"
+        />
         }
       </div>
     </div>

@@ -61,7 +61,7 @@
     border: 1px solid var(--gp-surface-border);
     border-radius: var(--gp-border-radius-md, 8px);
     background: var(--gp-surface-card);
-    overflow-x: auto;
+    overflow: visible;
     max-width: 100%;
   }
 

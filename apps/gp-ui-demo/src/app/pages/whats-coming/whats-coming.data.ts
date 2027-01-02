@@ -5,7 +5,15 @@
 
 export type UpcomingStatus = 'ready' | 'in-progress' | 'planned';
 
-export type UpcomingPackage = 'gp-ui-theme' | 'gp-css' | 'gp-ui' | 'gp-grid' | 'gp-rules' | 'ecosystem';
+export type UpcomingPackage =
+  | 'gp-analytics'
+  | 'gp-a11y'
+  | 'gp-ui-theme'
+  | 'gp-css'
+  | 'gp-ui'
+  | 'gp-grid'
+  | 'gp-rules'
+  | 'ecosystem';
 
 export interface UpcomingFeatureItem {
   id: string;
@@ -24,18 +32,144 @@ export interface UpcomingReleaseMeta {
   version: string;
   codename: string;
   branch: string;
+  released?: boolean;
   headline: string;
   description: string;
   items: UpcomingFeatureItem[];
 }
 
-export const UPCOMING_RELEASE: UpcomingReleaseMeta = {
+export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
+  version: '1.4.0',
+  codename: 'Self-Service BI Studio, Native Accessibility Suite & Runtime Dynamic CSS',
+  branch: '1.4.0',
+  released: false,
+  headline: "What's Coming in v1.4.0",
+  description:
+    'A living preview of everything being built for v1.4.0 — first-party @generatedpixel/gp-a11y accessibility suite, Tailwind-style safelist & runtime dynamic CSS in gp-css, and an early Alpha preview of @generatedpixel/gp-analytics BI & Dashboard Studio (moving to Beta in v1.5.0).',
+  items: [
+    {
+      id: 'gp-analytics-query-designer',
+      title: '3-Column Drag-and-Drop BI Query & Widget Designer (Alpha)',
+      package: 'gp-analytics',
+      status: 'in-progress',
+      summary:
+        'Early Alpha preview in v1.4.0 (moving to Beta in v1.5.0): interactive <gp-analytics-designer> with schema tree catalog, empty pick-and-choose startup, multi-table joins, and automatic direct-join table reachability locking.',
+      highlights: [
+        '3-column drag-and-drop workspace: Schema & Joins tree, Drop Zones / Query Configurator, and Live Preview + Widget Library',
+        'Multi-table joins (inner, left, right, full) with bidirectional join traversal and automatic table locking for unreachable tables',
+        'Type-aware aggregations (sum, avg, count, min, max, distinctCount), group-by, sorting, filtering, and calculated measures via GpExpressionEvaluator',
+        'Standalone <gp-analytics-widget> mode lets you drop any designed chart, KPI, pivot grid, or tabular report anywhere without a dashboard'
+      ],
+      demoRoute: '/analytics',
+      demoLabel: 'Open BI Studio',
+      codeSnippet: `<gp-analytics-designer
+  [tables]="tables"
+  [joins]="joins"
+  [widgetLibrary]="widgetLibrary"
+  (widgetSaved)="onWidgetSaved($event)"
+/>`,
+      codeLanguage: 'html'
+    },
+    {
+      id: 'gp-analytics-self-service-dashboards',
+      title: 'Self-Service Dashboards, Widget Library & gp-grid Authoring (Alpha)',
+      package: 'gp-analytics',
+      status: 'in-progress',
+      summary:
+        'Compose multi-device BI dashboards with <gp-dashboard-designer>, powered by gp-grid drag/resize authoring, cross-filtering, and a reusable widget library picker.',
+      highlights: [
+        'Toggle seamlessly between View Mode and Design Mode with Desktop/Tablet/Mobile responsive gp-grid layouts',
+        'GpAnalyticsWidgetLibrary & dashboard library picker to save, browse, and add widgets onto any dashboard',
+        'Embedded flex-fit widget mode fills 100% of grid cells cleanly across charts, KPIs, pivot grids, and tabular reports',
+        'Interactive cross-filtering across widgets on the same dashboard canvas'
+      ],
+      demoRoute: '/analytics',
+      demoLabel: 'Try Dashboard Designer'
+    },
+    {
+      id: 'gp-analytics-json-uuidv7',
+      title: 'Portable JSON Schema Persistence & Monotonic RFC 9562 UUID v7 IDs (Alpha)',
+      package: 'gp-analytics',
+      status: 'in-progress',
+      summary:
+        'Serialize and restore complete schemas, joins, widgets, and dashboards with strict link validation and time-ordered UUID v7 identifiers.',
+      highlights: [
+        'GpAnalyticsSerializer versioned JSON schema envelopes for saving/loading dashboards and widget libraries to any API or database',
+        'Strict link validation verifies table, field, and join references before hydrating persisted definitions',
+        'Monotonic RFC 9562 UUID v7 ID generation across all BI entities (tables, fields, joins, widgets, dashboards)'
+      ],
+      demoRoute: '/analytics',
+      demoLabel: 'Try JSON Save/Load'
+    },
+    {
+      id: 'gp-a11y-native-suite',
+      title: '@generatedpixel/gp-a11y — Native Accessibility Widget & Suite',
+      package: 'gp-a11y',
+      status: 'ready',
+      summary:
+        'First-party, zero-third-party-script alternative to overlay tools like accessiBe — engineered natively on @generatedpixel/gp-ui-theme CSS tokens and Angular Signals.',
+      highlights: [
+        'Floating <gp-a11y-widget> (Alt+A shortcut) and <gp-a11y-skip-links> with persistent localStorage preferences',
+        'One-click accessibility profiles: Seizure-Safe, Vision-Impaired, Cognitive/ADHD, Keyboard Navigation, and Screen Reader',
+        'Live text size, line height, letter spacing, dyslexia-friendly font, high-contrast / monochrome / inverted / color-blindness palettes',
+        'Highlight links & headings, enhanced focus ring, large cursor, reading guide & focus mask, and instant global animation pause'
+      ],
+      demoRoute: '/accessibility',
+      demoLabel: 'Open Accessibility Playground',
+      codeSnippet: `<gp-a11y-skip-links />
+<gp-a11y-widget position="bottom-left" [enableShortcut]="true" />`,
+      codeLanguage: 'html'
+    },
+    {
+      id: 'gp-css-safelist-runtime-arbitrary',
+      title: 'Tailwind-Style Safelist, Runtime Dynamic CSS & Expanded Arbitrary Values',
+      package: 'gp-css',
+      status: 'ready',
+      summary:
+        'Generate dynamic utility classes from strings, RegExps, or API endpoints at build time or runtime with full arbitrary value and arbitrary CSS property support.',
+      highlights: [
+        'Build-time safelist in gp-css.config.mjs, compile(), CLI, PostCSS, Vite & esbuild: accepts strings, RegExps, and { pattern, variants }',
+        'Zero-Node-dependency @generatedpixel/gp-css/runtime (injectGpClasses / GpCssRuntime) for compiling & deduplicating API/CMS classes in the browser or SSR',
+        'Smart arbitrary value disambiguation: text-[1.125rem] (font-size) vs text-[#ff0088] (color), border-[3px] vs border-[#00ffaa]',
+        'Expanded arbitrary sizing/positioning/opacity/z-index plus arbitrary CSS properties ([mask-type:luminance], hover:[--brand:#ff0088]) with strict injection sanitization'
+      ],
+      demoRoute: '/gp-css',
+      demoLabel: 'View gp-css Docs',
+      codeSnippet: `import { injectGpClasses } from '@generatedpixel/gp-css/runtime';
+
+// Inject dynamic classes from an API endpoint at runtime
+injectGpClasses([
+  'bg-[#ff5500] text-white p-[18px] hover:bg-[#cc4400]',
+  { pattern: /^(bg|text)-(primary|success|danger)$/, variants: ['hover', 'dark'] }
+]);`,
+      codeLanguage: 'typescript'
+    },
+    {
+      id: 'v14-release-notes-demo-polish',
+      title: 'Dedicated Release Pages & Demo Navigation Polish',
+      package: 'ecosystem',
+      status: 'ready',
+      summary:
+        'Organized release history into dedicated v1.4 What\'s Coming, v1.3 What\'s New, and v1.2 What\'s New pages with highlighted v1.4 sidebar badges.',
+      highlights: [
+        'Distinct success-highlighted v1.4 badges in the sidebar and collapsed flyout navigation',
+        'Dedicated routes: /whats-coming (v1.4), /whats-new-1-3 (v1.3), and /whats-new-1-2 (v1.2)',
+        'Interactive 4-tab /analytics BI Studio and /accessibility playground wired into the Command Palette'
+      ],
+      demoRoute: '/whats-new-1-3',
+      demoLabel: 'View v1.3 Release Notes'
+    }
+  ]
+};
+
+export const RELEASE_V13: UpcomingReleaseMeta = {
   version: '1.3.0',
   codename: 'Modern CSS-First Theming, Multi-Device Grid & Ecosystem Cohesion',
   branch: '1.3.0',
-  headline: "What's Coming in v1.3.0",
+  released: true,
+  headline: "What's New in v1.3.0",
   description:
-    'A living preview of everything built for v1.3.0 — CSS-first OKLCH theming, gp-css v2, multi-device gp-grid authoring with v3 JSON persistence, unified provideGpUI() bootstrap, gp-rules bridges, and 100% modern Angular 22.3 architecture.',
+    'Everything shipped in v1.3.0 — CSS-first OKLCH theming, gp-css v2, multi-device gp-grid authoring with v3 JSON persistence, unified provideGpUI() bootstrap, gp-rules bridges, and 100% modern Angular 22.3 architecture.',
   items: [
     {
       id: 'css-first-base-engine',
@@ -267,8 +401,8 @@ const headScript = getThemeBootstrapScript({
         'Universal GpReactiveDataSource<T> (Signals, Observables, Promises, fetchers) & GpSelectionModel<T> with range select',
         'Strict GpIconName union type with 177 registered icons (including newly added play & rocket)'
       ],
-      demoRoute: '/whats-new',
-      demoLabel: 'Open Showcase'
+      demoRoute: '/whats-new-1-2',
+      demoLabel: 'Open v1.2 Showcase'
     },
     {
       id: 'angular-22-modernization',
@@ -326,35 +460,9 @@ const headScript = getThemeBootstrapScript({
         'Zero keyboard traps (fixed Tab in gp-md-editor) and full keyboard/Escape navigation across selects, menus, pickers, and overlays',
         'Clean ARIA roles, un-nested interactive controls, live announcements, and associated labels across all forms and widgets'
       ]
-    },
-    {
-      id: 'gp-analytics-return',
-      title: 'Coming in v1.4.0 — @generatedpixel/gp-analytics BI & Reporting Suite',
-      package: 'ecosystem',
-      status: 'in-progress',
-      summary:
-        'Re-architected modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built directly on gp-ui, gp-grid, and gp-rules (early preview live now; GA in v1.4.0).',
-      highlights: [
-        'Headless @generatedpixel/gp-analytics/core: semantic datasets, cross-filters, aggregations (sum/avg/count/min/max/distinctCount), and calculated measures via GpExpressionEvaluator',
-        '<gp-pivot-grid> preview live today at /analytics; full <gp-tabular-report>, <gp-analytical-chart>, <gp-filter-bar>, and <gp-dashboard-designer> arriving in v1.4.0',
-        'Enterprise CI/CD Integration Guide for Azure Pipelines, Jenkins, and TeamCity live at /cicd and docs/CICD_INTEGRATION.md'
-      ],
-      demoRoute: '/analytics',
-      demoLabel: 'Try v1.4.0 Preview'
-    },
-    {
-      id: 'gp-a11y-suite-v14',
-      title: 'Coming in v1.4.0 — @generatedpixel/gp-a11y Native Accessibility Suite',
-      package: 'ecosystem',
-      status: 'planned',
-      summary:
-        'First-party, token-native Accessibility Widget & Suite — our own zero-third-party-script alternative to accessiBe built directly on @generatedpixel/gp-ui-theme and Angular Signals.',
-      highlights: [
-        'Floating <gp-a11y-widget> with one-click profiles: Seizure-Safe, Vision-Impaired, Cognitive/ADHD, Keyboard Navigation, and Screen Reader',
-        'Live text/line-height/letter-spacing scaling, dyslexia-friendly font toggle, high-contrast / monochrome / inverted / color-blindness palettes',
-        'Highlight links & headings, enhanced focus ring, large cursor, reading guide & focus mask, and instant global animation pause',
-        '100% native CSS token integration with persistent user preferences and zero brittle third-party DOM injection'
-      ]
     }
   ]
 };
+
+/** Backwards-compatible alias pointing to the active upcoming release (v1.4.0). */
+export const UPCOMING_RELEASE = UPCOMING_V14_RELEASE;

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import {
   GpInputText,
   GpInputNumber,
+  GpTextarea,
   GpSelect,
   GpBadge,
   GpIcon,
@@ -42,6 +43,7 @@ import { DocCode } from '../../shared/doc-code';
     FormsModule,
     GpInputText,
     GpInputNumber,
+    GpTextarea,
     GpSelect,
     GpBadge,
     GpIcon,

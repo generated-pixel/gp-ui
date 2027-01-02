@@ -1,12 +1,11 @@
 {
   "name": "@generatedpixel/gp-analytics",
-  "version": "1.4.0-alpha.0",
-  "private": true,
+  "version": "1.4.0",
   "exports": {
     ".": "./src/public-api.ts",
     "./core": "./src/core.ts"
   },
-  "description": "Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.",
+  "description": "[Alpha — Beta in v1.5.0] Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.",
   "keywords": [
     "angular",
     "bi",
@@ -25,16 +24,12 @@
     "directory": "packages/gp-analytics"
   },
   "peerDependencies": {
+    "@angular/common": ">=18.0.0",
     "@angular/core": ">=18.0.0",
-    "@generatedpixel/gp-rules": ">=1.3.0"
-  },
-  "peerDependenciesMeta": {
-    "@generatedpixel/gp-ui": {
-      "optional": true
-    },
-    "@generatedpixel/gp-grid": {
-      "optional": true
-    }
+    "@angular/forms": ">=18.0.0",
+    "@generatedpixel/gp-grid": ">=1.3.0",
+    "@generatedpixel/gp-rules": ">=1.3.0",
+    "@generatedpixel/gp-ui": ">=1.3.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"

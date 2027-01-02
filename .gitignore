@@ -19,9 +19,6 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Storybook build output
-storybook-static/
-
 # Testing & Coverage
 coverage/
 .nyc_output/

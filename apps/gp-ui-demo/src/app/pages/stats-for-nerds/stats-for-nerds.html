@@ -1,0 +1,190 @@
+<div class="stats-page">
+  <header class="stats-hero">
+    <div class="stats-hero__badges">
+      <gp-tag value="Stats for Nerds" severity="success" [rounded]="true" />
+      <gp-tag [value]="'Angular ' + stats.angularVersion" severity="primary" [rounded]="true" />
+      <gp-tag [value]="'TypeScript ' + stats.typescriptVersion" severity="info" [rounded]="true" />
+      <gp-tag [value]="'Vitest ' + stats.vitestVersion" severity="contrast" [rounded]="true" />
+    </div>
+    <h1>Codebase Telemetry &amp; Stats for Nerds</h1>
+    <p class="stats-hero__desc">
+      Live monorepo breakdown across every <code>&#64;generatedpixel/*</code> library package, the interactive demo
+      application, and build tooling — excluding <code>node_modules</code>, <code>dist</code>, and generated CSS.
+    </p>
+
+    <div class="stats-kpi-grid">
+      <div class="stats-kpi-card stats-kpi-card--accent">
+        <span class="stats-kpi-value">{{ stats.totals.total | number }}</span>
+        <span class="stats-kpi-label">Total Lines of Code</span>
+        <span class="stats-kpi-sub">{{ stats.totals.files | number }} source files</span>
+      </div>
+      <div class="stats-kpi-card">
+        <span class="stats-kpi-value">{{ stats.libraryTotals.total | number }}</span>
+        <span class="stats-kpi-label">Library Package LOC</span>
+        <span class="stats-kpi-sub">{{ stats.packageCount }} publishable packages</span>
+      </div>
+      <div class="stats-kpi-card">
+        <span class="stats-kpi-value">{{ stats.totals.unitTests | number }}</span>
+        <span class="stats-kpi-label">Unit Tests</span>
+        <span class="stats-kpi-sub">{{ stats.totals.testFiles }} files · {{ stats.totals.tests | number }} LOC</span>
+      </div>
+      <div class="stats-kpi-card">
+        <span class="stats-kpi-value">{{ stats.componentCount }}</span>
+        <span class="stats-kpi-label">Core UI Components</span>
+        <span class="stats-kpi-sub">100% Angular Signals</span>
+      </div>
+      <div class="stats-kpi-card">
+        <span class="stats-kpi-value">{{ stats.iconCount }}</span>
+        <span class="stats-kpi-label">Registered Icons</span>
+        <span class="stats-kpi-sub">{{ stats.themeCount }} built-in themes</span>
+      </div>
+      <div class="stats-kpi-card">
+        <span class="stats-kpi-value">{{ stats.gitCommits | number }}</span>
+        <span class="stats-kpi-label">Git Commits</span>
+        <span class="stats-kpi-sub">{{ stats.docsFiles }} docs ({{ stats.docsLines | number }} lines)</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats-section">
+    <div class="stats-section__header">
+      <h2>Language Breakdown</h2>
+      <span class="stats-section__meta">{{ stats.totals.total | number }} total lines</span>
+    </div>
+
+    <div class="lang-bar" role="img" aria-label="Codebase language distribution">
+      @for (slice of languageBreakdown(); track slice.label) {
+        <div
+          class="lang-bar__segment"
+          [style.width.%]="slice.pct"
+          [style.background]="slice.color"
+          [title]="slice.label + ': ' + (slice.lines | number) + ' lines (' + slice.pct + '%)'"
+        ></div>
+      }
+    </div>
+
+    <div class="lang-legend">
+      @for (slice of languageBreakdown(); track slice.label) {
+        <div class="lang-legend__item">
+          <span class="lang-legend__dot" [style.background]="slice.color"></span>
+          <span class="lang-legend__name">{{ slice.label }}</span>
+          <strong class="lang-legend__lines">{{ slice.lines | number }}</strong>
+          <span class="lang-legend__pct">({{ slice.pct }}%)</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="stats-section__header stats-section__header--controls">
+      <div>
+        <h2>Lines of Code by Project</h2>
+        <p class="stats-section__sub">Click any column header to sort.</p>
+      </div>
+      <gp-segmented-control
+        [options]="kindOptions"
+        [value]="kindFilter()"
+        (valueChange)="onKindChange($event)"
+      />
+    </div>
+
+    <div class="stats-table-wrap">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('project')">
+                Project {{ sortIndicator('project') }}
+              </button>
+            </th>
+            <th>Type</th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('files')">
+                Files {{ sortIndicator('files') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('total')">
+                Total LOC {{ sortIndicator('total') }}
+              </button>
+            </th>
+            <th class="bar-col">Share</th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('tsJs')">
+                TS / JS {{ sortIndicator('tsJs') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('html')">
+                HTML {{ sortIndicator('html') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('cssScss')">
+                CSS / SCSS {{ sortIndicator('cssScss') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('tests')">
+                Test LOC {{ sortIndicator('tests') }}
+              </button>
+            </th>
+            <th class="num">
+              <button type="button" class="sort-btn" (click)="toggleSort('unitTests')">
+                Unit Tests {{ sortIndicator('unitTests') }}
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visibleProjects(); track row.project) {
+            <tr>
+              <td>
+                <code class="proj-name">{{ row.project }}</code>
+              </td>
+              <td>
+                <gp-tag [value]="kindLabel(row.kind)" [severity]="kindSeverity(row.kind)" [rounded]="true" />
+              </td>
+              <td class="num">{{ row.files | number }}</td>
+              <td class="num total-cell">{{ row.total | number }}</td>
+              <td class="bar-col">
+                <div class="share-cell">
+                  <div class="share-track">
+                    <div class="share-fill" [style.width]="barWidth(row.total)"></div>
+                  </div>
+                  <span class="share-pct">{{ row.sharePct }}%</span>
+                </div>
+              </td>
+              <td class="num">{{ row.tsJs | number }}</td>
+              <td class="num">{{ row.html | number }}</td>
+              <td class="num">{{ row.cssScss | number }}</td>
+              <td class="num">{{ row.tests | number }}</td>
+              <td class="num">{{ row.unitTests | number }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2"><strong>Subtotal ({{ visibleProjects().length }} projects)</strong></td>
+            <td class="num"><strong>{{ filteredTotals().files | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().total | number }}</strong></td>
+            <td class="bar-col"></td>
+            <td class="num"><strong>{{ filteredTotals().tsJs | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().html | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().cssScss | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().tests | number }}</strong></td>
+            <td class="num"><strong>{{ filteredTotals().unitTests | number }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer class="stats-footer">
+    <gp-icon name="terminal" size="1rem" />
+    <span>
+      Snapshot generated on <strong>{{ stats.generatedAt }}</strong> from branch <code>{{ stats.gitBranch }}</code>
+      (<code>{{ stats.gitSha }}</code>). Refresh anytime with <code>npm run generate:stats</code>.
+    </span>
+  </footer>
+</div>

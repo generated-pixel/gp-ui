@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.0] - 2027-01-02
+
+- **New `@generatedpixel/gp-a11y` Native Accessibility Widget & Suite**:
+  - Added first-party WCAG 2.1 AA `<gp-a11y-widget>` (`Alt+A` shortcut), 6 one-click accessibility profiles, granular typography/contrast/SVG color-blindness/reading-aid controls (`<gp-a11y-reading-guide>`, `<gp-a11y-reading-mask>`, `<gp-a11y-skip-links>`), and headless `@generatedpixel/gp-a11y/core` (`GpA11yService`, `provideGpA11y()`).
+- **`@generatedpixel/gp-analytics` BI Studio (Alpha — Beta in v1.5.0)**:
+  - Added early Alpha preview of the modular BI suite: 3-column drag-and-drop `<gp-analytics-designer>` with direct-join table reachability locking, `<gp-dashboard-designer>` powered by `@generatedpixel/gp-grid`, standalone `<gp-analytics-widget>`, `GpAnalyticsSerializer` versioned JSON envelopes with strict link validation, and monotonic RFC 9562 UUID v7 IDs.
+- **`@generatedpixel/gp-css` Safelist & Runtime Dynamic Classes**:
+  - Added Tailwind-style `safelist` (strings, `RegExp`, variants, arbitrary values), runtime dynamic class compiler/injector, and expanded arbitrary CSS property support.
+- **`@generatedpixel/gp-ui` Overlay Positioning, Autocomplete & Button Fixes**:
+  - Upgraded `GpAppendToDirective` to use `position: fixed` for `body`-portaled overlays (immune to `position: fixed` ancestors), added `bottom-start`/`bottom-end`/`top-start`/`top-end` placements, and added global `withGpConfig({ overlayAppendTo })` default.
+  - Added `panelWidth`, `panelMinWidth`, `panelMaxWidth`, `matchWidth`, and `overlayPlacement` to `<gp-autocomplete>` (defaulting to wider left-aligned panel beneath the input) and fixed body-portaled overlays expanding to viewport width.
+  - Fixed `<gp-speed-dial>` and `<gp-split-button>` class binding overwrites, raised `<gp-speed-dial>` open `z-index` + added `[appendTo]`, and reset native button styles on `<gp-split-button>` dropdown menu items.
+- **Suite-Wide `gp-ui` Dogfooding**:
+  - Migrated `@generatedpixel/gp-analytics`, `@generatedpixel/gp-grid`, `@generatedpixel/gp-rules`, `@generatedpixel/gp-a11y`, and `apps/gp-ui-demo` to use first-party `gp-ui` components instead of raw HTML controls.
+- **Demo SEO, Telemetry & Firebase Deploy Tooling**:
+  - Added dynamic `SeoService` (canonical URLs, OG/Twitter tags, JSON-LD breadcrumbs) across all routes, automated `tools/generate-sitemap.js` (106 canonical URLs), `/stats-for-nerds` codebase telemetry, split v1.4/v1.3/v1.2 release pages, removed unused Storybook stubs, and added `deploy-demo.ps1`.
+
 ## [1.3.0] - 2026-12-31
 
 - **CSS-First OKLCH Theming (`@generatedpixel/gp-ui-theme`)**:

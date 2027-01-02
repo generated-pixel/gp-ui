@@ -1,6 +1,6 @@
 {
   "name": "@generatedpixel/gp-css",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Utility-first CSS engine designed for Generated Pixel design system with native gp-ui and gp-theme integration",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -14,6 +14,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "default": "./dist/runtime.js"
     },
     "./postcss": {
       "types": "./dist/plugins/postcss.d.ts",

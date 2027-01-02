@@ -7,9 +7,19 @@ import { extractThemeDirective } from './theme-directive.js';
 import { defaultTokens } from '../tokens/default-tokens.js';
 import type { GpThemeTokens } from '../tokens/default-tokens.js';
 import { GpCssPlugin } from './plugins.js';
+import { resolveSafelist } from './safelist.js';
+import type { GpCssSafelistEntry, GpCssSafelistPattern, ResolveSafelistOptions } from './safelist.js';
+
+export type { GpCssSafelistEntry, GpCssSafelistPattern, ResolveSafelistOptions };
 
 export interface CompileConfig {
   content?: string[];
+  /**
+   * Tailwind-style safelist of classes to always generate — accepts exact strings (including
+   * space-separated lists and arbitrary values like `'bg-[#ff0088]'`), `RegExp` patterns, or
+   * `{ pattern: RegExp | string, variants?: string[] }` objects.
+   */
+  safelist?: GpCssSafelistEntry[];
   inputCss?: string;
   prefix?: string;
   tokens?: GpThemeTokens;
@@ -61,6 +71,16 @@ export function compile(config: CompileConfig = {}): CompileResult {
       for (const item of found) {
         candidates.add(item);
       }
+    }
+  }
+
+  if (config.safelist && config.safelist.length > 0) {
+    const safelisted = resolveSafelist(config.safelist, tokens, {
+      prefix: config.prefix,
+      extraUtilities: customUtilities.keys()
+    });
+    for (const item of safelisted) {
+      candidates.add(item);
     }
   }
 

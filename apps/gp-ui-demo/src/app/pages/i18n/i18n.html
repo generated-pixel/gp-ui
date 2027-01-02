@@ -109,27 +109,23 @@
 
       <div class="i18n-page__sandbox-row">
         <div class="i18n-page__input-wrap">
-          <label for="i18nDemoInput">Enter any localized formatted string:</label>
-          <input
-            id="i18nDemoInput"
-            type="text"
-            class="i18n-page__input"
+          <gp-label for="i18nDemoInput" text="Enter any localized formatted string:" size="sm" />
+          <gp-input-text
+            inputId="i18nDemoInput"
+            [fluid]="true"
+            [clearable]="true"
             [ngModel]="parseInput()"
-            (ngModelChange)="parseInput.set($event)"
+            (ngModelChange)="parseInput.set($event ?? '')"
             placeholder="e.g. 1.234.567,89 € or (1,234.50) or 45.5%"
           />
           <div class="i18n-page__quick-examples">
             <span class="i18n-page__ex-label">Quick test presets:</span>
-            <button type="button" class="i18n-page__ex-btn" (click)="setParseExample('1.234.567,89 €')">
-              1.234.567,89 €
-            </button>
-            <button type="button" class="i18n-page__ex-btn" (click)="setParseExample('(5,432.10)')">(5,432.10)</button>
-            <button type="button" class="i18n-page__ex-btn" (click)="setParseExample('١٬٢٣٤٫٥٦')">١٬٢٣٤٫٥٦</button>
-            <button type="button" class="i18n-page__ex-btn" (click)="setSwiss()">1'234'567.89</button>
-            <button type="button" class="i18n-page__ex-btn" (click)="setParseExample('1 234 567,89')">
-              1 234 567,89
-            </button>
-            <button type="button" class="i18n-page__ex-btn" (click)="setParseExample('45.5%')">45.5%</button>
+            <gp-button label="1.234.567,89 €" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setParseExample('1.234.567,89 €')" />
+            <gp-button label="(5,432.10)" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setParseExample('(5,432.10)')" />
+            <gp-button label="١٬٢٣٤٫٥٦" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setParseExample('١٬٢٣٤٫٥٦')" />
+            <gp-button label="1'234'567.89" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setSwiss()" />
+            <gp-button label="1 234 567,89" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setParseExample('1 234 567,89')" />
+            <gp-button label="45.5%" size="sm" variant="outlined" severity="secondary" (onClickEvent)="setParseExample('45.5%')" />
           </div>
         </div>
 
@@ -159,17 +155,16 @@
     </p>
 
     <div class="i18n-page__tz-controls">
-      <label>Select Target World Timezone:</label>
+      <gp-label text="Select Target World Timezone:" size="sm" />
       <div class="i18n-page__tz-buttons">
         @for (tz of commonTimeZones; track tz.timeZone) {
-        <button
-          type="button"
-          class="i18n-page__tz-btn"
-          [class.i18n-page__tz-btn--active]="selectedTimeZone() === tz.timeZone"
-          (click)="selectedTimeZone.set(tz.timeZone)"
-        >
-          {{ tz.city }} ({{ tz.region }})
-        </button>
+        <gp-button
+          size="sm"
+          [label]="tz.city + ' (' + tz.region + ')'"
+          [severity]="selectedTimeZone() === tz.timeZone ? 'primary' : 'secondary'"
+          [variant]="selectedTimeZone() === tz.timeZone ? 'filled' : 'outlined'"
+          (onClickEvent)="selectedTimeZone.set(tz.timeZone)"
+        />
         }
       </div>
     </div>

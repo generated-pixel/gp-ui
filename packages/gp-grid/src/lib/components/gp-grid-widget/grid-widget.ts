@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
-import { GpIcon, GpBadge, GpDialog, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
+import { GpButton, GpIcon, GpBadge, GpDialog, GpTranslationService, GpBadgeSeverity } from '@generatedpixel/gp-ui';
 import { GpGridItem } from '../../models/grid-item.model';
 import { GpGridWidgetOptionsMode } from '../../models/grid-config.model';
 import { GpGridOptionsCloseEvent, GpGridWidgetFieldChange } from '../../models/grid-events.model';
@@ -23,7 +23,7 @@ import { executeWidgetNavigation } from '../../services/widget-data-resolver';
 
 @Component({
   selector: 'gp-grid-widget',
-  imports: [NgTemplateOutlet, GpIcon, GpBadge, GpDialog],
+  imports: [NgTemplateOutlet, GpButton, GpIcon, GpBadge, GpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './grid-widget.html',

@@ -1,10 +1,10 @@
 import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Title, Meta } from '@angular/platform-browser';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import {
   GpBadge,
+  GpBadgeSeverity,
   GpButton,
   GpDirectionService,
   GpInputText,
@@ -17,8 +17,11 @@ import {
 } from 'gp-ui';
 import { GpThemeManager } from 'gp-ui-theme';
 import { GpIcon } from 'gp-ui-icons';
+import { GpA11yService, GpA11yWidget, GpA11ySkipLinks } from '@generatedpixel/gp-a11y';
+import { A11yDemoStateService } from './pages/accessibility-demo/a11y-demo-state.service';
 import { ThemeEditorDialog } from './pages/theming/theme-editor-dialog';
 import { ThemeEditorService } from './pages/theming/theme-editor.service';
+import { SeoService } from './services/seo.service';
 
 declare global {
   interface Window {
@@ -32,6 +35,7 @@ export interface ComponentCatalogueItem {
   category: string;
   icon: string;
   badge?: string;
+  badgeSeverity?: GpBadgeSeverity;
   children?: ComponentCatalogueItem[];
 }
 
@@ -48,6 +52,8 @@ export interface ComponentCatalogueItem {
     GpCommandPalette,
     GpDevTools,
     GpEasterEgg,
+    GpA11yWidget,
+    GpA11ySkipLinks,
     ThemeEditorDialog
   ],
   templateUrl: './app.html',
@@ -56,10 +62,11 @@ export interface ComponentCatalogueItem {
 export class App {
   protected readonly version = GP_UI_VERSION;
   public themeEditorService = inject(ThemeEditorService);
+  public a11yService = inject(GpA11yService);
+  public a11yDemo = inject(A11yDemoStateService);
   private router = inject(Router);
   private directionService = inject(GpDirectionService);
-  private titleService = inject(Title);
-  private metaService = inject(Meta);
+  private seo = inject(SeoService);
 
   protected currentUrl = signal<string>('/');
   protected searchQuery = signal<string>('');
@@ -91,8 +98,9 @@ export class App {
 
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
-    { name: "What's New (v1.3)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'v1.3' },
-    { name: 'v1.2 Highlights', route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
+    { name: "What's Coming (v1.4)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'v1.4' },
+    { name: "What's New (v1.3)", route: '/whats-new-1-3', category: 'General', icon: 'sparkles', badge: 'v1.3' },
+    { name: "What's New (v1.2)", route: '/whats-new-1-2', category: 'General', icon: 'sparkles', badge: 'v1.2' },
     {
       name: 'Business Rules Engine',
       route: '/rules',
@@ -101,11 +109,13 @@ export class App {
       badge: 'v1.3'
     },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
-    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'New' },
-    { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
+    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'Alpha', badgeSeverity: 'warning' },
+    { name: 'Accessibility Suite (gp-a11y)', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
+    { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: 'v1.3' },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },
     { name: 'CI/CD Integration', route: '/cicd', category: 'General', icon: 'terminal', badge: 'Guide' },
+    { name: 'Stats for Nerds', route: '/stats-for-nerds', category: 'General', icon: 'meter', badge: 'v1.4' },
     { name: 'Button', route: '/component/button', category: 'Components', icon: 'check' },
     { name: 'Split Button', route: '/component/split-button', category: 'Components', icon: 'check' },
     { name: 'Speed Dial', route: '/component/speed-dial', category: 'Components', icon: 'check' },
@@ -210,7 +220,8 @@ export class App {
     { name: 'Copy Button', route: '/component/copy-button', category: 'Display', icon: 'copy', badge: 'v1.2' },
     { name: 'Code Block', route: '/component/code-block', category: 'Display', icon: 'code', badge: 'v1.2' },
     { name: 'Sparkline', route: '/component/sparkline', category: 'Display', icon: 'meter', badge: 'v1.2' },
-    { name: 'Easter Egg (Gemma)', route: '/component/easter-egg', category: 'Display', icon: 'sparkles', badge: 'v1.3' }
+    { name: 'Easter Egg (Gemma)', route: '/component/easter-egg', category: 'Display', icon: 'sparkles', badge: 'v1.3' },
+    { name: 'A11y Widget (gp-a11y-widget)', route: '/component/a11y-widget', category: 'Overlay', icon: 'shield', badge: 'v1.4' }
   ];
 
   constructor() {
@@ -225,50 +236,110 @@ export class App {
 
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e: any) => {
       const url = e.urlAfterRedirects || e.url || '/';
-      this.currentUrl.set(url);
+      const cleanPath = url.split('?')[0].split('#')[0] || '/';
+      this.currentUrl.set(cleanPath);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      const PAGE_SEO: Record<string, { title: string; desc: string }> = {
+      const PAGE_SEO: Record<string, { title: string; desc: string; canonicalPath?: string; label?: string }> = {
         '/': {
           title: 'gp-ui — Next-Generation Angular UI Component Library & Design System',
-          desc: 'Modern, enterprise-grade Angular 22.3 UI component library with 93 standalone components, OKLCH delta theming, gp-css v2, gp-grid, gp-rules, and gp-analytics.'
+          desc: 'Enterprise-grade Angular 22+ UI component library with 90+ standalone signal-first components, OKLCH delta theming, gp-css, gp-grid, gp-rules, gp-analytics, and gp-a11y.',
+          canonicalPath: '/getting-started',
+          label: 'Home'
         },
         '/getting-started': {
           title: 'Getting Started — gp-ui Angular UI Documentation',
-          desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.'
+          desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.',
+          label: 'Getting Started'
         },
-        '/whats-new': {
+        '/whats-coming': {
+          title: "What's Coming in v1.4 — gp-ui Angular UI Suite",
+          desc: 'Preview of gp-ui v1.4.0: @generatedpixel/gp-analytics BI & Dashboard Studio, @generatedpixel/gp-a11y native accessibility suite, and gp-css safelist & runtime dynamic classes.',
+          label: "What's Coming (v1.4)"
+        },
+        '/whats-new-1-3': {
+          title: "What's New in v1.3 — gp-ui Angular UI Suite",
+          desc: 'Highlights of gp-ui v1.3.0: CSS-first OKLCH delta theming, gp-css v2, multi-device gp-grid authoring, unified provideGpUI() bootstrap, gp-rules bridges, and WCAG 2.1 AA hardening.',
+          label: "What's New (v1.3)"
+        },
+        '/whats-new-1-2': {
           title: "What's New in v1.2 — gp-ui Angular UI Suite",
-          desc: 'Interactive showcase of gp-ui v1.2: OKLCH seed theming, density scales, responsive layout & bento grids, new form/display components, and table upgrades.'
+          desc: 'Interactive showcase of gp-ui v1.2: OKLCH seed theming, density scales, responsive layout & bento grids, new form/display components, and table upgrades.',
+          label: "What's New (v1.2)"
         },
         '/theming': {
-          title: 'Theme Studio & Design Tokens — gp-ui',
-          desc: 'Interactive color palette customization, typography scaling, border radiuses, dark mode presets, and CSS custom property export.'
+          title: 'Theme Studio & OKLCH Design Tokens — gp-ui',
+          desc: 'Interactive OKLCH color palette customization, typography scaling, border radiuses, dark mode presets, WCAG contrast checks, and CSS custom property export.',
+          label: 'Theming'
         },
         '/gp-css': {
           title: 'gp-css Atomic Utility Engine — gp-ui',
-          desc: 'Zero-dependency atomic CSS compiler generating scoped utility classes and design token integration for Angular.'
+          desc: 'Zero-dependency atomic CSS compiler generating scoped utility classes, safelist rules, and design token integration for Angular.',
+          label: 'gp-css Engine'
         },
         '/i18n': {
           title: 'Internationalization & RTL Support — gp-ui',
-          desc: 'Runtime language translation dictionary, RTL layout flipping, and localized calendar formats for Angular applications.'
+          desc: 'Runtime language translation dictionary, locale-aware number/date/phone formatting, RTL layout flipping, and localized calendar formats for Angular applications.',
+          label: 'i18n & RTL'
         },
         '/grid': {
           title: 'Draggable Dashboard Grid & Widget Engine — gp-ui',
-          desc: 'Responsive drag-and-drop dashboard grid layout with collision resolution and compacting algorithms for Angular.'
+          desc: 'Responsive drag-and-drop dashboard grid layout with multi-device authoring, collision resolution, and compacting algorithms for Angular.',
+          label: 'Grid & Dashboard'
+        },
+        '/component/grid': {
+          title: 'Draggable Dashboard Grid & Widget Engine — gp-ui',
+          desc: 'Responsive drag-and-drop dashboard grid layout with multi-device authoring, collision resolution, and compacting algorithms for Angular.',
+          canonicalPath: '/grid',
+          label: 'Grid & Dashboard'
         },
         '/rules': {
           title: 'Reactive Business Rule Engine & Visual Builder — gp-ui',
-          desc: 'Dynamic JSON-based rule engine with condition inspectors, directive bindings, and visual expression builders for Angular.'
+          desc: 'Dynamic JSON-based rule engine with condition inspectors, directive bindings, dry-run simulator, and visual expression builders for Angular.',
+          label: 'Business Rules Engine'
+        },
+        '/analytics': {
+          title: 'BI, Pivot Grid & Self-Service Analytics Suite (Alpha) — gp-ui',
+          desc: 'Alpha preview of @generatedpixel/gp-analytics in v1.4.0 (moving to Beta in v1.5.0): drag-and-drop query designer, pivot grids, analytical charts, cross-filtering, and gp-grid dashboards.',
+          label: 'BI & Analytics (Alpha)'
+        },
+        '/accessibility': {
+          title: 'Native Accessibility Widget & Suite (gp-a11y) — gp-ui',
+          desc: 'First-party WCAG 2.1 AA Angular accessibility widget (@generatedpixel/gp-a11y) with one-click profiles, dyslexia mode, contrast/color-blindness filters, and reading aids.',
+          label: 'Accessibility Suite'
+        },
+        '/component/a11y-widget': {
+          title: 'Native Accessibility Widget & Suite (gp-a11y) — gp-ui',
+          desc: 'First-party WCAG 2.1 AA Angular accessibility widget (@generatedpixel/gp-a11y) with one-click profiles, dyslexia mode, contrast/color-blindness filters, and reading aids.',
+          canonicalPath: '/accessibility',
+          label: 'Accessibility Suite'
+        },
+        '/cicd': {
+          title: 'CI/CD Integration & Automated Release Guide — gp-ui',
+          desc: 'Build, test, lint, and publish workflows for integrating @generatedpixel/gp-ui packages into enterprise Angular CI/CD pipelines.',
+          label: 'CI/CD Integration'
+        },
+        '/stats-for-nerds': {
+          title: 'Stats for Nerds — gp-ui Codebase Telemetry',
+          desc: 'Live lines-of-code, file count, language breakdown, and package telemetry across the @generatedpixel/gp-ui monorepo.',
+          label: 'Stats for Nerds'
         }
       };
 
-      const matched = PAGE_SEO[url];
+      const matched = PAGE_SEO[cleanPath];
       if (matched) {
-        this.titleService.setTitle(matched.title);
-        this.metaService.updateTag({ name: 'description', content: matched.desc });
-        this.metaService.updateTag({ property: 'og:title', content: matched.title });
-        this.metaService.updateTag({ property: 'og:description', content: matched.desc });
+        this.seo.update({
+          title: matched.title,
+          description: matched.desc,
+          path: cleanPath,
+          canonicalPath: matched.canonicalPath ?? cleanPath,
+          breadcrumbs: [
+            { name: 'Home', path: '/getting-started' },
+            ...(cleanPath !== '/' && cleanPath !== '/getting-started'
+              ? [{ name: matched.label ?? matched.title, path: matched.canonicalPath ?? cleanPath }]
+              : [])
+          ]
+        });
       }
 
       if (typeof window.gtag === 'function') {
@@ -300,6 +371,13 @@ export class App {
       action: () => this.router.navigateByUrl(item.route)
     })),
     // Theme Switcher Actions
+    {
+      id: 'open-a11y-widget',
+      title: 'Open Accessibility Widget (Alt+A)',
+      category: 'Accessibility',
+      icon: 'shield',
+      action: () => this.a11yService.openPanel()
+    },
     {
       id: 'easter-egg-cat',
       title: 'Summon Gemma (Pixel Cat) 🐾',
@@ -525,6 +603,16 @@ export class App {
       this.flyoutTimer = null;
     }
     this.activeFlyoutCategory.set(null);
+  }
+
+  public getBadgeSeverity(item: ComponentCatalogueItem): GpBadgeSeverity {
+    if (item.badgeSeverity) {
+      return item.badgeSeverity;
+    }
+    if (item.badge?.startsWith('v1.4')) {
+      return 'success';
+    }
+    return 'primary';
   }
 
   public getFlyoutItems(): ComponentCatalogueItem[] {

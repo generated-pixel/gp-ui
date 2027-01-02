@@ -30,8 +30,8 @@ export abstract class GpSelectBase<T = any> extends GpEditableBase<T> {
   /** Unique ID for the popup listbox */
   public listboxId = computed<string>(() => this.inputId() + '_listbox');
 
-  /** Target DOM element where dropdown overlay should be appended ('body', 'self', selector or element) */
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM element where dropdown overlay should be appended ('body', 'self', selector or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
 
   /** Array of raw option objects or primitives */
   public options = input<(GpSelectItem | any)[]>([]);

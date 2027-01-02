@@ -1,5 +1,9 @@
 export { compile } from './compiler/index.js';
 export type { CompileConfig, CompileResult } from './compiler/index.js';
+export { resolveSafelist, enumerateKnownUtilities } from './compiler/safelist.js';
+export type { GpCssSafelistEntry, GpCssSafelistPattern, ResolveSafelistOptions } from './compiler/safelist.js';
+export { GpCssRuntime, createGpCssRuntime, compileGpClasses, injectGpClasses } from './runtime.js';
+export type { GpCssRuntimeOptions, GpCssClassInput } from './runtime.js';
 export { scanContent } from './compiler/scanner.js';
 export type { ScanOptions } from './compiler/scanner.js';
 export { GpCssGenerator } from './compiler/generator.js';

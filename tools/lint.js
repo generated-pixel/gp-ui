@@ -57,6 +57,9 @@ if (fs.existsSync(path.join(__dirname, '../packages/gp-rules/src/lib'))) {
 if (fs.existsSync(path.join(__dirname, '../packages/gp-analytics/src/lib'))) {
   checkFiles(path.join(__dirname, '../packages/gp-analytics/src/lib'));
 }
+if (fs.existsSync(path.join(__dirname, '../packages/gp-a11y/src/lib'))) {
+  checkFiles(path.join(__dirname, '../packages/gp-a11y/src/lib'));
+}
 if (fs.existsSync(path.join(__dirname, '../packages/gp-ui-icons/src'))) {
   checkFiles(path.join(__dirname, '../packages/gp-ui-icons/src'));
 }

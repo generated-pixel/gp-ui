@@ -1,10 +1,12 @@
 import {
   Component,
+  computed,
   input,
   output,
   ChangeDetectionStrategy,
   ViewEncapsulation,
-  ElementRef, inject,
+  ElementRef,
+  inject,
   signal
 } from '@angular/core';
 
@@ -43,7 +45,8 @@ export interface GpMenuItem {
   }
 })
 export class GpSplitButton extends GpButtonBase {
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM container for the dropdown menu ('body', 'self', CSS selector, or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
   public model = input<GpMenuItem[]>([]);
   public dropdownIcon = input<string>('chevron-down');
 
@@ -53,6 +56,15 @@ export class GpSplitButton extends GpButtonBase {
   public onMenuItemClick = output<{ originalEvent: Event; item: GpMenuItem }>();
 
   public overlayVisible = signal<boolean>(false);
+
+  protected splitButtonClasses = computed(() =>
+    this.cx(
+      'gp-split-button',
+      this.overlayVisible() && 'gp-split-button--expanded gp-split-button-expanded',
+      this.fluid() && 'gp-split-button--fluid gp-split-button-fluid',
+      this.rounded() && 'gp-split-button--rounded gp-split-button-rounded'
+    )
+  );
 
   public el = inject(ElementRef);
 

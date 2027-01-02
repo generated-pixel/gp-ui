@@ -1,9 +1,4 @@
-<div
-  class="gp-speed-dial"
-  [class]="'gp-speed-dial--' + direction() + ' gp-speed-dial-direction-' + direction()"
-  [class]="styleClass()"
-  [style]="style()"
->
+<div [class]="speedDialClasses()" [style]="style()">
   <gp-button
     [icon]="visible() ? hideIcon() : showIcon()"
     [severity]="buttonSeverity()"
@@ -21,7 +16,13 @@
   />
 
   @if (visible()) {
-  <ul class="gp-speed-dial__list gp-speed-dial-list" [attr.aria-label]="ariaLabel() || 'Speed dial actions'">
+  <ul
+    class="gp-speed-dial__list gp-speed-dial-list"
+    [attr.aria-label]="ariaLabel() || 'Speed dial actions'"
+    [gpAppendTo]="appendTo()"
+    [gpConnectedTo]="el"
+    [gpOverlayPlacement]="overlayPlacement()"
+  >
     @for (item of model(); track $index) {
     <li class="gp-speed-dial__item gp-speed-dial-item">
       <gp-button

@@ -9,8 +9,8 @@ import { GpAppendToTarget } from '../overlay/append-to.interface';
  */
 @Directive()
 export abstract class GpDateBase<T = any> extends GpEditableBase<T> {
-  /** Target DOM element where picker overlay is appended */
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM element where picker overlay is appended ('body', 'self', selector or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
 
   /** Date display format */
   public dateFormat = input<string>('mm/dd/yy');

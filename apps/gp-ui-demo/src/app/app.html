@@ -1,3 +1,4 @@
+<gp-a11y-skip-links />
 <div class="app-layout">
   <header class="app-header">
     <div class="site-shell-header">
@@ -208,7 +209,7 @@
         <div class="sidebar-header-note">
           <span>gp-ui Framework v{{ version }}</span>
         </div>
-        <nav class="sidebar-nav">
+        <nav id="main-nav" class="sidebar-nav">
           @for (cat of categoryNames(); track cat) {
           <div class="nav-category">
             <div class="nav-category-title">{{ cat }}</div>
@@ -224,7 +225,7 @@
                   <gp-icon [name]="item.icon" size="0.9em" class="nav-icon" />
                   <span class="nav-label">{{ item.name }}</span>
                   @if (item.badge) {
-                  <gp-badge [value]="item.badge" severity="primary" size="sm" />
+                  <gp-badge [value]="item.badge" [severity]="getBadgeSeverity(item)" size="sm" />
                   }
                 </a>
 
@@ -312,7 +313,7 @@
               <gp-icon [name]="item.icon" size="0.85em" class="slideout-item__icon" />
               <span class="slideout-item__name">{{ item.name }}</span>
               @if (item.badge) {
-              <gp-badge [value]="item.badge" severity="primary" size="sm" />
+              <gp-badge [value]="item.badge" [severity]="getBadgeSeverity(item)" size="sm" />
               }
             </a>
           </li>
@@ -322,7 +323,7 @@
     </div>
     }
 
-    <main class="app-main-docs">
+    <main id="main-content" class="app-main-docs">
       <router-outlet />
     </main>
   </div>
@@ -348,4 +349,10 @@
   <gp-command-palette [items]="commandPaletteItems" (onSelect)="onCommandSelected($event)" />
   <gp-devtools />
   <gp-easter-egg spriteSrc="/gp-cat.png" [(active)]="catActive" />
+  <gp-a11y-widget
+    [position]="a11yDemo.position()"
+    [heading]="a11yDemo.heading()"
+    [enableShortcut]="a11yDemo.enableShortcut()"
+    [showTrigger]="a11yDemo.showTrigger()"
+  />
 </div>

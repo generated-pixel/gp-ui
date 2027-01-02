@@ -39,7 +39,11 @@
       "@generatedpixel/gp-rules/core": ["packages/gp-rules/src/core.ts"],
       "@generatedpixel/gp-rules/*": ["packages/gp-rules/src/*"],
       "@generatedpixel/gp-analytics": ["packages/gp-analytics/src/public-api.ts"],
-      "@generatedpixel/gp-analytics/*": ["packages/gp-analytics/src/*"]
+      "@generatedpixel/gp-analytics/core": ["packages/gp-analytics/src/core.ts"],
+      "@generatedpixel/gp-analytics/*": ["packages/gp-analytics/src/*"],
+      "@generatedpixel/gp-a11y": ["packages/gp-a11y/src/public-api.ts"],
+      "@generatedpixel/gp-a11y/core": ["packages/gp-a11y/src/core.ts"],
+      "@generatedpixel/gp-a11y/*": ["packages/gp-a11y/src/*"]
     },
     "strict": true,
     "noImplicitOverride": true,

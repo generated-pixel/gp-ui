@@ -1,17 +1,30 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { GpButton, GpTag, GpSegmentedControl, GpSegmentedOption } from 'gp-ui';
 import { GpIcon } from 'gp-ui-icons';
 import { DocCode } from '../../shared/doc-code';
 import {
-  UPCOMING_RELEASE,
+  RELEASE_V13,
+  UPCOMING_V14_RELEASE,
   UpcomingFeatureItem,
   UpcomingPackage,
+  UpcomingReleaseMeta,
   UpcomingStatus
 } from './whats-coming.data';
 
 type StatusFilter = 'all' | UpcomingStatus;
 type PackageFilter = 'all' | UpcomingPackage;
+
+const PACKAGE_LABELS: Record<UpcomingPackage, string> = {
+  'gp-analytics': 'gp-analytics',
+  'gp-a11y': 'gp-a11y',
+  'gp-ui-theme': 'gp-ui-theme',
+  'gp-css': 'gp-css',
+  'gp-ui': 'gp-ui',
+  'gp-grid': 'gp-grid',
+  'gp-rules': 'gp-rules',
+  ecosystem: 'Ecosystem'
+};
 
 @Component({
   selector: 'app-whats-coming-page',
@@ -21,7 +34,12 @@ type PackageFilter = 'all' | UpcomingPackage;
   styleUrl: './whats-coming.scss'
 })
 export class WhatsComingPage {
-  protected readonly release = UPCOMING_RELEASE;
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly release: UpcomingReleaseMeta =
+    this.route.snapshot.data['release'] === '1.3' ? RELEASE_V13 : UPCOMING_V14_RELEASE;
+
+  protected readonly isReleased = Boolean(this.release.released);
   protected readonly statusFilter = signal<StatusFilter>('all');
   protected readonly packageFilter = signal<PackageFilter>('all');
 
@@ -34,12 +52,10 @@ export class WhatsComingPage {
 
   protected readonly packageFilters: { label: string; value: PackageFilter }[] = [
     { label: 'All Packages', value: 'all' },
-    { label: 'gp-ui-theme', value: 'gp-ui-theme' },
-    { label: 'gp-css', value: 'gp-css' },
-    { label: 'gp-ui', value: 'gp-ui' },
-    { label: 'gp-grid', value: 'gp-grid' },
-    { label: 'gp-rules', value: 'gp-rules' },
-    { label: 'Ecosystem', value: 'ecosystem' }
+    ...Array.from(new Set(this.release.items.map((item) => item.package))).map((pkg) => ({
+      label: PACKAGE_LABELS[pkg],
+      value: pkg
+    }))
   ];
 
   protected readonly counts = computed(() => {
@@ -72,7 +88,7 @@ export class WhatsComingPage {
 
   protected statusLabel(status: UpcomingStatus): string {
     if (status === 'ready') {
-      return 'Ready in Branch';
+      return this.isReleased ? 'Shipped' : 'Ready in Branch';
     }
     if (status === 'in-progress') {
       return 'In Progress';

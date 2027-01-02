@@ -56,6 +56,18 @@
   </section>
 
   <section class="gp-css-page__section">
+    <h2 class="gp-css-page__section-title">Safelist &amp; Runtime Dynamic Classes (API / CMS)</h2>
+    <p class="gp-css-page__section-desc">
+      When class names are computed dynamically or fetched from an API endpoint, use build-time <code>safelist</code>
+      entries (strings, <code>RegExp</code>, or <code>&#123; pattern, variants &#125;</code> — including arbitrary
+      values) or inject them on demand in the browser with the zero-Node-dependency
+      <code>&#64;generatedpixel/gp-css/runtime</code> entrypoint.
+    </p>
+    <doc-code [code]="safelistCode" language="typescript" />
+    <doc-code [code]="runtimeCode" language="typescript" />
+  </section>
+
+  <section class="gp-css-page__section">
     <h2 class="gp-css-page__section-title">Configuration</h2>
     <p class="gp-css-page__section-desc">
       Use <code>defineConfig</code> to type a compiler configuration for programmatic builds or shared build tooling.

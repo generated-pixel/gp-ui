@@ -5,6 +5,10 @@
       align-items: center;
       justify-content: center;
 
+      &--open {
+          z-index: var(--gp-z-overlay, 1000);
+      }
+
       &__list,
       &-list {
           position: absolute;
@@ -13,7 +17,7 @@
           padding: 0;
           display: flex;
           gap: 0.5rem;
-          z-index: 100;
+          z-index: var(--gp-z-overlay, 1000);
           animation: gp-speed-dial-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
 

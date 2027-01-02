@@ -1,6 +1,6 @@
 {
   "name": "gp-ui-monorepo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "gp-ui - Complete Enterprise Angular UI Component Framework",
   "private": true,
   "workspaces": [
@@ -21,19 +21,22 @@
     "build:theme": "node tools/build-theme.js",
     "build:icons": "node tools/build-icons.js",
     "build:demo:css": "node tools/build-css.js && node packages/gp-css/bin/gp-css.js build --minify",
-    "build:demo": "npm run build:demo:css && ng build gp-ui-demo",
+    "build:demo": "npm run generate:sitemap && npm run build:demo:css && ng build gp-ui-demo",
     "test": "node tools/run-tests.js",
     "test:consumer": "node tools/validate-consumer.js",
     "generate": "node tools/generate-component.js",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
+    "generate:stats": "node tools/generate-stats.js",
+    "generate:sitemap": "node tools/generate-sitemap.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "node tools/lint.js",
     "package": "node tools/package-release.js",
     "release": "node tools/release.js",
     "publish:all": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1",
-    "publish:dry-run": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1 -DryRun"
+    "publish:dry-run": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1 -DryRun",
+    "deploy:demo": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1",
+    "deploy:demo:fast": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1 -DemoOnly",
+    "deploy:demo:dry-run": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1 -DemoOnly -DryRun"
   },
   "repository": {
     "type": "git",

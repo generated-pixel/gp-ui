@@ -164,6 +164,37 @@
         }
       }
     },
+    "gp-a11y": {
+      "projectType": "library",
+      "root": "packages/gp-a11y",
+      "sourceRoot": "packages/gp-a11y/src",
+      "prefix": "gp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/gp-a11y/tsconfig.lib.json",
+            "outputPath": "dist/packages/gp-a11y",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              { "glob": "README.md", "input": "packages/gp-a11y", "output": "." },
+              { "glob": "styles.css", "input": "packages/gp-a11y/src", "output": "." }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "packages/gp-a11y/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
+            },
+            "development": {
+              "tsConfig": "packages/gp-a11y/tsconfig.lib.json",
+              "compilationMode": "partial"
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
     "packages-tests": {
       "projectType": "application",
       "root": "packages",

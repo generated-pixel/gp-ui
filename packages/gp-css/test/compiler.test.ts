@@ -10,6 +10,8 @@ import { gpCssVitePlugin } from '../dist/plugins/vite.js';
 import { gpCssEsbuildPlugin } from '../dist/plugins/angular-esbuild.js';
 import { fromGpThemeManifest } from '../dist/plugins/theme-manifest.js';
 import { exportGpCssMetadata } from '../dist/compiler/file-cache.js';
+import { resolveSafelist } from '../dist/compiler/safelist.js';
+import { GpCssRuntime, compileGpClasses, injectGpClasses } from '../dist/runtime.js';
 
 console.log('Running expanded gp-css test suite...');
 
@@ -225,6 +227,144 @@ console.log('Running expanded gp-css test suite...');
   assert.ok(meta.containerUtilities.includes('@container'), 'metadata includes @container');
 
   console.log('✓ v1.3 @theme, color-mix(), logical spacing, starting: & plugins test passed');
+}
+
+// Test 8: Expanded Arbitrary Values & Arbitrary CSS Properties
+{
+  const gen = new GpCssGenerator({ tokens: defaultTokens });
+
+  const textSize = gen.generateRule('text-[1.125rem]');
+  assert.ok(textSize && textSize.cssText.includes('font-size: 1.125rem;'), 'text-[1.125rem] emits font-size');
+
+  const textColor = gen.generateRule('text-[#ff0088]');
+  assert.ok(textColor && textColor.cssText.includes('color: #ff0088;'), 'text-[#ff0088] emits color');
+
+  const textLengthHint = gen.generateRule('text-[length:var(--custom-size)]');
+  assert.ok(
+    textLengthHint && textLengthHint.cssText.includes('font-size: var(--custom-size);'),
+    'text-[length:...] forces font-size'
+  );
+
+  const borderWidth = gen.generateRule('border-[3px]');
+  assert.ok(
+    borderWidth && borderWidth.cssText.includes('border-width: 3px; border-style: solid;'),
+    'border-[3px] emits border-width'
+  );
+
+  const borderColor = gen.generateRule('border-[#00ffaa]');
+  assert.ok(borderColor && borderColor.cssText.includes('border-color: #00ffaa;'), 'border-[#00ffaa] emits border-color');
+
+  const minW = gen.generateRule('min-w-[240px]');
+  assert.ok(minW && minW.cssText.includes('min-width: 240px;'), 'min-w-[240px] emits min-width');
+
+  const maxW = gen.generateRule('max-w-[90vw]');
+  assert.ok(maxW && maxW.cssText.includes('max-width: 90vw;'), 'max-w-[90vw] emits max-width');
+
+  const maxH = gen.generateRule('max-h-[400px]');
+  assert.ok(maxH && maxH.cssText.includes('max-height: 400px;'), 'max-h-[400px] emits max-height');
+
+  const topRule = gen.generateRule('top-[12px]');
+  assert.ok(topRule && topRule.cssText.includes('top: 12px;'), 'top-[12px] emits top');
+
+  const opacityArb = gen.generateRule('opacity-[0.35]');
+  assert.ok(opacityArb && opacityArb.cssText.includes('opacity: 0.35;'), 'opacity-[0.35] emits opacity');
+
+  const zArb = gen.generateRule('z-[999]');
+  assert.ok(zArb && zArb.cssText.includes('z-index: 999;'), 'z-[999] emits z-index');
+
+  const arbProp = gen.generateRule('[mask-type:luminance]');
+  assert.ok(arbProp && arbProp.cssText.includes('mask-type: luminance;'), '[mask-type:luminance] emits arbitrary property');
+
+  const arbVarWithVariant = gen.generateRule('hover:[--brand:#ff0088]');
+  assert.ok(
+    arbVarWithVariant &&
+      arbVarWithVariant.selector.includes(':hover') &&
+      arbVarWithVariant.cssText.includes('--brand: #ff0088;'),
+    'hover:[--brand:#ff0088] preserves colon inside brackets'
+  );
+
+  // Injection attempts via arbitrary properties must be rejected
+  assert.strictEqual(gen.generateRule('[color:red;background:url(evil)]'), null, 'Arbitrary property injection rejected');
+  assert.strictEqual(gen.generateRule('[123bad:red]'), null, 'Invalid CSS property name rejected');
+
+  console.log('✓ Expanded arbitrary values & arbitrary CSS properties test passed');
+}
+
+// Test 9: Tailwind-Style Safelist (Strings, RegExp, Pattern + Variants, Arbitrary Values)
+{
+  const resolved = resolveSafelist(
+    [
+      'bg-[#ff5500] text-[18px]',
+      /^bg-(primary|success|danger)$/,
+      /^(hover|dark):text-primary$/,
+      { pattern: /^border-(primary|warning)$/, variants: ['hover', 'dark'] },
+      { pattern: 'p-[20px]', variants: ['md'] }
+    ],
+    defaultTokens
+  );
+
+  assert.ok(resolved.has('bg-[#ff5500]'), 'Safelist includes arbitrary bg string');
+  assert.ok(resolved.has('text-[18px]'), 'Safelist includes space-separated arbitrary text size');
+  assert.ok(resolved.has('bg-primary') && resolved.has('bg-success') && resolved.has('bg-danger'), 'Safelist regex matches');
+  assert.ok(resolved.has('hover:text-primary') && resolved.has('dark:text-primary'), 'Variant-aware bare regex matches');
+  assert.ok(resolved.has('border-primary') && resolved.has('hover:border-primary') && resolved.has('dark:border-warning'), 'Pattern + variants matches');
+  assert.ok(resolved.has('p-[20px]') && resolved.has('md:p-[20px]'), 'Arbitrary string pattern + variants matches');
+
+  const compiled = compile({
+    inputCss: '@gp-css utilities;',
+    content: [],
+    safelist: [
+      'bg-[#ff5500] [mask-type:luminance]',
+      { pattern: /^bg-(primary|success)$/, variants: ['hover', 'md'] }
+    ]
+  });
+
+  assert.ok(compiled.css.includes('background-color: #ff5500;'), 'compile() emits safelist arbitrary bg');
+  assert.ok(compiled.css.includes('mask-type: luminance;'), 'compile() emits safelist arbitrary property');
+  assert.ok(compiled.css.includes(':hover { background-color: var(--gp-color-primary'), 'compile() emits safelist hover variant');
+  assert.ok(compiled.css.includes('@media (min-width: 768px)'), 'compile() emits safelist responsive variant');
+
+  console.log('✓ Safelist (string, RegExp, variants, arbitrary values) test passed');
+}
+
+// Test 10: Browser-Safe Runtime Class Compiler & Injector
+{
+  const runtime = new GpCssRuntime({ useLayer: true });
+
+  const chunk1 = runtime.add('bg-[#123456] text-[1.25rem] hover:bg-[#654321] md:p-[24px]');
+  assert.ok(chunk1.includes('@layer gp.utilities'), 'Runtime wraps output in @layer gp.utilities');
+  assert.ok(chunk1.includes('background-color: #123456;'), 'Runtime compiles arbitrary bg');
+  assert.ok(chunk1.includes('font-size: 1.25rem;'), 'Runtime compiles arbitrary text size');
+  assert.ok(chunk1.includes(':hover { background-color: #654321; }'), 'Runtime compiles hover arbitrary bg');
+  assert.ok(chunk1.includes('@media (min-width: 768px)'), 'Runtime groups responsive media queries');
+  assert.ok(runtime.has('bg-[#123456]'), 'Runtime tracks injected class');
+
+  // Deduplication: re-adding the same classes emits nothing
+  const duplicateChunk = runtime.add('bg-[#123456] text-[1.25rem]');
+  assert.strictEqual(duplicateChunk, '', 'Runtime deduplicates already-injected classes');
+
+  // RegExp + pattern objects at runtime
+  const chunk2 = runtime.add([
+    /^text-(primary|success)$/,
+    { pattern: 'bg-[#00aa88]', variants: ['dark'] }
+  ]);
+  assert.ok(chunk2.includes('color: var(--gp-color-primary'), 'Runtime compiles RegExp input');
+  assert.ok(chunk2.includes(':is(.dark, .gp-dark, [data-gp-mode="dark"])'), 'Runtime compiles dark variant on arbitrary class');
+
+  // Pure compile helper
+  const pureCss = compileGpClasses('p-[10px] [--api-accent:#abcdef]', { useLayer: false });
+  assert.ok(!pureCss.includes('@layer'), 'compileGpClasses respects useLayer: false');
+  assert.ok(pureCss.includes('padding: 10px;') && pureCss.includes('--api-accent: #abcdef;'), 'compileGpClasses compiles arbitrary rules');
+
+  // SSR-safe default helper (no DOM in Node)
+  const ssrCss = injectGpClasses('bg-[#abcdef]');
+  assert.ok(ssrCss.includes('background-color: #abcdef;'), 'injectGpClasses works safely without DOM');
+
+  runtime.clear();
+  assert.strictEqual(runtime.has('bg-[#123456]'), false, 'clear() resets tracked classes');
+  assert.strictEqual(runtime.getCss(), '', 'clear() resets accumulated CSS');
+
+  console.log('✓ Runtime dynamic class compiler & injector test passed');
 }
 
 console.log('All expanded gp-css tests passed successfully!');
