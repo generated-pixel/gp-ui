@@ -12,18 +12,24 @@ import {
   GpSavedDatasetDefinition,
   generateAnalyticsId
 } from '@generatedpixel/gp-analytics';
-import { GpBadge, GpButton, GpTextarea } from 'gp-ui';
+import { GpBadge, GpButton, GpMessage, GpTextarea } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
 
 @Component({
   selector: 'app-analytics-demo',
-  imports: [FormsModule, GpAnalyticsDesigner, GpDashboardDesigner, GpAnalyticsWidget, GpBadge, GpButton, GpTextarea, DocCode],
+  imports: [FormsModule, GpAnalyticsDesigner, GpDashboardDesigner, GpAnalyticsWidget, GpBadge, GpButton, GpMessage, GpTextarea, DocCode],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="doc-section">
       <div class="doc-section-title">
         <span>&#64;generatedpixel/gp-analytics — Designer, Dashboards &amp; Standalone Widgets</span>
-        <gp-badge value="v1.4.0" severity="success" size="sm" />
+        <gp-badge value="Alpha • v1.4.0 Preview" severity="warning" size="sm" />
+      </div>
+      <div style="margin-bottom: 1rem">
+        <gp-message
+          severity="warning"
+          text="Alpha Development: @generatedpixel/gp-analytics is included as an early alpha preview in v1.4.0. APIs, layouts, and capabilities are actively evolving and will be completed for general availability in v1.5.0."
+        />
       </div>
       <p class="doc-section-desc">
         Full-stack Angular 22.3 BI suite supporting three first-class modes:

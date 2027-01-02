@@ -5,7 +5,7 @@
     ".": "./src/public-api.ts",
     "./core": "./src/core.ts"
   },
-  "description": "Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.",
+  "description": "[Alpha — GA in v1.5.0] Modular BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.",
   "keywords": [
     "angular",
     "bi",

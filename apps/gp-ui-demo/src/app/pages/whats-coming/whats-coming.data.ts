@@ -45,15 +45,15 @@ export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
   released: false,
   headline: "What's Coming in v1.4.0",
   description:
-    'A living preview of everything being built for v1.4.0 — the full @generatedpixel/gp-analytics BI & Dashboard Studio, first-party @generatedpixel/gp-a11y accessibility suite, and Tailwind-style safelist & runtime dynamic CSS in gp-css.',
+    'A living preview of everything being built for v1.4.0 — first-party @generatedpixel/gp-a11y accessibility suite, Tailwind-style safelist & runtime dynamic CSS in gp-css, and an early Alpha preview of @generatedpixel/gp-analytics BI & Dashboard Studio (continuing to GA in v1.5.0).',
   items: [
     {
       id: 'gp-analytics-query-designer',
-      title: '3-Column Drag-and-Drop BI Query & Widget Designer',
+      title: '3-Column Drag-and-Drop BI Query & Widget Designer (Alpha)',
       package: 'gp-analytics',
-      status: 'ready',
+      status: 'in-progress',
       summary:
-        'Full interactive <gp-analytics-designer> with schema tree catalog, empty pick-and-choose startup, multi-table joins, and automatic direct-join table reachability locking.',
+        'Early Alpha preview in v1.4.0 (GA planned for v1.5.0): interactive <gp-analytics-designer> with schema tree catalog, empty pick-and-choose startup, multi-table joins, and automatic direct-join table reachability locking.',
       highlights: [
         '3-column drag-and-drop workspace: Schema & Joins tree, Drop Zones / Query Configurator, and Live Preview + Widget Library',
         'Multi-table joins (inner, left, right, full) with bidirectional join traversal and automatic table locking for unreachable tables',
@@ -72,9 +72,9 @@ export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
     },
     {
       id: 'gp-analytics-self-service-dashboards',
-      title: 'Self-Service Dashboards, Widget Library & gp-grid Authoring',
+      title: 'Self-Service Dashboards, Widget Library & gp-grid Authoring (Alpha)',
       package: 'gp-analytics',
-      status: 'ready',
+      status: 'in-progress',
       summary:
         'Compose multi-device BI dashboards with <gp-dashboard-designer>, powered by gp-grid drag/resize authoring, cross-filtering, and a reusable widget library picker.',
       highlights: [
@@ -88,9 +88,9 @@ export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
     },
     {
       id: 'gp-analytics-json-uuidv7',
-      title: 'Portable JSON Schema Persistence & Monotonic RFC 9562 UUID v7 IDs',
+      title: 'Portable JSON Schema Persistence & Monotonic RFC 9562 UUID v7 IDs (Alpha)',
       package: 'gp-analytics',
-      status: 'ready',
+      status: 'in-progress',
       summary:
         'Serialize and restore complete schemas, joins, widgets, and dashboards with strict link validation and time-ordered UUID v7 identifiers.',
       highlights: [

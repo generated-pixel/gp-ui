@@ -109,7 +109,7 @@ export class App {
       badge: 'v1.3'
     },
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
-    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'v1.4' },
+    { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'Alpha', badgeSeverity: 'warning' },
     { name: 'Accessibility Suite (gp-a11y)', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
     { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: 'v1.3' },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
@@ -299,9 +299,9 @@ export class App {
           label: 'Business Rules Engine'
         },
         '/analytics': {
-          title: 'BI, Pivot Grid & Self-Service Analytics Suite — gp-ui',
-          desc: 'Modular Angular BI reporting suite (@generatedpixel/gp-analytics) with drag-and-drop query designer, pivot grids, analytical charts, cross-filtering, and gp-grid dashboards.',
-          label: 'BI & Analytics'
+          title: 'BI, Pivot Grid & Self-Service Analytics Suite (Alpha) — gp-ui',
+          desc: 'Alpha preview of @generatedpixel/gp-analytics in v1.4.0 (full release planned for v1.5.0): drag-and-drop query designer, pivot grids, analytical charts, cross-filtering, and gp-grid dashboards.',
+          label: 'BI & Analytics (Alpha)'
         },
         '/accessibility': {
           title: 'Native Accessibility Widget & Suite (gp-a11y) — gp-ui',
