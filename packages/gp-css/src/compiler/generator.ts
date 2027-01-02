@@ -31,6 +31,14 @@ export class GpCssGenerator {
     this.prefix = options.prefix || '';
   }
 
+  public getTokens(): GpThemeTokens {
+    return this.tokens;
+  }
+
+  public getPrefix(): string {
+    return this.prefix;
+  }
+
   public generateRule(candidate: string): GeneratedRule | null {
     let raw = candidate;
 
@@ -40,7 +48,7 @@ export class GpCssGenerator {
       raw = raw.slice(3);
     }
 
-    const parts = raw.split(':');
+    const parts = splitModifiers(raw);
     const baseCandidate = parts.pop()!;
     const modifiers = parts;
 
@@ -125,6 +133,20 @@ export class GpCssGenerator {
   }
 
   private resolveBaseRule(candidate: string): string | null {
+    // 0. Arbitrary CSS Property (e.g. [mask-type:luminance], [--brand:#ff0088])
+    if (candidate.startsWith('[') && candidate.endsWith(']')) {
+      const inner = candidate.slice(1, -1).trim();
+      const colonIdx = inner.indexOf(':');
+      if (colonIdx > 0) {
+        const prop = inner.slice(0, colonIdx).trim();
+        const rawVal = inner.slice(colonIdx + 1).trim().replace(/_/g, ' ');
+        if (isValidCssProperty(prop) && isValidCssValue(rawVal)) {
+          return `${prop}: ${rawVal};`;
+        }
+      }
+      return null;
+    }
+
     // 1. Flexbox, Grid, Alignment & Display Primitives
     const displayMap: Record<string, string> = {
       block: 'display: block;',
@@ -281,11 +303,19 @@ export class GpCssGenerator {
       if (/^[0-9]+$/.test(ms)) {
         return `transition-duration: ${ms}ms; animation-duration: ${ms}ms;`;
       }
+      const arb = this.resolveArbitraryValue(ms);
+      if (arb) {
+        return `transition-duration: ${arb}; animation-duration: ${arb};`;
+      }
     }
     if (candidate.startsWith('delay-')) {
       const ms = candidate.slice(6);
       if (/^[0-9]+$/.test(ms)) {
         return `transition-delay: ${ms}ms; animation-delay: ${ms}ms;`;
+      }
+      const arb = this.resolveArbitraryValue(ms);
+      if (arb) {
+        return `transition-delay: ${arb}; animation-delay: ${arb};`;
       }
     }
 
@@ -298,6 +328,10 @@ export class GpCssGenerator {
           return `--gp-scale-x: ${val}; --gp-scale-y: ${val}; transform: scale(${val});`;
         }
       }
+      const arb = this.resolveArbitraryValue(sc);
+      if (arb) {
+        return `--gp-scale-x: ${arb}; --gp-scale-y: ${arb}; transform: scale(${arb});`;
+      }
     }
     if (candidate.startsWith('rotate-')) {
       const rot = candidate.slice(7);
@@ -306,6 +340,10 @@ export class GpCssGenerator {
         if (isValidCssValue(val)) {
           return `--gp-rotate: ${val}; transform: rotate(${val});`;
         }
+      }
+      const arb = this.resolveArbitraryValue(rot);
+      if (arb) {
+        return `--gp-rotate: ${arb}; transform: rotate(${arb});`;
       }
     }
     if (candidate.startsWith('-rotate-')) {
@@ -442,6 +480,28 @@ export class GpCssGenerator {
           return `font-size: ${size}; line-height: ${leading};`;
         }
       }
+      if (valKey.startsWith('[') && valKey.endsWith(']')) {
+        const rawInner = valKey.slice(1, -1).trim();
+        if (rawInner.startsWith('length:')) {
+          const lenVal = rawInner.slice(7).trim().replace(/_/g, ' ');
+          if (isValidCssValue(lenVal)) {
+            return `font-size: ${lenVal};`;
+          }
+          return null;
+        }
+        if (rawInner.startsWith('color:')) {
+          const colVal = rawInner.slice(6).trim().replace(/_/g, ' ');
+          if (isValidCssValue(colVal)) {
+            return `color: ${colVal};`;
+          }
+          return null;
+        }
+        const arb = this.resolveArbitraryValue(valKey);
+        if (arb) {
+          return isCssLengthValue(arb) ? `font-size: ${arb};` : `color: ${arb};`;
+        }
+        return null;
+      }
       const val = this.resolveValueOrArbitrary(valKey, this.tokens.colors);
       if (val) {
         return `color: ${val};`;
@@ -456,6 +516,28 @@ export class GpCssGenerator {
       if (/^[0-9]+px$/.test(valKey) || /^[0-9]+$/.test(valKey)) {
         const width = /^[0-9]+$/.test(valKey) ? `${valKey}px` : valKey;
         return `border-width: ${width}; border-style: solid;`;
+      }
+      if (valKey.startsWith('[') && valKey.endsWith(']')) {
+        const rawInner = valKey.slice(1, -1).trim();
+        if (rawInner.startsWith('length:')) {
+          const lenVal = rawInner.slice(7).trim().replace(/_/g, ' ');
+          if (isValidCssValue(lenVal)) {
+            return `border-width: ${lenVal}; border-style: solid;`;
+          }
+          return null;
+        }
+        if (rawInner.startsWith('color:')) {
+          const colVal = rawInner.slice(6).trim().replace(/_/g, ' ');
+          if (isValidCssValue(colVal)) {
+            return `border-color: ${colVal};`;
+          }
+          return null;
+        }
+        const arb = this.resolveArbitraryValue(valKey);
+        if (arb) {
+          return isCssLengthValue(arb) ? `border-width: ${arb}; border-style: solid;` : `border-color: ${arb};`;
+        }
+        return null;
       }
       const val = this.resolveValueOrArbitrary(valKey, this.tokens.colors);
       if (val) {
@@ -569,6 +651,10 @@ export class GpCssGenerator {
       if (/^[0-9]+$/.test(rows)) {
         return `grid-template-rows: repeat(${rows}, minmax(0, 1fr));`;
       }
+      const arb = this.resolveArbitraryValue(rows);
+      if (arb) {
+        return `grid-template-rows: ${arb};`;
+      }
     }
     if (candidate.startsWith('row-span-')) {
       const span = candidate.slice(9);
@@ -603,6 +689,10 @@ export class GpCssGenerator {
         const opacityVal = Number(op) / 100;
         return `opacity: ${opacityVal};`;
       }
+      const arb = this.resolveArbitraryValue(op);
+      if (arb) {
+        return `opacity: ${arb};`;
+      }
     }
 
     if (candidate.startsWith('z-')) {
@@ -616,31 +706,50 @@ export class GpCssGenerator {
       if (/^[0-9]+$/.test(zKey)) {
         return `z-index: ${zKey};`;
       }
-    }
-
-    // 15. Width & Height Sizing
-    if (candidate.startsWith('w-')) {
-      const valKey = candidate.slice(2);
-      const val = this.resolveValueOrArbitrary(valKey, this.tokens.spacing);
-      if (val) {
-        return `width: ${val};`;
-      }
-    }
-    if (candidate.startsWith('h-')) {
-      const valKey = candidate.slice(2);
-      const val = this.resolveValueOrArbitrary(valKey, this.tokens.spacing);
-      if (val) {
-        return `height: ${val};`;
-      }
-    }
-    if (candidate.startsWith('min-h-')) {
-      const valKey = candidate.slice(6);
-      const val = this.resolveValueOrArbitrary(valKey, this.tokens.spacing);
-      if (val) {
-        return `min-height: ${val};`;
+      const arb = this.resolveArbitraryValue(zKey);
+      if (arb) {
+        return `z-index: ${arb};`;
       }
     }
 
+    // 15. Width, Height & Positioning Sizing
+    const sizingPropMap: Record<string, string[]> = {
+      w: ['width'],
+      'min-w': ['min-width'],
+      'max-w': ['max-width'],
+      h: ['height'],
+      'min-h': ['min-height'],
+      'max-h': ['max-height'],
+      inset: ['top', 'right', 'bottom', 'left'],
+      'inset-x': ['left', 'right'],
+      'inset-y': ['top', 'bottom'],
+      top: ['top'],
+      right: ['right'],
+      bottom: ['bottom'],
+      left: ['left']
+    };
+
+    for (const [prefix, props] of Object.entries(sizingPropMap)) {
+      if (candidate.startsWith(`${prefix}-`)) {
+        const valKey = candidate.slice(prefix.length + 1);
+        const val = this.resolveValueOrArbitrary(valKey, this.tokens.spacing);
+        if (val) {
+          return props.map((p) => `${p}: ${val};`).join(' ');
+        }
+      }
+    }
+
+    return null;
+  }
+
+  private resolveArbitraryValue(key: string): string | null {
+    if (key.startsWith('[') && key.endsWith(']')) {
+      const rawVal = key.slice(1, -1).trim().replace(/_/g, ' ');
+      if (!isValidCssValue(rawVal)) {
+        return null;
+      }
+      return rawVal;
+    }
     return null;
   }
 
@@ -711,6 +820,51 @@ function isValidCssValue(val: string): boolean {
 
   // Allow standard CSS value grammar: hex colors, numbers, units, calc (+-/*), oklch/rgb/hsl/color-mix/var functions, keywords
   return /^([a-zA-Z0-9_\-\.\#\,\%\+\*\/\s\(\)\'\"]|var\(--[a-zA-Z0-9_\-]+\))+$/.test(val);
+}
+
+/**
+ * Splits variant modifiers separated by `:` while ignoring colons inside `[...]` arbitrary values.
+ */
+function splitModifiers(raw: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let bracketDepth = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '[') {
+      bracketDepth++;
+      current += ch;
+    } else if (ch === ']') {
+      bracketDepth = Math.max(0, bracketDepth - 1);
+      current += ch;
+    } else if (ch === ':' && bracketDepth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+  return parts;
+}
+
+/**
+ * Heuristic check for CSS length/size values (used to disambiguate `text-[18px]` vs `text-[#ff0000]`
+ * and `border-[3px]` vs `border-[#ff0000]`).
+ */
+function isCssLengthValue(val: string): boolean {
+  return (
+    /^-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem|em|ex|ch|lh|rlh|vw|vh|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|%|cm|mm|in|pt|pc|cqw|cqh|cqi|cqb)$/.test(
+      val
+    ) || /^(?:calc|clamp|min|max)\s*\(/i.test(val)
+  );
+}
+
+/**
+ * Validates CSS property names (standard hyphenated properties or `--custom-properties`).
+ */
+function isValidCssProperty(prop: string): boolean {
+  return /^(?:--[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9-]*)$/.test(prop);
 }
 
 /**

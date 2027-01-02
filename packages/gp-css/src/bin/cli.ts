@@ -106,6 +106,7 @@ export default defineConfig({
 
       const result = compile({
         content: contents,
+        safelist: config?.safelist,
         inputCss,
         minify: args.includes('--minify') || config?.minify,
         useLayer: args.includes('--layer') || config?.useLayer,
