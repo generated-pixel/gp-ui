@@ -33,7 +33,10 @@
     "package": "node tools/package-release.js",
     "release": "node tools/release.js",
     "publish:all": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1",
-    "publish:dry-run": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1 -DryRun"
+    "publish:dry-run": "powershell -ExecutionPolicy Bypass -File ./publish-all.ps1 -DryRun",
+    "deploy:demo": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1",
+    "deploy:demo:fast": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1 -DemoOnly",
+    "deploy:demo:dry-run": "powershell -ExecutionPolicy Bypass -File ./deploy-demo.ps1 -DemoOnly -DryRun"
   },
   "repository": {
     "type": "git",
