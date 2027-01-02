@@ -8,22 +8,16 @@
     </div>
     <div class="gp-grid-table-actions">
       @if (filterable() || normalizedData().filterPlaceholder) {
-      <div class="gp-grid-table-search">
-        <gp-icon name="search" size="0.85em" class="gp-grid-search-icon" />
-        <input
-          type="text"
-          class="gp-grid-search-input"
-          [placeholder]="normalizedData().filterPlaceholder || filterPlaceholder()"
-          [attr.aria-label]="normalizedData().filterPlaceholder || filterPlaceholder() || 'Filter table'"
-          [value]="filterQuery()"
-          (input)="filterQuery.set($any($event.target).value)"
-        />
-        @if (filterQuery()) {
-        <button type="button" class="gp-grid-search-clear" aria-label="Clear search" (click)="filterQuery.set('')">
-          <span aria-hidden="true">×</span>
-        </button>
-        }
-      </div>
+      <gp-input-text
+        size="sm"
+        iconLeft="search"
+        [clearable]="true"
+        styleClass="gp-grid-table-search"
+        [placeholder]="normalizedData().filterPlaceholder || filterPlaceholder()"
+        [ariaLabel]="normalizedData().filterPlaceholder || filterPlaceholder() || 'Filter table'"
+        [ngModel]="filterQuery()"
+        (ngModelChange)="filterQuery.set($event ?? '')"
+      />
       } @if (normalizedData().exportable !== false) {
       <gp-button variant="outlined" severity="secondary" size="sm" (onClickEvent)="exportClick.emit()">
         <gp-icon name="download" size="0.85em" style="margin-right: 0.35rem" />
@@ -48,7 +42,7 @@
   <div class="gp-grid-table-error">
     <gp-icon name="circle-alert" size="1.75em" class="gp-grid-table-error-icon" />
     <span class="gp-grid-table-error-text">{{ errorMessage() }}</span>
-    <button type="button" class="gp-grid-table-retry-btn" (click)="refresh()">Retry</button>
+    <gp-button label="Retry" size="sm" variant="outlined" severity="secondary" styleClass="gp-grid-table-retry-btn" (onClickEvent)="refresh()" />
   </div>
   } @else {
   <div class="gp-grid-table-scroll">

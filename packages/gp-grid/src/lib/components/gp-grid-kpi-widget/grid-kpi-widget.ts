@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed, Signal } from '@angular/core';
 
-import { GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
+import { GpButton, GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
 import { GpKpiWidgetData } from '../../models/grid-widget.model';
 import { GpGridItem } from '../../models/grid-item.model';
 import { normalizeKpiWidgetData } from '../../services/widget-data-resolver';
@@ -8,7 +8,7 @@ import { GpGridWidgetBase } from '../../base/gp-grid-widget.base';
 
 @Component({
   selector: 'gp-grid-kpi-widget',
-  imports: [GpIcon, GpSkeleton],
+  imports: [GpButton, GpIcon, GpSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './grid-kpi-widget.html',

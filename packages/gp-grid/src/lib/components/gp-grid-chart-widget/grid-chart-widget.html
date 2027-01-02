@@ -10,15 +10,14 @@
       @if (effectiveRanges().length > 0) {
       <div class="gp-grid-chart-range-pills" role="group" aria-label="Time range">
         @for (range of effectiveRanges(); track range) {
-        <button
-          type="button"
-          class="gp-grid-chart-range-pill"
-          [class.gp-grid-chart-range-pill--active]="activeRange() === range"
-          [attr.aria-pressed]="activeRange() === range"
-          (click)="setRange(range)"
-        >
-          {{ range }}
-        </button>
+        <gp-button
+          size="sm"
+          [label]="range"
+          [severity]="activeRange() === range ? 'primary' : 'secondary'"
+          [variant]="activeRange() === range ? 'filled' : 'outlined'"
+          [styleClass]="'gp-grid-chart-range-pill' + (activeRange() === range ? ' gp-grid-chart-range-pill--active' : '')"
+          (onClickEvent)="setRange(range)"
+        />
         }
       </div>
       } @if (effectiveBadge()) {
@@ -44,7 +43,7 @@
   <div class="gp-grid-chart-error">
     <gp-icon name="circle-alert" size="1.75em" class="gp-grid-chart-error-icon" />
     <span class="gp-grid-chart-error-text">{{ errorMessage() }}</span>
-    <button type="button" class="gp-grid-chart-retry-btn" (click)="refresh()">Retry</button>
+    <gp-button label="Retry" size="sm" variant="outlined" severity="secondary" styleClass="gp-grid-chart-retry-btn" (onClickEvent)="refresh()" />
   </div>
   } @else {
   <div class="gp-grid-chart-bars-wrap">

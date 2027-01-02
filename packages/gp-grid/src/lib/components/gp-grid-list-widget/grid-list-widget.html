@@ -30,7 +30,7 @@
   <div class="gp-grid-list-error">
     <gp-icon name="circle-alert" size="1.75em" class="gp-grid-list-error-icon" />
     <span class="gp-grid-list-error-text">{{ errorMessage() }}</span>
-    <button type="button" class="gp-grid-list-retry-btn" (click)="refresh()">Retry</button>
+    <gp-button label="Retry" size="sm" variant="outlined" severity="secondary" styleClass="gp-grid-list-retry-btn" (onClickEvent)="refresh()" />
   </div>
   } @else {
   <div class="gp-grid-list-scroll">

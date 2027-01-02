@@ -1,13 +1,13 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed, Signal } from '@angular/core';
 
-import { GpProgressBar, GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
+import { GpButton, GpProgressBar, GpIcon, GpSkeleton } from '@generatedpixel/gp-ui';
 import { GpProgressWidgetData, GpGridProgressItem } from '../../models/grid-widget.model';
 import { normalizeProgressWidgetData } from '../../services/widget-data-resolver';
 import { GpGridWidgetBase } from '../../base/gp-grid-widget.base';
 
 @Component({
   selector: 'gp-grid-progress-widget',
-  imports: [GpProgressBar, GpIcon, GpSkeleton],
+  imports: [GpButton, GpProgressBar, GpIcon, GpSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './grid-progress-widget.html',

@@ -22,7 +22,7 @@
   <div class="gp-grid-progress-error">
     <gp-icon name="circle-alert" size="1.75em" class="gp-grid-progress-error-icon" />
     <span class="gp-grid-progress-error-text">{{ errorMessage() }}</span>
-    <button type="button" class="gp-grid-progress-retry-btn" (click)="refresh()">Retry</button>
+    <gp-button label="Retry" size="sm" variant="outlined" severity="secondary" styleClass="gp-grid-progress-retry-btn" (onClickEvent)="refresh()" />
   </div>
   } @else {
   <div class="gp-grid-progress-list">
