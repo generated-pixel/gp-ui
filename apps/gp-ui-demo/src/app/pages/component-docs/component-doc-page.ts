@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { SeoService } from '../../services/seo.service';
 import {
   GpAccordion,
   GpAccordionTab,
@@ -232,8 +232,7 @@ export class ComponentDocPage implements OnInit {
   private toastService = inject(GpToastService);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
-  private titleService = inject(Title);
-  private metaService = inject(Meta);
+  private seo = inject(SeoService);
   protected demoCatActive = signal(false);
 
   doc: ReturnType<typeof getComponentDoc>;
@@ -711,11 +710,26 @@ export const providers = [
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('component');
       this.doc = slug ? getComponentDoc(slug) : undefined;
-      if (this.doc) {
-        this.titleService.setTitle(`${this.doc.name} — Angular Component & UI Docs — gp-ui`);
-        this.metaService.updateTag({ name: 'description', content: this.doc.description });
-        this.metaService.updateTag({ property: 'og:title', content: `${this.doc.name} — gp-ui Angular Component` });
-        this.metaService.updateTag({ property: 'og:description', content: this.doc.description });
+      if (this.doc && slug) {
+        this.seo.update({
+          title: `${this.doc.name} — Angular Component & UI Docs — gp-ui`,
+          description: this.doc.description,
+          path: `/component/${slug}`,
+          keywords: `angular ${this.doc.name.toLowerCase()}, ${slug}, gp-ui, ${this.doc.category.toLowerCase()}, angular ui component`,
+          breadcrumbs: [
+            { name: 'Home', path: '/getting-started' },
+            { name: this.doc.category, path: '/getting-started' },
+            { name: this.doc.name, path: `/component/${slug}` }
+          ]
+        });
+      } else {
+        this.seo.update({
+          title: 'Component Not Found — gp-ui Documentation',
+          description: 'The requested gp-ui component documentation page was not found.',
+          path: slug ? `/component/${slug}` : '/getting-started',
+          canonicalPath: '/getting-started',
+          robots: 'noindex, follow'
+        });
       }
       this.searchTerm = '';
       this.cdr.markForCheck();
