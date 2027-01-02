@@ -45,7 +45,7 @@ export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
   released: false,
   headline: "What's Coming in v1.4.0",
   description:
-    'A living preview of everything being built for v1.4.0 — first-party @generatedpixel/gp-a11y accessibility suite, Tailwind-style safelist & runtime dynamic CSS in gp-css, and an early Alpha preview of @generatedpixel/gp-analytics BI & Dashboard Studio (continuing to GA in v1.5.0).',
+    'A living preview of everything being built for v1.4.0 — first-party @generatedpixel/gp-a11y accessibility suite, Tailwind-style safelist & runtime dynamic CSS in gp-css, and an early Alpha preview of @generatedpixel/gp-analytics BI & Dashboard Studio (moving to Beta in v1.5.0).',
   items: [
     {
       id: 'gp-analytics-query-designer',
@@ -53,7 +53,7 @@ export const UPCOMING_V14_RELEASE: UpcomingReleaseMeta = {
       package: 'gp-analytics',
       status: 'in-progress',
       summary:
-        'Early Alpha preview in v1.4.0 (GA planned for v1.5.0): interactive <gp-analytics-designer> with schema tree catalog, empty pick-and-choose startup, multi-table joins, and automatic direct-join table reachability locking.',
+        'Early Alpha preview in v1.4.0 (moving to Beta in v1.5.0): interactive <gp-analytics-designer> with schema tree catalog, empty pick-and-choose startup, multi-table joins, and automatic direct-join table reachability locking.',
       highlights: [
         '3-column drag-and-drop workspace: Schema & Joins tree, Drop Zones / Query Configurator, and Live Preview + Widget Library',
         'Multi-table joins (inner, left, right, full) with bidirectional join traversal and automatic table locking for unreachable tables',

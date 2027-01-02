@@ -1,6 +1,6 @@
 # `@generatedpixel/gp-analytics`
 
-> **Alpha Development Notice:** `@generatedpixel/gp-analytics` ships as an **Alpha** preview in `v1.4.0`. APIs, layouts, and features are under active development and targeted for general availability in **`v1.5.0`**.
+> **Alpha Development Notice:** `@generatedpixel/gp-analytics` ships as an **Alpha** preview in `v1.4.0`. APIs, layouts, and features are under active development and targeted for **Beta in `v1.5.0`**.
 
 Modular Angular 22.3+ Business Intelligence, Query & Widget Designer, Self-Service Dashboards, and Standalone BI Widgets — built on `@generatedpixel/gp-ui`, `@generatedpixel/gp-grid`, and `@generatedpixel/gp-rules/core`.
 

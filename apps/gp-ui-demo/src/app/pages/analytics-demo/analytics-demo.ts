@@ -28,7 +28,7 @@ import { DocCode } from '../../shared/doc-code';
       <div style="margin-bottom: 1rem">
         <gp-message
           severity="warning"
-          text="Alpha Development: @generatedpixel/gp-analytics is included as an early alpha preview in v1.4.0. APIs, layouts, and capabilities are actively evolving and will be completed for general availability in v1.5.0."
+          text="Alpha Development: @generatedpixel/gp-analytics is included as an early alpha preview in v1.4.0. APIs, layouts, and capabilities are actively evolving as we move toward Beta in v1.5.0."
         />
       </div>
       <p class="doc-section-desc">

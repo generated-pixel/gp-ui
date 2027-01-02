@@ -300,7 +300,7 @@ export class App {
         },
         '/analytics': {
           title: 'BI, Pivot Grid & Self-Service Analytics Suite (Alpha) — gp-ui',
-          desc: 'Alpha preview of @generatedpixel/gp-analytics in v1.4.0 (full release planned for v1.5.0): drag-and-drop query designer, pivot grids, analytical charts, cross-filtering, and gp-grid dashboards.',
+          desc: 'Alpha preview of @generatedpixel/gp-analytics in v1.4.0 (moving to Beta in v1.5.0): drag-and-drop query designer, pivot grids, analytical charts, cross-filtering, and gp-grid dashboards.',
           label: 'BI & Analytics (Alpha)'
         },
         '/accessibility': {

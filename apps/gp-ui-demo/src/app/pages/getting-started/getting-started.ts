@@ -149,13 +149,13 @@ export class GettingStarted {
       name: 'BI, Reporting & Analytics (Alpha)',
       npmName: '@generatedpixel/gp-analytics',
       description:
-        'Alpha preview in v1.4.0 (continuing toward GA in v1.5.0): modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.',
-      category: 'Alpha (v1.5.0 Roadmap)',
+        'Alpha preview in v1.4.0 (moving to Beta in v1.5.0): modular Angular 22.3 BI, Reporting, Pivot Grid, and Dashboard Analytics Suite built on gp-ui, gp-grid, and gp-rules.',
+      category: 'Alpha (Beta in v1.5.0)',
       icon: 'bar-chart',
       isDev: false,
       demoRoute: '/analytics',
       demoLabel: 'Try Alpha Preview',
-      tags: ['Alpha', 'v1.5.0 Roadmap', 'Pivot Grid', 'Semantic Datasets']
+      tags: ['Alpha', 'Beta in v1.5.0', 'Pivot Grid', 'Semantic Datasets']
     }
   ];
 
