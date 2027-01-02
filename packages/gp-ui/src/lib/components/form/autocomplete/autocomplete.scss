@@ -192,8 +192,8 @@
           position: absolute;
           top: calc(100% + 6px);
           left: 0;
-          width: max-content;
-          min-width: 100%;
+          width: auto;
+          min-width: 0;
           max-width: min(92vw, 36rem);
           box-sizing: border-box;
           z-index: 1050;

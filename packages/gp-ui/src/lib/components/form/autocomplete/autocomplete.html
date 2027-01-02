@@ -111,7 +111,7 @@
     (click)="$event.stopPropagation()"
     [gpAppendTo]="appendTo()"
     [gpConnectedTo]="hostElRef"
-    [gpOverlayMatchWidth]="false"
+    [gpOverlayMatchWidth]="true"
   >
     <!-- Header Slot -->
     @if (effectiveHeaderTemplate()) {

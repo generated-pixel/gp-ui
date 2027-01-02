@@ -166,12 +166,17 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     const viewportWidth = win.innerWidth || docEl.clientWidth;
     const viewportHeight = win.innerHeight || docEl.clientHeight;
 
+    const maxAllowedWidth = Math.max(160, viewportWidth - 24);
+    const triggerWidthPx = Math.round(triggerRect.width);
+
     if (this.gpOverlayMatchWidth()) {
-      overlay.style.width = `${Math.round(triggerRect.width)}px`;
-      overlay.style.minWidth = `${Math.round(triggerRect.width)}px`;
+      overlay.style.width = `${triggerWidthPx}px`;
+      overlay.style.minWidth = `${triggerWidthPx}px`;
+      overlay.style.maxWidth = `${Math.floor(maxAllowedWidth)}px`;
     } else {
       overlay.style.width = 'max-content';
-      overlay.style.maxWidth = 'min(calc(100vw - 24px), 36rem)';
+      overlay.style.minWidth = triggerWidthPx > 0 ? `${triggerWidthPx}px` : '0px';
+      overlay.style.maxWidth = `min(${Math.floor(maxAllowedWidth)}px, 36rem)`;
     }
 
     const overlayWidth = overlayRect.width || (this.gpOverlayMatchWidth() ? triggerRect.width : 200);
@@ -230,9 +235,6 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Dynamic horizontal boundary containment
-    const maxAllowedWidth = Math.max(160, viewportWidth - 24);
-    overlay.style.maxWidth = `min(${Math.floor(maxAllowedWidth)}px, 95vw)`;
-
     const minLeft = scrollX + 12 - targetOffsetX;
     const maxLeft = scrollX + viewportWidth - overlayWidth - 12 - targetOffsetX;
     if (left > maxLeft) {
