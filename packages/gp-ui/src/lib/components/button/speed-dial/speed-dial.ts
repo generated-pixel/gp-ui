@@ -1,10 +1,12 @@
 import {
   Component,
+  computed,
   input,
   output,
   ChangeDetectionStrategy,
   ViewEncapsulation,
-  ElementRef, inject,
+  ElementRef,
+  inject,
   signal
 } from '@angular/core';
 
@@ -42,6 +44,15 @@ export class GpSpeedDial extends GpButtonBase {
   public onMenuItemClick = output<{ originalEvent: Event; item: GpMenuItem }>();
 
   public visible = signal<boolean>(false);
+
+  protected speedDialClasses = computed(() =>
+    this.cx(
+      'gp-speed-dial',
+      `gp-speed-dial--${this.direction()}`,
+      `gp-speed-dial-direction-${this.direction()}`,
+      this.visible() && 'gp-speed-dial--open'
+    )
+  );
 
   private el = inject(ElementRef);
 

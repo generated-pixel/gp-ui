@@ -79,7 +79,10 @@
   } @case ('split-button') {
   <gp-split-button label="Save" icon="check" [model]="demoMenuItems" severity="primary" />
   } @case ('speed-dial') {
-  <gp-speed-dial [model]="demoMenuItems" direction="up" />
+  <div style="display: flex; align-items: flex-end; gap: 3rem; min-height: 200px; padding: 1rem 1.5rem">
+    <gp-speed-dial [model]="demoMenuItems" direction="up" />
+    <gp-speed-dial [model]="demoMenuItems" direction="right" buttonSeverity="secondary" />
+  </div>
   } @case ('toggle-button') {
   <gp-toggle-button label="Bold" [value]="true" />
   } @case ('label') {
