@@ -111,7 +111,7 @@ export class App {
     { name: 'Grid & Dashboard', route: '/grid', category: 'General', icon: 'layout-grid', badge: 'v1.3' },
     { name: 'BI & Analytics', route: '/analytics', category: 'General', icon: 'bar-chart', badge: 'v1.4' },
     { name: 'Accessibility Suite (gp-a11y)', route: '/accessibility', category: 'General', icon: 'shield', badge: 'v1.4' },
-    { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: `v${GP_UI_VERSION}` },
+    { name: 'gp-css Engine', route: '/gp-css', category: 'General', icon: 'sparkles', badge: 'v1.3' },
     { name: 'Theming Playground', route: '/theming', category: 'General', icon: 'palette', badge: 'OKLCH' },
     { name: 'i18n & RTL', route: '/i18n', category: 'General', icon: 'globe' },
     { name: 'CI/CD Integration', route: '/cicd', category: 'General', icon: 'terminal', badge: 'Guide' },
