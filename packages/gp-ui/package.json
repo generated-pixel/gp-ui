@@ -1,6 +1,6 @@
 {
   "name": "@generatedpixel/gp-ui",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "exports": {
     ".": "./src/public-api.ts",
     "./testing": "./src/lib/testing/gp-test-harnesses.ts",

@@ -98,7 +98,10 @@ export class StatsForNerdsPage {
   }
 
   protected sortIndicator(col: SortColumn): string {
-    if (this.sortColumn() !== col) return '';
+    if (this.sortColumn() !== col) {
+      return '';
+    }
+
     return this.sortDesc() ? '↓' : '↑';
   }
 
@@ -107,14 +110,24 @@ export class StatsForNerdsPage {
   }
 
   protected kindSeverity(kind: ProjectKind): 'primary' | 'success' | 'info' {
-    if (kind === 'library') return 'primary';
-    if (kind === 'app') return 'success';
+    if (kind === 'library') {
+      return 'primary';
+    }
+    if (kind === 'app') {
+      return 'success';
+    }
+
     return 'info';
   }
 
   protected kindLabel(kind: ProjectKind): string {
-    if (kind === 'library') return 'Library';
-    if (kind === 'app') return 'App';
+    if (kind === 'library') {
+      return 'Library';
+    }
+    if (kind === 'app') {
+      return 'App';
+    }
+
     return 'Tooling';
   }
 }

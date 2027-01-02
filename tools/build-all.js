@@ -30,7 +30,8 @@ try {
   console.log('8/9 Building gp-a11y Library (@angular/build:library)...');
   execSync('npx ng build gp-a11y', { stdio: 'inherit', cwd: rootDir });
 
-  console.log('9/9 Regenerating Demo gp-css & Building Demo Application (ng build gp-ui-demo)...');
+  console.log('9/9 Regenerating Sitemap & Demo gp-css, and Building Demo Application (ng build gp-ui-demo)...');
+  execSync('node tools/generate-sitemap.js', { stdio: 'inherit', cwd: rootDir });
   execSync('node packages/gp-css/bin/gp-css.js build --minify', { stdio: 'inherit', cwd: rootDir });
   execSync('npx ng build gp-ui-demo', { stdio: 'inherit', cwd: rootDir });
 
