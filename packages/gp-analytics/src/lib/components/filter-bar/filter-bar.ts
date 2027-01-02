@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed } from '@angular/core';
+import { GpButton } from '@generatedpixel/gp-ui';
 import { GpAnalyticsDimension, GpAnalyticsFilter } from '../../models/analytics.models';
 
 /**
@@ -7,6 +8,7 @@ import { GpAnalyticsDimension, GpAnalyticsFilter } from '../../models/analytics.
  */
 @Component({
   selector: 'gp-filter-bar',
+  imports: [GpButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -14,33 +16,37 @@ import { GpAnalyticsDimension, GpAnalyticsFilter } from '../../models/analytics.
       @for (dim of dimensions(); track dim.field) {
         <div class="gp-filter-bar__group" role="group" [attr.aria-label]="dim.label + ' filter'">
           <span class="gp-filter-bar__label">{{ dim.label }}:</span>
-          <button
-            type="button"
-            class="gp-filter-bar__pill"
-            [class.gp-filter-bar__pill--active]="!isFieldFiltered(dim.field)"
-            [attr.aria-pressed]="!isFieldFiltered(dim.field)"
-            (click)="clearField(dim.field)"
-          >
-            All
-          </button>
+          <gp-button
+            label="All"
+            size="sm"
+            [rounded]="true"
+            [severity]="!isFieldFiltered(dim.field) ? 'primary' : 'secondary'"
+            [variant]="!isFieldFiltered(dim.field) ? 'filled' : 'outlined'"
+            (onClickEvent)="clearField(dim.field)"
+          />
           @for (val of distinctValues()[dim.field] || []; track val) {
-            <button
-              type="button"
-              class="gp-filter-bar__pill"
-              [class.gp-filter-bar__pill--active]="isValueActive(dim.field, val)"
-              [attr.aria-pressed]="isValueActive(dim.field, val)"
-              (click)="toggleValue(dim.field, val)"
-            >
-              {{ val }}
-            </button>
+            <gp-button
+              [label]="val"
+              size="sm"
+              [rounded]="true"
+              [severity]="isValueActive(dim.field, val) ? 'primary' : 'secondary'"
+              [variant]="isValueActive(dim.field, val) ? 'filled' : 'outlined'"
+              (onClickEvent)="toggleValue(dim.field, val)"
+            />
           }
         </div>
       }
 
       @if (filters().length > 0) {
-        <button type="button" class="gp-filter-bar__reset" (click)="resetAll()">
-          Clear Filters ({{ filters().length }})
-        </button>
+        <gp-button
+          class="gp-filter-bar__reset"
+          [label]="'Clear Filters (' + filters().length + ')'"
+          icon="times"
+          size="sm"
+          severity="danger"
+          variant="outlined"
+          (onClickEvent)="resetAll()"
+        />
       }
     </div>
   `,
@@ -67,37 +73,8 @@ import { GpAnalyticsDimension, GpAnalyticsFilter } from '../../models/analytics.
         font-weight: 700;
         color: var(--gp-color-text-secondary, #475569);
       }
-      .gp-filter-bar__pill {
-        padding: 0.28rem 0.65rem;
-        border-radius: 9999px;
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-
-        &--active {
-          background: var(--gp-color-primary, #4f46e5);
-          color: var(--gp-color-primary-text, #ffffff);
-          border-color: var(--gp-color-primary, #4f46e5);
-        }
-
-        &:focus-visible {
-          outline: 2px solid var(--gp-color-primary, #4f46e5);
-          outline-offset: 2px;
-        }
-      }
       .gp-filter-bar__reset {
         margin-left: auto;
-        padding: 0.3rem 0.7rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-danger, #dc2626);
-        background: transparent;
-        color: var(--gp-color-danger, #dc2626);
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
       }
     }
   `

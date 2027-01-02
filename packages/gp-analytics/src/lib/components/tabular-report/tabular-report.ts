@@ -1,4 +1,6 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { GpButton, GpInputText } from '@generatedpixel/gp-ui';
 import { GpAnalyticsFilter, GpReportConfig, GpReportResult } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
 
@@ -8,6 +10,7 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
  */
 @Component({
   selector: 'gp-tabular-report',
+  imports: [FormsModule, GpButton, GpInputText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -26,19 +29,27 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         </div>
         <div class="gp-tabular-report__actions">
           @if (searchable()) {
-            <input
+            <gp-input-text
               type="search"
-              class="gp-tabular-report__search"
+              size="sm"
+              iconLeft="search"
+              [clearable]="true"
               placeholder="Search report..."
-              aria-label="Search report"
-              [value]="searchQuery()"
-              (input)="searchQuery.set($any($event.target).value)"
+              ariaLabel="Search report"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event ?? '')"
             />
           }
           @if (exportable()) {
-            <button type="button" class="gp-tabular-report__btn" (click)="exportCsv()" aria-label="Export report CSV">
-              Export CSV
-            </button>
+            <gp-button
+              label="Export CSV"
+              icon="download"
+              size="sm"
+              severity="secondary"
+              variant="outlined"
+              ariaLabel="Export report CSV"
+              (onClickEvent)="exportCsv()"
+            />
           }
         </div>
       </div>
@@ -163,24 +174,6 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         display: flex;
         align-items: center;
         gap: 0.5rem;
-      }
-      .gp-tabular-report__search {
-        padding: 0.35rem 0.65rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-input-border, #64748b);
-        background: var(--gp-color-surface, #ffffff);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.82rem;
-      }
-      .gp-tabular-report__btn {
-        padding: 0.35rem 0.7rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        color: var(--gp-color-text, #1e293b);
-        cursor: pointer;
       }
       .gp-tabular-report__scroll {
         overflow-x: auto;

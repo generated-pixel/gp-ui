@@ -1,9 +1,11 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed, signal } from '@angular/core';
+import { GpButton } from '@generatedpixel/gp-ui';
 import { GpAnalyticsFilter, GpPivotConfig, GpPivotResult } from '../../models/analytics.models';
 import { GpAnalyticsEngine } from '../../engine/analytics-engine';
 
 @Component({
   selector: 'gp-pivot-grid',
+  imports: [GpButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -17,18 +19,24 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
         <div class="gp-pivot-grid__header">
           <span class="gp-pivot-grid__title">{{ embedded() ? '' : title() }}</span>
           <div class="gp-pivot-grid__actions">
-            <button
-              type="button"
-              class="gp-pivot-grid__btn"
-              (click)="toggleSort()"
-              [attr.aria-label]="'Sort by total ' + (sortDir() === 'desc' ? 'ascending' : 'descending')"
-            >
-              Sort: {{ sortByTotal() ? (sortDir() === 'desc' ? 'Total ↓' : 'Total ↑') : 'Name' }}
-            </button>
+            <gp-button
+              size="sm"
+              severity="secondary"
+              variant="outlined"
+              [label]="'Sort: ' + (sortByTotal() ? (sortDir() === 'desc' ? 'Total ↓' : 'Total ↑') : 'Name')"
+              [ariaLabel]="'Sort by total ' + (sortDir() === 'desc' ? 'ascending' : 'descending')"
+              (onClickEvent)="toggleSort()"
+            />
             @if (exportable()) {
-              <button type="button" class="gp-pivot-grid__btn" (click)="exportCsv()" aria-label="Export pivot CSV">
-                Export CSV
-              </button>
+              <gp-button
+                label="Export CSV"
+                icon="download"
+                size="sm"
+                severity="secondary"
+                variant="outlined"
+                ariaLabel="Export pivot CSV"
+                (onClickEvent)="exportCsv()"
+              />
             }
           </div>
         </div>
@@ -118,21 +126,6 @@ import { GpAnalyticsEngine } from '../../engine/analytics-engine';
       .gp-pivot-grid__actions {
         display: flex;
         gap: 0.4rem;
-      }
-      .gp-pivot-grid__btn {
-        padding: 0.3rem 0.6rem;
-        font-size: 0.78rem;
-        font-weight: 600;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        color: var(--gp-color-text, #1e293b);
-        cursor: pointer;
-
-        &:focus-visible {
-          outline: 2px solid var(--gp-color-primary, #4f46e5);
-          outline-offset: 2px;
-        }
       }
       .gp-pivot-grid__scroll {
         overflow-x: auto;

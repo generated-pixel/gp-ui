@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, output, computed } from '@angular/core';
+import { GpEmptyState } from '@generatedpixel/gp-ui';
 import {
   GpAnalyticsCatalog,
   GpAnalyticsField,
@@ -21,15 +22,17 @@ import { GpTabularReport } from '../tabular-report/tabular-report';
  */
 @Component({
   selector: 'gp-analytics-widget',
-  imports: [GpAnalyticalChart, GpPivotGrid, GpTabularReport],
+  imports: [GpEmptyState, GpAnalyticalChart, GpPivotGrid, GpTabularReport],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="gp-analytics-widget" role="region" [attr.aria-label]="widget().title">
       @if (!resolvedTable()) {
-        <div class="gp-analytics-widget__empty">
-          No data table found for widget "{{ widget().title }}".
-        </div>
+        <gp-empty-state
+          icon="table"
+          title="No data table found"
+          [message]="'No data table found for widget &quot;' + widget().title + '&quot;.'"
+        />
       } @else if (widget().kind === 'pivot' && pivotConfig()) {
         <gp-pivot-grid
           [title]="widget().title"

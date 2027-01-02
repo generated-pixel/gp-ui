@@ -11,6 +11,13 @@ import {
 } from '@angular/core';
 import { GpGrid, GpGridWidget, GpGridItem, GpGridDeviceMode } from '@generatedpixel/gp-grid';
 import {
+  GpButton,
+  GpEmptyState,
+  GpSegmentedControl,
+  GpSegmentedOption,
+  GpTag
+} from '@generatedpixel/gp-ui';
+import {
   GpAnalyticsCatalog,
   GpAnalyticsDataset,
   GpAnalyticsDimension,
@@ -36,7 +43,19 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
  */
 @Component({
   selector: 'gp-dashboard-designer',
-  imports: [GpGrid, GpGridWidget, GpFilterBar, GpAnalyticalChart, GpPivotGrid, GpTabularReport, GpAnalyticsWidget],
+  imports: [
+    GpButton,
+    GpEmptyState,
+    GpSegmentedControl,
+    GpTag,
+    GpGrid,
+    GpGridWidget,
+    GpFilterBar,
+    GpAnalyticalChart,
+    GpPivotGrid,
+    GpTabularReport,
+    GpAnalyticsWidget
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -53,42 +72,38 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         </div>
         <div class="gp-dashboard-designer__controls">
           @if (designMode() && catalog()) {
-            <div class="gp-dashboard-designer__devices" role="group" aria-label="Device layout mode">
-              @for (d of devices; track d) {
-                <button
-                  type="button"
-                  class="gp-dashboard-designer__btn"
-                  [class.gp-dashboard-designer__btn--active]="deviceMode() === d"
-                  [attr.aria-pressed]="deviceMode() === d"
-                  (click)="deviceMode.set(d)"
-                >
-                  {{ d }}
-                </button>
-              }
-            </div>
+            <gp-segmented-control
+              size="sm"
+              ariaLabel="Device layout mode"
+              [options]="deviceOptions"
+              [value]="deviceMode()"
+              (segmentChange)="deviceMode.set($event)"
+            />
           }
           @if (allowDesignMode()) {
-            <button
-              type="button"
-              class="gp-dashboard-designer__btn"
-              [class.gp-dashboard-designer__btn--active]="designMode()"
-              [attr.aria-pressed]="designMode()"
-              (click)="designMode.update(v => !v)"
-            >
-              {{ designMode() ? 'Done Designing' : 'Design Dashboard' }}
-            </button>
+            <gp-button
+              size="sm"
+              [label]="designMode() ? 'Done Designing' : 'Design Dashboard'"
+              [severity]="designMode() ? 'primary' : 'secondary'"
+              [variant]="designMode() ? 'filled' : 'outlined'"
+              (onClickEvent)="designMode.update(v => !v)"
+            />
           }
-          <button
-            type="button"
-            class="gp-dashboard-designer__btn"
-            [attr.aria-pressed]="crossFilterEnabled()"
-            (click)="crossFilterEnabled.update(v => !v)"
-          >
-            Cross-Filter: {{ crossFilterEnabled() ? 'On' : 'Off' }}
-          </button>
-          <button type="button" class="gp-dashboard-designer__btn" (click)="exportConfig()">
-            Export JSON
-          </button>
+          <gp-button
+            size="sm"
+            [label]="'Cross-Filter: ' + (crossFilterEnabled() ? 'On' : 'Off')"
+            [severity]="crossFilterEnabled() ? 'info' : 'secondary'"
+            variant="outlined"
+            (onClickEvent)="crossFilterEnabled.update(v => !v)"
+          />
+          <gp-button
+            label="Export JSON"
+            icon="download"
+            size="sm"
+            severity="secondary"
+            variant="outlined"
+            (onClickEvent)="exportConfig()"
+          />
         </div>
       </div>
 
@@ -119,16 +134,16 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
                     <div class="gp-dashboard-designer__lib-item">
                       <div class="gp-dashboard-designer__lib-item-info">
                         <strong>{{ w.title }}</strong>
-                        <span>{{ w.kind.toUpperCase() }}</span>
+                        <gp-tag [value]="w.kind.toUpperCase()" severity="secondary" size="sm" />
                       </div>
-                      <button
-                        type="button"
-                        class="gp-dashboard-designer__btn gp-dashboard-designer__btn--active"
-                        [attr.aria-label]="'Add ' + w.title + ' to dashboard'"
-                        (click)="addWidgetFromLibrary(w)"
-                      >
-                        + Add
-                      </button>
+                      <gp-button
+                        label="Add"
+                        icon="plus"
+                        size="sm"
+                        severity="primary"
+                        [ariaLabel]="'Add ' + w.title + ' to dashboard'"
+                        (onClickEvent)="addWidgetFromLibrary(w)"
+                      />
                     </div>
                   }
                 </div>
@@ -176,7 +191,11 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
               </gp-grid>
             } @else {
               <div class="gp-dashboard-designer__empty">
-                No widgets on this dashboard yet. Toggle Design Mode to add widgets from your Widget Libraries.
+                <gp-empty-state
+                  icon="th-large"
+                  title="No widgets on this dashboard yet"
+                  message="Toggle Design Mode to add widgets from your Widget Libraries."
+                />
               </div>
             }
           </div>
@@ -238,28 +257,11 @@ import { GpAnalyticsWidget } from '../analytics-widget/analytics-widget';
         font-size: 0.8rem;
         color: var(--gp-color-text-muted, #526071);
       }
-      .gp-dashboard-designer__controls,
-      .gp-dashboard-designer__devices {
+      .gp-dashboard-designer__controls {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.4rem;
-      }
-      .gp-dashboard-designer__btn {
-        padding: 0.4rem 0.75rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface, #ffffff);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.8rem;
-        font-weight: 600;
-        cursor: pointer;
-        text-transform: capitalize;
-
-        &--active {
-          background: var(--gp-color-primary, #4f46e5);
-          color: var(--gp-color-primary-text, #ffffff);
-          border-color: var(--gp-color-primary, #4f46e5);
-        }
       }
       .gp-dashboard-designer__workspace {
         display: grid;
@@ -379,7 +381,13 @@ export class GpDashboardDesigner {
 
   public configExported = output<string>();
 
-  protected readonly devices: GpGridDeviceMode[] = ['desktop', 'tablet', 'mobile', 'auto'];
+  protected readonly deviceOptions: GpSegmentedOption<GpGridDeviceMode>[] = [
+    { label: 'Desktop', value: 'desktop' },
+    { label: 'Tablet', value: 'tablet' },
+    { label: 'Mobile', value: 'mobile' },
+    { label: 'Auto', value: 'auto' }
+  ];
+
   protected readonly crossFilterEnabled = signal<boolean>(true);
   protected readonly gridItems = signal<GpGridItem[]>([]);
 

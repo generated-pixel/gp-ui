@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import {
   GpAnalyticsCatalog,
   GpAnalyticsDesigner,
@@ -11,12 +12,12 @@ import {
   GpSavedDatasetDefinition,
   generateAnalyticsId
 } from '@generatedpixel/gp-analytics';
-import { GpBadge, GpButton } from 'gp-ui';
+import { GpBadge, GpButton, GpTextarea } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
 
 @Component({
   selector: 'app-analytics-demo',
-  imports: [GpAnalyticsDesigner, GpDashboardDesigner, GpAnalyticsWidget, GpBadge, GpButton, DocCode],
+  imports: [FormsModule, GpAnalyticsDesigner, GpDashboardDesigner, GpAnalyticsWidget, GpBadge, GpButton, GpTextarea, DocCode],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="doc-section">
@@ -131,12 +132,15 @@ import { DocCode } from '../../shared/doc-code';
           <p style="margin: 0 0 0.75rem; font-size: 0.85rem; font-weight: 600">{{ jsonStatus() }}</p>
         }
 
-        <textarea
-          aria-label="Analytics JSON editor"
-          style="width: 100%; min-height: 360px; font-family: var(--gp-font-mono, monospace); font-size: 0.8rem; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--gp-input-border, #64748b); background: var(--gp-color-surface, #0f172a); color: var(--gp-color-text, #f8fafc)"
-          [value]="jsonEditorText()"
-          (input)="jsonEditorText.set($any($event.target).value)"
-        ></textarea>
+        <gp-textarea
+          ariaLabel="Analytics JSON editor"
+          [rows]="18"
+          [fluid]="true"
+          [showCounter]="false"
+          [style]="{ 'font-family': 'var(--gp-font-mono, monospace)', 'font-size': '0.8rem' }"
+          [ngModel]="jsonEditorText()"
+          (ngModelChange)="jsonEditorText.set($event ?? '')"
+        />
       </div>
     }
   `

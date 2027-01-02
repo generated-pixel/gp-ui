@@ -8,6 +8,19 @@ import {
   computed,
   effect
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  GpButton,
+  GpChip,
+  GpEmptyState,
+  GpIcon,
+  GpInputNumber,
+  GpInputText,
+  GpLabel,
+  GpSelect,
+  GpSelectItem,
+  GpTag
+} from '@generatedpixel/gp-ui';
 import {
   GpAggregationType,
   GpAnalyticsCatalog,
@@ -47,7 +60,19 @@ interface DraggedFieldPayload {
  */
 @Component({
   selector: 'gp-analytics-designer',
-  imports: [GpAnalyticsWidget],
+  imports: [
+    FormsModule,
+    GpButton,
+    GpChip,
+    GpEmptyState,
+    GpIcon,
+    GpInputNumber,
+    GpInputText,
+    GpLabel,
+    GpSelect,
+    GpTag,
+    GpAnalyticsWidget
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -70,7 +95,7 @@ interface DraggedFieldPayload {
               [attr.aria-expanded]="isGroupExpanded(group)"
               (click)="toggleGroup(group.id)"
             >
-              <span>{{ isGroupExpanded(group) ? '▾' : '▸' }}</span>
+              <gp-icon [name]="isGroupExpanded(group) ? 'chevron-down' : 'chevron-right'" size="0.8em" />
               <strong>{{ group.name }}</strong>
             </button>
 
@@ -91,10 +116,14 @@ interface DraggedFieldPayload {
                       [title]="isTableEnabled(tbl.id) ? 'Expand ' + tbl.name : 'Not directly joined to active tables'"
                       (click)="toggleTableExpand(tbl.id)"
                     >
-                      <span>{{ isTableExpanded(tbl.id) ? '▾' : '▸' }} ⊞ {{ tbl.name }}</span>
+                      <span class="gp-analytics-tree-table__label">
+                        <gp-icon [name]="isTableExpanded(tbl.id) ? 'chevron-down' : 'chevron-right'" size="0.75em" />
+                        <gp-icon name="table" size="0.85em" />
+                        <span>{{ tbl.name }}</span>
+                      </span>
                       <span class="gp-analytics-tree-table__count">
                         @if (!isTableEnabled(tbl.id)) {
-                          🔒
+                          <gp-icon name="lock" size="0.8em" />
                         } @else {
                           {{ tbl.rows.length }}
                         }
@@ -119,16 +148,17 @@ interface DraggedFieldPayload {
                           >
                             <span class="gp-analytics-drag-grip" aria-hidden="true">⋮⋮</span>
                             <span class="gp-analytics-drag-field__name">{{ f.label }}</span>
-                            <span class="gp-analytics-type-badge">{{ typeLabel(f.dataType) }}</span>
-                            <button
-                              type="button"
-                              class="gp-analytics-add-field-btn"
+                            <gp-tag [value]="typeLabel(f.dataType)" severity="secondary" size="sm" />
+                            <gp-button
+                              size="sm"
+                              [icon]="isTableFieldSelected(tbl.id, f.field) ? 'check' : 'plus'"
+                              [iconOnly]="true"
+                              [severity]="isTableFieldSelected(tbl.id, f.field) ? 'primary' : 'secondary'"
+                              [variant]="isTableFieldSelected(tbl.id, f.field) ? 'filled' : 'outlined'"
                               [disabled]="!isTableEnabled(tbl.id)"
-                              [attr.aria-label]="(isTableFieldSelected(tbl.id, f.field) ? 'Remove ' : 'Add ') + f.label"
-                              (click)="toggleField(tbl, f)"
-                            >
-                              {{ isTableFieldSelected(tbl.id, f.field) ? '✓' : '+' }}
-                            </button>
+                              [ariaLabel]="(isTableFieldSelected(tbl.id, f.field) ? 'Remove ' : 'Add ') + f.label"
+                              (onClickEvent)="toggleField(tbl, f)"
+                            />
                           </div>
                         }
                       </div>
@@ -165,38 +195,37 @@ interface DraggedFieldPayload {
               </span>
             </div>
             <div class="gp-analytics-inline-row">
-              <input
-                type="text"
-                class="gp-analytics-input"
+              <gp-input-text
+                size="sm"
                 placeholder="Dataset name..."
-                aria-label="Dataset name"
-                [value]="datasetName()"
-                (input)="datasetName.set($any($event.target).value)"
+                ariaLabel="Dataset name"
+                [ngModel]="datasetName()"
+                (ngModelChange)="datasetName.set($event ?? '')"
               />
-              <button
-                type="button"
-                class="gp-analytics-btn gp-analytics-btn--primary"
+              <gp-button
+                label="Save Dataset"
+                size="sm"
+                severity="primary"
                 [disabled]="selectedFields().length === 0"
-                (click)="saveCurrentDataset()"
-              >
-                Save Dataset
-              </button>
-              <button
-                type="button"
-                class="gp-analytics-btn"
+                (onClickEvent)="saveCurrentDataset()"
+              />
+              <gp-button
+                label="Clear"
+                size="sm"
+                severity="secondary"
+                variant="outlined"
                 [disabled]="selectedFields().length === 0"
-                (click)="clearAll()"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                class="gp-analytics-btn"
+                (onClickEvent)="clearAll()"
+              />
+              <gp-button
+                label="CSV"
+                icon="download"
+                size="sm"
+                severity="secondary"
+                variant="outlined"
                 [disabled]="selectedFields().length === 0"
-                (click)="exportTabularCsv()"
-              >
-                CSV
-              </button>
+                (onClickEvent)="exportTabularCsv()"
+              />
             </div>
           </div>
 
@@ -205,14 +234,15 @@ interface DraggedFieldPayload {
             <div class="gp-analytics-saved-bar">
               <span class="gp-analytics-mini-label">Saved Datasets:</span>
               @for (ds of savedDatasets(); track ds.id) {
-                <button
-                  type="button"
-                  class="gp-analytics-pill"
-                  [class.gp-analytics-pill--active]="activeSavedDatasetId() === ds.id"
-                  (click)="loadDataset(ds)"
-                >
-                  📊 {{ ds.name }}
-                </button>
+                <gp-button
+                  [label]="ds.name"
+                  icon="table"
+                  size="sm"
+                  [rounded]="true"
+                  [severity]="activeSavedDatasetId() === ds.id ? 'primary' : 'secondary'"
+                  [variant]="activeSavedDatasetId() === ds.id ? 'filled' : 'outlined'"
+                  (onClickEvent)="loadDataset(ds)"
+                />
               }
             </div>
           }
@@ -221,12 +251,11 @@ interface DraggedFieldPayload {
           <div class="gp-analytics-tabular-wrap">
             @if (selectedFields().length === 0) {
               <div class="gp-analytics-empty-state">
-                <strong>Start building your dataset</strong>
-                <p>
-                  Expand any table on the left and drag fields into the <strong>Configure Fields</strong> panel on the
-                  right (or click <code>+</code>). Once you pick a field, directly joined tables stay unlocked while
-                  unlinked tables automatically disable.
-                </p>
+                <gp-empty-state
+                  icon="table"
+                  title="Start building your dataset"
+                  message="Expand any table on the left and drag fields into the Configure Fields panel on the right (or click +). Once you pick a field, directly joined tables stay unlocked while unlinked tables automatically disable."
+                />
               </div>
             } @else {
               <div class="gp-analytics-tabular-scroll">
@@ -237,7 +266,7 @@ interface DraggedFieldPayload {
                         <th scope="col">
                           {{ col.label }}
                           @if (col.aggregation && col.aggregation !== 'none') {
-                            <span class="gp-analytics-agg-tag">({{ col.aggregation }})</span>
+                            <gp-tag [value]="col.aggregation" severity="info" size="sm" />
                           }
                         </th>
                       }
@@ -277,110 +306,97 @@ interface DraggedFieldPayload {
                 </div>
                 <div class="gp-analytics-inline-row">
                   @if (widgetLibraries().length > 0) {
-                    <select
-                      class="gp-analytics-select"
-                      aria-label="Target widget library"
-                      [value]="selectedLibraryId()"
-                      (change)="selectedLibraryId.set($any($event.target).value)"
-                    >
-                      @for (lib of widgetLibraries(); track lib.id) {
-                        <option [value]="lib.id">Library: {{ lib.name }}</option>
-                      }
-                    </select>
+                    <gp-select
+                      size="sm"
+                      ariaLabel="Target widget library"
+                      [options]="widgetLibraryOptions()"
+                      [ngModel]="selectedLibraryId()"
+                      (ngModelChange)="selectedLibraryId.set($event)"
+                    />
                   }
-                  <button type="button" class="gp-analytics-btn gp-analytics-btn--primary" (click)="emitWidget()">
-                    + Save to Library
-                  </button>
+                  <gp-button
+                    label="Save to Library"
+                    icon="plus"
+                    size="sm"
+                    severity="primary"
+                    (onClickEvent)="emitWidget()"
+                  />
                 </div>
               </div>
 
               <div class="gp-analytics-widget-form">
                 <div class="gp-analytics-query-group">
-                  <label class="gp-analytics-section-label" for="gp-w-title">Widget Title</label>
-                  <input
-                    id="gp-w-title"
-                    type="text"
-                    class="gp-analytics-input"
-                    [value]="widgetTitle()"
-                    (input)="widgetTitle.set($any($event.target).value)"
+                  <gp-label for="gp-w-title" text="Widget Title" size="sm" />
+                  <gp-input-text
+                    inputId="gp-w-title"
+                    size="sm"
+                    [fluid]="true"
+                    [ngModel]="widgetTitle()"
+                    (ngModelChange)="widgetTitle.set($event ?? '')"
                   />
                 </div>
 
                 <div class="gp-analytics-query-group">
-                  <label class="gp-analytics-section-label" for="gp-w-kind">Visualization</label>
-                  <select
-                    id="gp-w-kind"
-                    class="gp-analytics-select"
-                    [value]="widgetKind()"
-                    (change)="widgetKind.set($any($event.target).value)"
-                  >
-                    <option value="kpi">KPI Metric Card</option>
-                    <option value="bar">Bar Chart</option>
-                    <option value="horizontal-bar">Horizontal Bar Chart</option>
-                    <option value="line">Line Chart</option>
-                    <option value="donut">Donut Chart</option>
-                    <option value="pivot">Pivot Matrix</option>
-                    <option value="table">Tabular Report</option>
-                  </select>
+                  <gp-label for="gp-w-kind" text="Visualization" size="sm" />
+                  <gp-select
+                    inputId="gp-w-kind"
+                    size="sm"
+                    [fluid]="true"
+                    [options]="widgetKindOptions"
+                    [ngModel]="widgetKind()"
+                    (ngModelChange)="widgetKind.set($event)"
+                  />
                 </div>
 
                 @if (widgetKind() !== 'table') {
                   <div class="gp-analytics-query-group">
-                    <label class="gp-analytics-section-label" for="gp-w-dim">Dimension</label>
-                    <select
-                      id="gp-w-dim"
-                      class="gp-analytics-select"
-                      [value]="widgetDimension()"
-                      (change)="widgetDimension.set($any($event.target).value)"
-                    >
-                      @for (sf of selectedFields(); track sf.field) {
-                        <option [value]="sf.field">{{ sf.label || sf.field }}</option>
-                      }
-                    </select>
+                    <gp-label for="gp-w-dim" text="Dimension" size="sm" />
+                    <gp-select
+                      inputId="gp-w-dim"
+                      size="sm"
+                      [fluid]="true"
+                      [options]="selectedFieldOptions()"
+                      [ngModel]="widgetDimension()"
+                      (ngModelChange)="widgetDimension.set($event)"
+                    />
                   </div>
 
                   @if (widgetKind() === 'pivot') {
                     <div class="gp-analytics-query-group">
-                      <label class="gp-analytics-section-label" for="gp-w-col">Pivot Column</label>
-                      <select
-                        id="gp-w-col"
-                        class="gp-analytics-select"
-                        [value]="widgetColumnField()"
-                        (change)="widgetColumnField.set($any($event.target).value)"
-                      >
-                        @for (sf of selectedFields(); track sf.field) {
-                          <option [value]="sf.field">{{ sf.label || sf.field }}</option>
-                        }
-                      </select>
+                      <gp-label for="gp-w-col" text="Pivot Column" size="sm" />
+                      <gp-select
+                        inputId="gp-w-col"
+                        size="sm"
+                        [fluid]="true"
+                        [options]="selectedFieldOptions()"
+                        [ngModel]="widgetColumnField()"
+                        (ngModelChange)="widgetColumnField.set($event)"
+                      />
                     </div>
                   }
 
                   <div class="gp-analytics-query-group">
-                    <label class="gp-analytics-section-label" for="gp-w-measure">Measure</label>
-                    <select
-                      id="gp-w-measure"
-                      class="gp-analytics-select"
-                      [value]="widgetMeasure()"
-                      (change)="widgetMeasure.set($any($event.target).value)"
-                    >
-                      @for (sf of selectedFields(); track sf.field) {
-                        <option [value]="sf.field">{{ sf.label || sf.field }}</option>
-                      }
-                    </select>
+                    <gp-label for="gp-w-measure" text="Measure" size="sm" />
+                    <gp-select
+                      inputId="gp-w-measure"
+                      size="sm"
+                      [fluid]="true"
+                      [options]="selectedFieldOptions()"
+                      [ngModel]="widgetMeasure()"
+                      (ngModelChange)="widgetMeasure.set($event)"
+                    />
                   </div>
 
                   <div class="gp-analytics-query-group">
-                    <label class="gp-analytics-section-label" for="gp-w-agg">Aggregation</label>
-                    <select
-                      id="gp-w-agg"
-                      class="gp-analytics-select"
-                      [value]="widgetAggregation()"
-                      (change)="widgetAggregation.set($any($event.target).value)"
-                    >
-                      @for (agg of widgetAllowedAggs(); track agg) {
-                        <option [value]="agg">{{ agg }}</option>
-                      }
-                    </select>
+                    <gp-label for="gp-w-agg" text="Aggregation" size="sm" />
+                    <gp-select
+                      inputId="gp-w-agg"
+                      size="sm"
+                      [fluid]="true"
+                      [options]="widgetAllowedAggOptions()"
+                      [ngModel]="widgetAggregation()"
+                      (ngModelChange)="widgetAggregation.set($event)"
+                    />
                   </div>
                 }
               </div>
@@ -411,44 +427,45 @@ interface DraggedFieldPayload {
               <div class="gp-analytics-config-item__top">
                 <strong class="gp-analytics-config-item__name">{{ sf.label || sf.field }}</strong>
                 <div class="gp-analytics-config-item__btns">
-                  <button
-                    type="button"
-                    class="gp-analytics-icon-btn"
+                  <gp-button
+                    size="sm"
+                    variant="text"
+                    severity="secondary"
+                    icon="chevron-up"
+                    [iconOnly]="true"
                     [disabled]="idx === 0"
-                    aria-label="Move column up"
-                    (click)="moveSelectedField(idx, -1)"
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    class="gp-analytics-icon-btn"
+                    ariaLabel="Move column up"
+                    (onClickEvent)="moveSelectedField(idx, -1)"
+                  />
+                  <gp-button
+                    size="sm"
+                    variant="text"
+                    severity="secondary"
+                    icon="chevron-down"
+                    [iconOnly]="true"
                     [disabled]="idx === selectedFields().length - 1"
-                    aria-label="Move column down"
-                    (click)="moveSelectedField(idx, 1)"
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    class="gp-analytics-icon-btn"
-                    aria-label="Remove column"
-                    (click)="removeSelectedField(sf.field)"
-                  >
-                    ×
-                  </button>
+                    ariaLabel="Move column down"
+                    (onClickEvent)="moveSelectedField(idx, 1)"
+                  />
+                  <gp-button
+                    size="sm"
+                    variant="text"
+                    severity="danger"
+                    icon="times"
+                    [iconOnly]="true"
+                    ariaLabel="Remove column"
+                    (onClickEvent)="removeSelectedField(sf.field)"
+                  />
                 </div>
               </div>
-              <select
-                class="gp-analytics-select gp-analytics-select--full"
-                [attr.aria-label]="'Aggregation for ' + (sf.label || sf.field)"
-                [value]="sf.aggregation || 'none'"
-                (change)="setFieldAggregation(sf.field, $any($event.target).value)"
-              >
-                @for (agg of getAllowedAggs(sf.field); track agg) {
-                  <option [value]="agg">{{ agg === 'none' ? 'Raw Value' : 'Agg: ' + agg }}</option>
-                }
-              </select>
+              <gp-select
+                size="sm"
+                [fluid]="true"
+                [ariaLabel]="'Aggregation for ' + (sf.label || sf.field)"
+                [options]="getAllowedAggOptions(sf.field)"
+                [ngModel]="sf.aggregation || 'none'"
+                (ngModelChange)="setFieldAggregation(sf.field, $event)"
+              />
             </div>
           } @empty {
             <div class="gp-analytics-drop-hint">Drag &amp; drop fields from the left here</div>
@@ -466,13 +483,11 @@ interface DraggedFieldPayload {
           <span class="gp-analytics-section-label">Group By ({{ groupBy().length }})</span>
           <div class="gp-analytics-pill-list">
             @for (gf of groupBy(); track gf) {
-              <button
-                type="button"
-                class="gp-analytics-pill gp-analytics-pill--active"
-                (click)="toggleGroupBy(gf)"
-              >
-                {{ getFieldLabel(gf) }} ×
-              </button>
+              <gp-chip
+                [label]="getFieldLabel(gf)"
+                [removable]="true"
+                (onRemove)="toggleGroupBy(gf)"
+              />
             } @empty {
               <div class="gp-analytics-drop-hint">Drop dimension fields here to group</div>
             }
@@ -489,37 +504,33 @@ interface DraggedFieldPayload {
         >
           <span class="gp-analytics-section-label">Sort &amp; Row Limit</span>
           <div class="gp-analytics-inline-row">
-            <select
-              class="gp-analytics-select"
-              style="flex: 1"
-              aria-label="Sort field"
-              [value]="sortField()"
-              (change)="sortField.set($any($event.target).value)"
-            >
-              <option value="">No Sorting</option>
-              @for (col of tabularResult().columns; track col.field) {
-                <option [value]="col.field">{{ col.label }}</option>
-              }
-            </select>
-            <button
-              type="button"
-              class="gp-analytics-btn"
+            <gp-select
+              class="gp-analytics-flex-1"
+              size="sm"
+              [fluid]="true"
+              ariaLabel="Sort field"
+              [options]="sortFieldOptions()"
+              [ngModel]="sortField()"
+              (ngModelChange)="sortField.set($event ?? '')"
+            />
+            <gp-button
+              size="sm"
+              severity="secondary"
+              variant="outlined"
+              [label]="sortDirection().toUpperCase()"
               [disabled]="!sortField()"
-              (click)="sortDirection.set(sortDirection() === 'asc' ? 'desc' : 'asc')"
-            >
-              {{ sortDirection().toUpperCase() }}
-            </button>
+              (onClickEvent)="sortDirection.set(sortDirection() === 'asc' ? 'desc' : 'asc')"
+            />
           </div>
           <div class="gp-analytics-inline-row" style="margin-top: 0.4rem">
-            <label class="gp-analytics-mini-label" for="gp-designer-limit">Limit:</label>
-            <input
-              id="gp-designer-limit"
-              type="number"
-              min="0"
-              max="1000"
-              class="gp-analytics-input gp-analytics-input--sm"
-              [value]="rowLimit()"
-              (input)="rowLimit.set(+$any($event.target).value || 0)"
+            <gp-label for="gp-designer-limit" text="Limit:" size="sm" />
+            <gp-input-number
+              inputId="gp-designer-limit"
+              size="sm"
+              [min]="0"
+              [max]="1000"
+              [ngModel]="rowLimit()"
+              (ngModelChange)="rowLimit.set($event ?? 0)"
             />
           </div>
         </div>
@@ -533,62 +544,53 @@ interface DraggedFieldPayload {
           (drop)="onDropZone($event, 'filter')"
         >
           <span class="gp-analytics-section-label">Filters ({{ filters().length }})</span>
-          <select
-            class="gp-analytics-select gp-analytics-select--full"
-            aria-label="Filter field"
+          <gp-select
+            size="sm"
+            [fluid]="true"
+            ariaLabel="Filter field"
+            placeholder="Select field..."
             [disabled]="selectedFields().length === 0"
-            [value]="draftFilterField()"
-            (change)="draftFilterField.set($any($event.target).value)"
-          >
-            @for (sf of selectedFields(); track sf.field) {
-              <option [value]="sf.field">{{ sf.label || sf.field }}</option>
-            }
-          </select>
+            [options]="selectedFieldOptions()"
+            [ngModel]="draftFilterField()"
+            (ngModelChange)="draftFilterField.set($event ?? '')"
+          />
           <div class="gp-analytics-inline-row" style="margin-top: 0.35rem">
-            <select
-              class="gp-analytics-select"
-              aria-label="Filter operator"
+            <gp-select
+              size="sm"
+              ariaLabel="Filter operator"
               [disabled]="selectedFields().length === 0"
-              [value]="draftFilterOp()"
-              (change)="draftFilterOp.set($any($event.target).value)"
-            >
-              <option value="eq">=</option>
-              <option value="neq">!=</option>
-              <option value="contains">Contains</option>
-              <option value="gt">&gt;</option>
-              <option value="gte">&gt;=</option>
-              <option value="lt">&lt;</option>
-              <option value="lte">&lt;=</option>
-            </select>
-            <input
-              type="text"
-              class="gp-analytics-input"
-              style="flex: 1; min-width: 0"
-              placeholder="Value..."
-              aria-label="Filter value"
-              [disabled]="selectedFields().length === 0"
-              [value]="draftFilterValue()"
-              (input)="draftFilterValue.set($any($event.target).value)"
+              [options]="filterOperatorOptions"
+              [ngModel]="draftFilterOp()"
+              (ngModelChange)="draftFilterOp.set($event)"
             />
-            <button
-              type="button"
-              class="gp-analytics-btn"
+            <gp-input-text
+              class="gp-analytics-flex-1"
+              size="sm"
+              [fluid]="true"
+              placeholder="Value..."
+              ariaLabel="Filter value"
               [disabled]="selectedFields().length === 0"
-              (click)="addFilter()"
-            >
-              +
-            </button>
+              [ngModel]="draftFilterValue()"
+              (ngModelChange)="draftFilterValue.set($event ?? '')"
+            />
+            <gp-button
+              icon="plus"
+              [iconOnly]="true"
+              size="sm"
+              severity="primary"
+              ariaLabel="Add filter"
+              [disabled]="selectedFields().length === 0"
+              (onClickEvent)="addFilter()"
+            />
           </div>
           @if (filters().length > 0) {
             <div class="gp-analytics-pill-list" style="margin-top: 0.4rem">
               @for (fl of filters(); track $index) {
-                <button
-                  type="button"
-                  class="gp-analytics-pill gp-analytics-pill--active"
-                  (click)="removeFilter($index)"
-                >
-                  {{ getFieldLabel(fl.field) }} {{ fl.operator }} {{ fl.value }} ×
-                </button>
+                <gp-chip
+                  [label]="getFieldLabel(fl.field) + ' ' + fl.operator + ' ' + fl.value"
+                  [removable]="true"
+                  (onRemove)="removeFilter($index)"
+                />
               }
             </div>
           }
@@ -682,9 +684,16 @@ interface DraggedFieldPayload {
           cursor: not-allowed;
         }
       }
+      .gp-analytics-tree-table__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
       .gp-analytics-tree-table__count {
         font-size: 0.72rem;
         opacity: 0.75;
+        display: inline-flex;
+        align-items: center;
       }
       .gp-analytics-tree-hint {
         font-size: 0.72rem;
@@ -731,33 +740,9 @@ interface DraggedFieldPayload {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .gp-analytics-add-field-btn,
-      .gp-analytics-icon-btn {
-        width: 22px;
-        height: 22px;
-        border-radius: 4px;
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface, #ffffff);
-        color: inherit;
-        font-size: 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        &:disabled {
-          opacity: 0.45;
-          cursor: not-allowed;
-        }
-      }
-      .gp-analytics-type-badge {
-        font-size: 0.62rem;
-        font-weight: 700;
-        padding: 0.08rem 0.3rem;
-        border-radius: 4px;
-        background: var(--gp-color-surface, #ffffff);
-        color: var(--gp-color-text-secondary, #475569);
+      .gp-analytics-flex-1 {
+        flex: 1;
+        min-width: 0;
       }
       .gp-analytics-dropzone {
         padding: 0.6rem;
@@ -874,57 +859,6 @@ interface DraggedFieldPayload {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
-      }
-      .gp-analytics-select,
-      .gp-analytics-input {
-        padding: 0.32rem 0.55rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-input-border, #64748b);
-        background: var(--gp-color-surface, #ffffff);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.8rem;
-      }
-      .gp-analytics-select--full {
-        width: 100%;
-      }
-      .gp-analytics-input--sm {
-        width: 84px;
-      }
-      .gp-analytics-pill {
-        padding: 0.24rem 0.55rem;
-        border-radius: 9999px;
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.75rem;
-        font-weight: 600;
-        cursor: pointer;
-
-        &--active {
-          background: var(--gp-color-primary, #4f46e5);
-          color: var(--gp-color-primary-text, #ffffff);
-          border-color: var(--gp-color-primary, #4f46e5);
-        }
-      }
-      .gp-analytics-btn {
-        padding: 0.36rem 0.7rem;
-        border-radius: var(--gp-radius-sm, 6px);
-        border: 1px solid var(--gp-color-border, #cbd5e1);
-        background: var(--gp-color-surface-raised, #f8fafc);
-        color: var(--gp-color-text, #1e293b);
-        font-size: 0.8rem;
-        font-weight: 600;
-        cursor: pointer;
-
-        &:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-        &--primary {
-          background: var(--gp-color-primary, #4f46e5);
-          color: var(--gp-color-primary-text, #ffffff);
-          border-color: var(--gp-color-primary, #4f46e5);
-        }
       }
       .gp-analytics-tabular-wrap {
         border: 1px solid var(--gp-color-border, #e2e8f0);
@@ -1050,6 +984,50 @@ export class GpAnalyticsDesigner {
     }
     return GpAnalyticsEngine.executeQuery(tbl, this.currentQuery());
   });
+
+  protected readonly widgetKindOptions: GpSelectItem<GpAnalyticsWidgetKind>[] = [
+    { label: 'KPI Metric Card', value: 'kpi' },
+    { label: 'Bar Chart', value: 'bar' },
+    { label: 'Horizontal Bar Chart', value: 'horizontal-bar' },
+    { label: 'Line Chart', value: 'line' },
+    { label: 'Donut Chart', value: 'donut' },
+    { label: 'Pivot Matrix', value: 'pivot' },
+    { label: 'Tabular Report', value: 'table' }
+  ];
+
+  protected readonly filterOperatorOptions: GpSelectItem<GpAnalyticsFilter['operator']>[] = [
+    { label: '=', value: 'eq' },
+    { label: '!=', value: 'neq' },
+    { label: 'Contains', value: 'contains' },
+    { label: '>', value: 'gt' },
+    { label: '>=', value: 'gte' },
+    { label: '<', value: 'lt' },
+    { label: '<=', value: 'lte' }
+  ];
+
+  protected widgetLibraryOptions = computed<GpSelectItem<string>[]>(() =>
+    this.widgetLibraries().map((lib) => ({ label: `Library: ${lib.name}`, value: lib.id }))
+  );
+
+  protected selectedFieldOptions = computed<GpSelectItem<string>[]>(() =>
+    this.selectedFields().map((sf) => ({ label: sf.label || sf.field, value: sf.field }))
+  );
+
+  protected sortFieldOptions = computed<GpSelectItem<string>[]>(() => [
+    { label: 'No Sorting', value: '' },
+    ...this.tabularResult().columns.map((col) => ({ label: col.label, value: col.field }))
+  ]);
+
+  protected widgetAllowedAggOptions = computed<GpSelectItem<Exclude<GpAggregationType, 'none'>>[]>(() =>
+    this.widgetAllowedAggs().map((agg) => ({ label: agg, value: agg }))
+  );
+
+  protected getAllowedAggOptions(fieldName: string): GpSelectItem<GpAggregationType>[] {
+    return this.getAllowedAggs(fieldName).map((agg) => ({
+      label: agg === 'none' ? 'Raw Value' : `Agg: ${agg}`,
+      value: agg
+    }));
+  }
 
   protected widgetAllowedAggs = computed<Exclude<GpAggregationType, 'none'>[]>(() => {
     const tbl = this.activeTable();
