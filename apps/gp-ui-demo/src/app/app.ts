@@ -99,8 +99,9 @@ export class App {
 
   catalogueItems: ComponentCatalogueItem[] = [
     { name: 'Getting Started', route: '/getting-started', category: 'General', icon: 'file' },
-    { name: "What's New (v1.3)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'v1.3' },
-    { name: 'v1.2 Highlights', route: '/whats-new', category: 'General', icon: 'sparkles', badge: 'v1.2' },
+    { name: "What's Coming (v1.4)", route: '/whats-coming', category: 'General', icon: 'rocket', badge: 'v1.4' },
+    { name: "What's New (v1.3)", route: '/whats-new-1-3', category: 'General', icon: 'sparkles', badge: 'v1.3' },
+    { name: "What's New (v1.2)", route: '/whats-new-1-2', category: 'General', icon: 'sparkles', badge: 'v1.2' },
     {
       name: 'Business Rules Engine',
       route: '/rules',
@@ -247,7 +248,15 @@ export class App {
           title: 'Getting Started — gp-ui Angular UI Documentation',
           desc: 'Quick start guide, installation, npm packages, standalone component imports, and configuration for @generatedpixel/gp-ui.'
         },
-        '/whats-new': {
+        '/whats-coming': {
+          title: "What's Coming in v1.4 — gp-ui Angular UI Suite",
+          desc: 'Preview of gp-ui v1.4.0: @generatedpixel/gp-analytics BI & Dashboard Studio, @generatedpixel/gp-a11y native accessibility suite, and gp-css safelist & runtime dynamic classes.'
+        },
+        '/whats-new-1-3': {
+          title: "What's New in v1.3 — gp-ui Angular UI Suite",
+          desc: 'Highlights of gp-ui v1.3.0: CSS-first OKLCH delta theming, gp-css v2, multi-device gp-grid authoring, unified provideGpUI() bootstrap, gp-rules bridges, and WCAG 2.1 AA hardening.'
+        },
+        '/whats-new-1-2': {
           title: "What's New in v1.2 — gp-ui Angular UI Suite",
           desc: 'Interactive showcase of gp-ui v1.2: OKLCH seed theming, density scales, responsive layout & bento grids, new form/display components, and table upgrades.'
         },

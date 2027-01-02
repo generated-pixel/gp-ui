@@ -1,9 +1,19 @@
 <div class="whats-coming-page">
   <header class="wc-hero">
     <div class="wc-hero__badges">
-      <gp-tag [value]="'Next Release: v' + release.version" severity="primary" [rounded]="true" />
-      <gp-tag [value]="'Branch: ' + release.branch" severity="info" [rounded]="true" />
-      <gp-tag [value]="counts().ready + ' Ready'" severity="success" [rounded]="true" />
+      <gp-tag
+        [value]="(isReleased ? 'Released: v' : 'Next Release: v') + release.version"
+        [severity]="isReleased ? 'primary' : 'success'"
+        [rounded]="true"
+      />
+      @if (!isReleased) {
+        <gp-tag [value]="'Branch: ' + release.branch" severity="info" [rounded]="true" />
+      }
+      <gp-tag
+        [value]="counts().ready + (isReleased ? ' Features Shipped' : ' Ready')"
+        severity="success"
+        [rounded]="true"
+      />
     </div>
     <h1>{{ release.headline }}</h1>
     <p class="wc-hero__subtitle">{{ release.codename }}</p>
@@ -12,29 +22,33 @@
     <div class="wc-stats">
       <div class="wc-stat-card">
         <span class="wc-stat-value">{{ counts().total }}</span>
-        <span class="wc-stat-label">Tracked Items</span>
+        <span class="wc-stat-label">{{ isReleased ? 'Highlights' : 'Tracked Items' }}</span>
       </div>
       <div class="wc-stat-card wc-stat-card--ready">
         <span class="wc-stat-value">{{ counts().ready }}</span>
-        <span class="wc-stat-label">Ready in Branch</span>
+        <span class="wc-stat-label">{{ isReleased ? 'Shipped' : 'Ready in Branch' }}</span>
       </div>
-      <div class="wc-stat-card wc-stat-card--progress">
-        <span class="wc-stat-value">{{ counts().inProgress }}</span>
-        <span class="wc-stat-label">In Progress</span>
-      </div>
-      <div class="wc-stat-card wc-stat-card--planned">
-        <span class="wc-stat-value">{{ counts().planned }}</span>
-        <span class="wc-stat-label">Planned</span>
-      </div>
+      @if (!isReleased) {
+        <div class="wc-stat-card wc-stat-card--progress">
+          <span class="wc-stat-value">{{ counts().inProgress }}</span>
+          <span class="wc-stat-label">In Progress</span>
+        </div>
+        <div class="wc-stat-card wc-stat-card--planned">
+          <span class="wc-stat-value">{{ counts().planned }}</span>
+          <span class="wc-stat-label">Planned</span>
+        </div>
+      }
     </div>
   </header>
 
   <section class="wc-controls">
-    <gp-segmented-control
-      [options]="statusOptions"
-      [value]="statusFilter()"
-      (valueChange)="onStatusChange($event)"
-    />
+    @if (!isReleased) {
+      <gp-segmented-control
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (valueChange)="onStatusChange($event)"
+      />
+    }
 
     <div class="wc-package-pills" role="group" aria-label="Filter by package">
       @for (pkg of packageFilters; track pkg.value) {
@@ -101,11 +115,13 @@
     }
   </section>
 
-  <footer class="wc-footer-note">
-    <gp-icon name="code" size="1rem" />
-    <span>
-      Developing on <code>{{ release.branch }}</code>? Add or update upcoming features in
-      <code>apps/gp-ui-demo/src/app/pages/whats-coming/whats-coming.data.ts</code>.
-    </span>
-  </footer>
+  @if (!isReleased) {
+    <footer class="wc-footer-note">
+      <gp-icon name="code" size="1rem" />
+      <span>
+        Developing on <code>{{ release.branch }}</code>? Add or update upcoming features in
+        <code>apps/gp-ui-demo/src/app/pages/whats-coming/whats-coming.data.ts</code>.
+      </span>
+    </footer>
+  }
 </div>

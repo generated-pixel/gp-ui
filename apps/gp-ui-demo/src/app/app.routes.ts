@@ -8,13 +8,20 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/getting-started/getting-started').then((m) => m.GettingStarted)
   },
   {
-    path: 'whats-new',
-    loadComponent: () => import('./pages/v12-showcase/v12-showcase').then((m) => m.V12ShowcasePage)
-  },
-  {
     path: 'whats-coming',
+    data: { release: '1.4' },
     loadComponent: () => import('./pages/whats-coming/whats-coming').then((m) => m.WhatsComingPage)
   },
+  {
+    path: 'whats-new-1-3',
+    data: { release: '1.3' },
+    loadComponent: () => import('./pages/whats-coming/whats-coming').then((m) => m.WhatsComingPage)
+  },
+  {
+    path: 'whats-new-1-2',
+    loadComponent: () => import('./pages/v12-showcase/v12-showcase').then((m) => m.V12ShowcasePage)
+  },
+  { path: 'whats-new', redirectTo: 'whats-new-1-2', pathMatch: 'full' },
   {
     path: 'rules',
     loadComponent: () => import('./pages/rules-demo/rules-demo').then((m) => m.RulesDemo)
