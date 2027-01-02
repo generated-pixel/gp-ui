@@ -16,7 +16,13 @@
   />
 
   @if (visible()) {
-  <ul class="gp-speed-dial__list gp-speed-dial-list" [attr.aria-label]="ariaLabel() || 'Speed dial actions'">
+  <ul
+    class="gp-speed-dial__list gp-speed-dial-list"
+    [attr.aria-label]="ariaLabel() || 'Speed dial actions'"
+    [gpAppendTo]="appendTo()"
+    [gpConnectedTo]="el"
+    [gpOverlayPlacement]="overlayPlacement()"
+  >
     @for (item of model(); track $index) {
     <li class="gp-speed-dial__item gp-speed-dial-item">
       <gp-button

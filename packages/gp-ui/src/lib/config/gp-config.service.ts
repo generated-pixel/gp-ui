@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { GpTranslation, GP_DEFAULT_TRANSLATION } from './gp-translation.interface';
+import { GpAppendToTarget } from '../overlay/append-to.interface';
 import { printGpConsoleCat } from './gp-console-cat';
 
 @Injectable({
@@ -11,6 +12,8 @@ export class GpConfig {
   }
 
   public ripple = signal<boolean>(true);
+  /** Global default DOM target for overlays, dropdowns, popovers, and dialogs ('body', 'self', CSS selector, or element). */
+  public overlayAppendTo = signal<GpAppendToTarget>('body');
   public zIndex = signal<{
     modal: number;
     overlay: number;

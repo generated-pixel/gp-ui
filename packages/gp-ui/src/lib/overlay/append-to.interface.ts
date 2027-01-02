@@ -9,4 +9,13 @@ import { ElementRef } from '@angular/core';
  */
 export type GpAppendToTarget = 'body' | 'self' | HTMLElement | ElementRef | string | null | undefined;
 
-export type GpOverlayPlacement = 'bottom' | 'top' | 'left' | 'right' | 'auto';
+export type GpOverlayPlacement =
+  | 'bottom'
+  | 'bottom-start'
+  | 'bottom-end'
+  | 'top'
+  | 'top-start'
+  | 'top-end'
+  | 'left'
+  | 'right'
+  | 'auto';

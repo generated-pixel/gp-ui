@@ -45,7 +45,8 @@ export interface GpMenuItem {
   }
 })
 export class GpSplitButton extends GpButtonBase {
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM container for the dropdown menu ('body', 'self', CSS selector, or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
   public model = input<GpMenuItem[]>([]);
   public dropdownIcon = input<string>('chevron-down');
 

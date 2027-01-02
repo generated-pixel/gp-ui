@@ -1814,9 +1814,52 @@ export const componentDocs: ComponentDocDefinition[] = [
     icon: 'search',
     description: 'Typeahead suggestions for rapid selection and filtering.',
     importStatement: "import { GpAutoComplete } from '@generatedpixel/gp-ui';",
-    exampleCode: '<gp-autocomplete [suggestions]="cities" (completeMethod)="search($event)" />',
+    exampleCode: `<gp-autocomplete
+  [suggestions]="cities"
+  panelMinWidth="24rem"
+  overlayPlacement="bottom-start"
+  appendTo="body"
+  (completeMethod)="search($event)"
+/>`,
     properties: [
       { name: 'suggestions', type: 'any[]', default: '[]', description: 'Matching results shown during typing.' },
+      {
+        name: 'appendTo',
+        type: "'body' | 'self' | string | HTMLElement | ElementRef",
+        default: 'GpConfig.overlayAppendTo (body)',
+        description:
+          "DOM target where the dropdown attaches ('body' for fixed-position safety, 'self' to keep inside the component, or a CSS selector / element)."
+      },
+      {
+        name: 'overlayPlacement',
+        type: "'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end' | 'left' | 'right' | 'auto'",
+        default: "'bottom-start'",
+        description: 'Anchors the overlay relative to the input (bottom-start attaches to the left edge beneath the input).'
+      },
+      {
+        name: 'panelWidth',
+        type: 'string | undefined',
+        default: 'undefined',
+        description: "Explicit CSS width for the overlay panel (e.g. '28rem', '420px', 'auto')."
+      },
+      {
+        name: 'panelMinWidth',
+        type: 'string | undefined',
+        default: "'24rem'",
+        description: 'Minimum CSS width for the overlay panel when matchWidth is false.'
+      },
+      {
+        name: 'panelMaxWidth',
+        type: 'string | undefined',
+        default: "'36rem'",
+        description: 'Maximum CSS width for the overlay panel.'
+      },
+      {
+        name: 'matchWidth',
+        type: 'boolean',
+        default: 'false',
+        description: 'When true (and panelWidth is unset), locks the overlay width to match the input width.'
+      },
       {
         name: 'field',
         type: 'string',

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { GpAppendToTarget, GpOverlayPlacement } from './append-to.interface';
 import { GpPlatformService } from '../services/platform.service';
+import { GpConfig } from '../config/gp-config.service';
 
 @Directive({
   selector: '[gpAppendTo]',
@@ -17,6 +18,7 @@ import { GpPlatformService } from '../services/platform.service';
 export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
   private el = inject(ElementRef);
   private platform = inject(GpPlatformService);
+  private config = inject(GpConfig, { optional: true });
   private get document(): Document {
     return this.platform.document;
   }
@@ -35,6 +37,15 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
 
   /** Whether the overlay width should match the trigger width */
   public gpOverlayMatchWidth = input<boolean>(false);
+
+  /** Optional explicit CSS width for the overlay (e.g. '28rem', '420px', 'auto') */
+  public gpOverlayWidth = input<string | undefined>(undefined);
+
+  /** Optional minimum CSS width for the overlay (e.g. '24rem', '320px') */
+  public gpOverlayMinWidth = input<string | undefined>(undefined);
+
+  /** Optional maximum CSS width for the overlay (e.g. '36rem', '90vw') */
+  public gpOverlayMaxWidth = input<string | undefined>(undefined);
 
   /** Offset distance from trigger in pixels */
   public gpOverlayOffset = input<number>(4);
@@ -66,7 +77,8 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private resolveTarget(): HTMLElement | null {
-    const target = this.gpAppendTo();
+    const raw = this.gpAppendTo();
+    const target = raw === undefined ? (this.config?.overlayAppendTo() ?? 'body') : raw;
     if (target === 'self') {
       return null;
     }
@@ -85,6 +97,36 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     return this.document.body;
   }
 
+  private applySelfStyles(elem: HTMLElement): void {
+    const width = this.gpOverlayWidth();
+    const minWidth = this.gpOverlayMinWidth();
+    const maxWidth = this.gpOverlayMaxWidth();
+    const placement = this.gpOverlayPlacement();
+
+    if (width) {
+      elem.style.width = width;
+    } else if (this.gpOverlayMatchWidth()) {
+      elem.style.width = '100%';
+    }
+    if (minWidth) {
+      elem.style.minWidth = minWidth;
+    }
+    if (maxWidth) {
+      elem.style.maxWidth = maxWidth;
+    }
+    if (placement === 'bottom-end' || placement === 'top-end') {
+      elem.style.left = 'auto';
+      elem.style.right = '0';
+    } else if (placement === 'bottom-start' || placement === 'top-start' || placement === 'bottom' || placement === 'top') {
+      elem.style.left = '0';
+      elem.style.right = 'auto';
+    }
+    if (placement === 'top' || placement === 'top-start' || placement === 'top-end') {
+      elem.style.top = 'auto';
+      elem.style.bottom = `calc(100% + ${this.gpOverlayOffset()}px)`;
+    }
+  }
+
   private mountOverlay(): void {
     if (!this.platform.isBrowser) {
       return;
@@ -96,32 +138,37 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    if (target) {
-      this.propagateThemeScope(elem);
-      this.targetContainer = target;
-      target.appendChild(elem);
-      this.isAppended = true;
+    if (!target) {
+      this.applySelfStyles(elem);
+      return;
+    }
 
-      if (this.gpConnectedTo()) {
-        elem.style.position = 'absolute';
-        elem.style.margin = '0';
-        elem.style.boxSizing = 'border-box';
+    this.propagateThemeScope(elem);
+    this.targetContainer = target;
+    target.appendChild(elem);
+    this.isAppended = true;
 
-        this.reposition();
-        const win = this.platform.window;
-        if (win && typeof win.requestAnimationFrame === 'function') {
-          this.rafId = win.requestAnimationFrame(() => {
-            this.reposition();
-          });
-        }
+    if (this.gpConnectedTo()) {
+      // Use fixed positioning when portaled to document.body so overlays remain anchored
+      // even when the trigger lives inside a position:fixed header, sidebar, or dialog.
+      elem.style.position = target === this.document.body ? 'fixed' : 'absolute';
+      elem.style.margin = '0';
+      elem.style.boxSizing = 'border-box';
 
-        // Bind window listeners for positioning sync
-        this.scrollListener = () => this.reposition();
-        this.resizeListener = () => this.reposition();
-
-        win?.addEventListener('scroll', this.scrollListener, true);
-        win?.addEventListener('resize', this.resizeListener);
+      this.reposition();
+      const win = this.platform.window;
+      if (win && typeof win.requestAnimationFrame === 'function') {
+        this.rafId = win.requestAnimationFrame(() => {
+          this.reposition();
+        });
       }
+
+      // Bind window listeners for positioning sync
+      this.scrollListener = () => this.reposition();
+      this.resizeListener = () => this.reposition();
+
+      win?.addEventListener('scroll', this.scrollListener, true);
+      win?.addEventListener('resize', this.resizeListener);
     }
   }
 
@@ -148,14 +195,14 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     const docEl = this.document.documentElement;
 
     const triggerRect = trigger.getBoundingClientRect();
-    const overlayRect = overlay.getBoundingClientRect();
-    const scrollY = win.pageYOffset || docEl.scrollTop;
-    const scrollX = win.pageXOffset || docEl.scrollLeft;
+    const isFixed = this.targetContainer === this.document.body;
+    const scrollY = isFixed ? 0 : win.pageYOffset || docEl.scrollTop;
+    const scrollX = isFixed ? 0 : win.pageXOffset || docEl.scrollLeft;
 
     let targetOffsetX = 0;
     let targetOffsetY = 0;
 
-    if (this.targetContainer && this.targetContainer !== this.document.body) {
+    if (!isFixed && this.targetContainer) {
       const targetRect = this.targetContainer.getBoundingClientRect();
       targetOffsetX = targetRect.left + (win.pageXOffset || docEl.scrollLeft);
       targetOffsetY = targetRect.top + (win.pageYOffset || docEl.scrollTop);
@@ -168,17 +215,38 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
 
     const maxAllowedWidth = Math.max(160, viewportWidth - 24);
     const triggerWidthPx = Math.round(triggerRect.width);
+    const explicitWidth = this.gpOverlayWidth();
+    const explicitMinWidth = this.gpOverlayMinWidth();
+    const explicitMaxWidth = this.gpOverlayMaxWidth();
 
-    if (this.gpOverlayMatchWidth()) {
+    if (explicitWidth) {
+      overlay.style.width = explicitWidth;
+      overlay.style.minWidth = explicitMinWidth || '0px';
+      overlay.style.maxWidth = explicitMaxWidth
+        ? `min(${Math.floor(maxAllowedWidth)}px, ${explicitMaxWidth})`
+        : `${Math.floor(maxAllowedWidth)}px`;
+    } else if (this.gpOverlayMatchWidth()) {
       overlay.style.width = `${triggerWidthPx}px`;
       overlay.style.minWidth = `${triggerWidthPx}px`;
-      overlay.style.maxWidth = `${Math.floor(maxAllowedWidth)}px`;
+      overlay.style.maxWidth = explicitMaxWidth
+        ? `min(${Math.floor(maxAllowedWidth)}px, ${explicitMaxWidth})`
+        : `${Math.floor(maxAllowedWidth)}px`;
     } else {
       overlay.style.width = 'max-content';
-      overlay.style.minWidth = triggerWidthPx > 0 ? `${triggerWidthPx}px` : '0px';
-      overlay.style.maxWidth = `min(${Math.floor(maxAllowedWidth)}px, 36rem)`;
+      if (explicitMinWidth && triggerWidthPx > 0) {
+        overlay.style.minWidth = `max(${triggerWidthPx}px, ${explicitMinWidth})`;
+      } else if (explicitMinWidth) {
+        overlay.style.minWidth = explicitMinWidth;
+      } else {
+        overlay.style.minWidth = triggerWidthPx > 0 ? `${triggerWidthPx}px` : '0px';
+      }
+      overlay.style.maxWidth = explicitMaxWidth
+        ? `min(${Math.floor(maxAllowedWidth)}px, ${explicitMaxWidth})`
+        : `min(${Math.floor(maxAllowedWidth)}px, 36rem)`;
     }
 
+    // Re-measure after width constraints are applied so alignment & clamping use true dimensions
+    const overlayRect = overlay.getBoundingClientRect();
     const overlayWidth = overlayRect.width || (this.gpOverlayMatchWidth() ? triggerRect.width : 200);
     const overlayHeight = overlayRect.height || 100;
 
@@ -189,23 +257,31 @@ export class GpAppendToDirective implements OnInit, AfterViewInit, OnDestroy {
     let top = 0;
     let left = 0;
 
-    if (placement === 'bottom' || placement === 'auto') {
-      // Flip up if bottom overflows and top has more room
+    const isBottomPlacement =
+      placement === 'bottom' || placement === 'bottom-start' || placement === 'bottom-end' || placement === 'auto';
+    const isTopPlacement = placement === 'top' || placement === 'top-start' || placement === 'top-end';
+    const alignEnd = placement === 'bottom-end' || placement === 'top-end';
+
+    if (isBottomPlacement) {
       if (overlayHeight > spaceBelow && spaceAbove > spaceBelow) {
         isFlipped = true;
         top = triggerRect.top + scrollY - overlayHeight - offset - targetOffsetY;
       } else {
         top = triggerRect.bottom + scrollY + offset - targetOffsetY;
       }
-      left = triggerRect.left + scrollX - targetOffsetX;
-    } else if (placement === 'top') {
+      left = alignEnd
+        ? triggerRect.right + scrollX - overlayWidth - targetOffsetX
+        : triggerRect.left + scrollX - targetOffsetX;
+    } else if (isTopPlacement) {
       if (overlayHeight > spaceAbove && spaceBelow > spaceAbove) {
         top = triggerRect.bottom + scrollY + offset - targetOffsetY;
       } else {
         isFlipped = true;
         top = triggerRect.top + scrollY - overlayHeight - offset - targetOffsetY;
       }
-      left = triggerRect.left + scrollX - targetOffsetX;
+      left = alignEnd
+        ? triggerRect.right + scrollX - overlayWidth - targetOffsetX
+        : triggerRect.left + scrollX - targetOffsetX;
     } else if (placement === 'left') {
       top = triggerRect.top + scrollY - targetOffsetY;
       left = triggerRect.left + scrollX - overlayWidth - offset - targetOffsetX;

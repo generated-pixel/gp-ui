@@ -124,4 +124,18 @@ describe('GpAutoComplete', () => {
     expect(component.selectedItems().length).toBe(0);
     expect(component.value).toEqual([]);
   });
+
+  it('should support configurable panelWidth, overlayPlacement, and appendTo="self"', () => {
+    fixture.componentRef.setInput('suggestions', ['Rome', 'Paris', 'Tokyo']);
+    fixture.componentRef.setInput('appendTo', 'self');
+    fixture.componentRef.setInput('panelWidth', '28rem');
+    fixture.componentRef.setInput('overlayPlacement', 'bottom-start');
+    component.overlayVisible.set(true);
+    fixture.detectChanges();
+
+    const overlay = fixture.nativeElement.querySelector('.gp-autocomplete-overlay') as HTMLElement;
+    expect(overlay).toBeTruthy();
+    expect(overlay.style.width).toBe('28rem');
+    expect(overlay.style.left).toBe('0px');
+  });
 });

@@ -14,13 +14,15 @@ import { GpButton } from '../button/button';
 import { GpTooltipDirective } from '../../../directives/tooltip.directive';
 import { GpMenuItem } from '../split-button/split-button';
 import { GpButtonBase, GpButtonSeverity, GpButtonVariant } from '../../../base/gp-button-base';
+import { GpAppendToDirective } from '../../../overlay/append-to.directive';
+import { GpAppendToTarget, GpOverlayPlacement } from '../../../overlay/append-to.interface';
 
 export type GpSpeedDialDirection = 'up' | 'down' | 'left' | 'right';
 export type GpSpeedDialType = 'linear' | 'circle' | 'semi-circle';
 
 @Component({
   selector: 'gp-speed-dial',
-  imports: [GpButton, GpTooltipDirective],
+  imports: [GpButton, GpTooltipDirective, GpAppendToDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './speed-dial.html',
@@ -33,6 +35,8 @@ export type GpSpeedDialType = 'linear' | 'circle' | 'semi-circle';
 export class GpSpeedDial extends GpButtonBase {
   public model = input<GpMenuItem[]>([]);
   public direction = input<GpSpeedDialDirection>('up');
+  /** Target DOM container for the action list ('self' by default, or 'body', CSS selector, or element). */
+  public appendTo = input<GpAppendToTarget>('self');
   public showIcon = input<string>('plus');
   public hideIcon = input<string>('times');
   public buttonSeverity = input<GpButtonSeverity>('primary');
@@ -45,6 +49,19 @@ export class GpSpeedDial extends GpButtonBase {
 
   public visible = signal<boolean>(false);
 
+  protected overlayPlacement = computed<GpOverlayPlacement>(() => {
+    switch (this.direction()) {
+      case 'up':
+        return 'top';
+      case 'down':
+        return 'bottom';
+      case 'left':
+        return 'left';
+      case 'right':
+        return 'right';
+    }
+  });
+
   protected speedDialClasses = computed(() =>
     this.cx(
       'gp-speed-dial',
@@ -54,7 +71,7 @@ export class GpSpeedDial extends GpButtonBase {
     )
   );
 
-  private el = inject(ElementRef);
+  public el = inject(ElementRef);
 
 
   onDocumentClick(event: MouseEvent): void {

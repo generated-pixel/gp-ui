@@ -8,6 +8,7 @@ import {
 import { GpConfig, GpDirection, GpDirectionService, GpTranslationService } from './gp-config.service';
 import { printGpConsoleCat } from './gp-console-cat';
 import { GpTranslation } from './gp-translation.interface';
+import { GpAppendToTarget } from '../overlay/append-to.interface';
 import { GpIconRegistry } from '../icons/icon-registry.service';
 import { GP_THEME_CONFIG, GpThemeProviderConfig, GpThemeService } from '../services/theme.service';
 
@@ -18,6 +19,8 @@ export interface GpUIFeature {
 
 export interface GpConfigOptions {
   ripple?: boolean;
+  /** Default DOM container for overlays, dropdowns, and dialogs ('body', 'self', CSS selector, or element). */
+  overlayAppendTo?: GpAppendToTarget;
   zIndex?: Partial<{
     modal: number;
     overlay: number;
@@ -60,6 +63,9 @@ export function withGpConfig(options: GpConfigOptions): GpUIFeature {
         const cfg = inject(GpConfig);
         if (options.ripple !== undefined) {
           cfg.ripple.set(options.ripple);
+        }
+        if (options.overlayAppendTo !== undefined) {
+          cfg.overlayAppendTo.set(options.overlayAppendTo);
         }
         if (options.zIndex) {
           cfg.zIndex.update((prev) => ({ ...prev, ...options.zIndex }));

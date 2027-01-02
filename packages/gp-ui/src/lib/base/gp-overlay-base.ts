@@ -20,8 +20,8 @@ export abstract class GpOverlayBase extends GpBase {
   public hostElRef = inject(ElementRef);
   private readonly overlayStackId = UniqueId.generate('gp_overlay_');
 
-  /** Target DOM element where overlay should be appended ('body', 'self', selector or element) */
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM element where overlay should be appended ('body', 'self', selector or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
 
   /** Overlay header title text */
   public header = input<string>('');

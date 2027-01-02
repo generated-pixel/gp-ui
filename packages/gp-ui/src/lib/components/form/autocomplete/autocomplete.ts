@@ -28,7 +28,7 @@ import { ObjectUtils } from '../../../utils/object-utils';
 import { GpDialogService } from '../../../services/dialog.service';
 import { GpDynamicDialogConfig } from '../../../services/dialog.interface';
 import { GpAppendToDirective } from '../../../overlay/append-to.directive';
-import { GpAppendToTarget } from '../../../overlay/append-to.interface';
+import { GpAppendToTarget, GpOverlayPlacement } from '../../../overlay/append-to.interface';
 
 export interface GpAutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -60,7 +60,18 @@ export interface GpAutoCompleteAdvancedSearchEvent {
 })
 export class GpAutoComplete extends GpEditableBase implements ControlValueAccessor, OnInit, OnDestroy {
   public listboxId = computed<string>(() => this.inputId() + '_listbox');
-  public appendTo = input<GpAppendToTarget>('body');
+  /** Target DOM container for the suggestions overlay ('body', 'self', CSS selector, or element). Defaults to global GpConfig.overlayAppendTo ('body'). */
+  public appendTo = input<GpAppendToTarget>(undefined);
+  /** Placement of the suggestions overlay relative to the input (defaults to 'bottom-start', anchored to the left edge). */
+  public overlayPlacement = input<GpOverlayPlacement>('bottom-start');
+  /** Explicit CSS width for the suggestions overlay (e.g. '28rem', '480px', 'auto'). */
+  public panelWidth = input<string | undefined>(undefined);
+  /** Minimum CSS width for the suggestions overlay when not strictly matching trigger width (defaults to '24rem'). */
+  public panelMinWidth = input<string | undefined>('24rem');
+  /** Maximum CSS width for the suggestions overlay (defaults to '36rem'). */
+  public panelMaxWidth = input<string | undefined>('36rem');
+  /** When true (and panelWidth is unset), locks the overlay width to match the input width exactly. */
+  public matchWidth = input<boolean>(false);
   public suggestions = input<any[]>([]);
   public field = input<string>('');
   public subfield = input<string>('');
