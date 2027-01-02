@@ -1,10 +1,12 @@
 import {
   Component,
+  computed,
   input,
   output,
   ChangeDetectionStrategy,
   ViewEncapsulation,
-  ElementRef, inject,
+  ElementRef,
+  inject,
   signal
 } from '@angular/core';
 
@@ -53,6 +55,15 @@ export class GpSplitButton extends GpButtonBase {
   public onMenuItemClick = output<{ originalEvent: Event; item: GpMenuItem }>();
 
   public overlayVisible = signal<boolean>(false);
+
+  protected splitButtonClasses = computed(() =>
+    this.cx(
+      'gp-split-button',
+      this.overlayVisible() && 'gp-split-button--expanded gp-split-button-expanded',
+      this.fluid() && 'gp-split-button--fluid gp-split-button-fluid',
+      this.rounded() && 'gp-split-button--rounded gp-split-button-rounded'
+    )
+  );
 
   public el = inject(ElementRef);
 

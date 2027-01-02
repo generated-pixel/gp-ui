@@ -1,14 +1,4 @@
-<div
-  class="gp-split-button"
-  [class.gp-split-button--expanded]="overlayVisible()"
-  [class.gp-split-button-expanded]="overlayVisible()"
-  [class.gp-split-button--fluid]="fluid()"
-  [class.gp-split-button-fluid]="fluid()"
-  [class.gp-split-button--rounded]="rounded()"
-  [class.gp-split-button-rounded]="rounded()"
-  [class]="styleClass()"
-  [style]="style()"
->
+<div [class]="splitButtonClasses()" [style]="style()">
   <gp-button
     [label]="label()"
     [icon]="icon()"
