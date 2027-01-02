@@ -71,6 +71,36 @@ npx gp-css watch`;
 
 <!-- Prefer complete classes over runtime fragments such as bg-{{ color }}. -->`;
 
+  readonly safelistCode = `// gp-css.config.mjs — Tailwind-style safelist (strings, RegExps, variants & arbitrary values)
+import { defineConfig } from '@generatedpixel/gp-css';
+
+export default defineConfig({
+  content: ['./src/**/*.{html,ts,scss}'],
+  safelist: [
+    'bg-[#ff5500] text-[18px] [mask-type:luminance]',
+    /^bg-(primary|success|warning|danger)$/,
+    { pattern: /^(bg|text|border)-(slate|cyan)-(400|500)$/, variants: ['hover', 'dark', 'md'] },
+    { pattern: 'bg-[#123456]', variants: ['hover', 'dark'] }
+  ],
+  useLayer: true,
+  minify: true
+});`;
+
+  readonly runtimeCode = `// Browser-safe runtime injection for API / CMS-driven classes (zero Node.js deps)
+import { injectGpClasses, createGpCssRuntime } from '@generatedpixel/gp-css/runtime';
+
+// 1. Inject arbitrary or dynamic classes returned from an API endpoint
+const apiClasses = 'bg-[#ff5500] text-white p-[18px] hover:bg-[#cc4400] md:text-[1.25rem]';
+injectGpClasses(apiClasses);
+
+// 2. Or pass RegExps & pattern objects (automatically deduplicated in <style id="gp-css-runtime">)
+const runtime = createGpCssRuntime({ useLayer: true });
+runtime.add([
+  apiClasses,
+  /^bg-(primary|success|warning|danger)$/,
+  { pattern: /^text-(slate|cyan)-(400|500)$/, variants: ['hover', 'dark'] }
+]);`;
+
   readonly cssVariablesCode = `.notice {
   background: var(--gp-color-panel);
   border: 1px solid var(--gp-color-panel-border);
@@ -133,6 +163,13 @@ console.log(result.scannedCandidatesCount, result.matchedRulesCount);`;
   readonly compileConfig: DocApiProperty[] = [
     { name: 'content', type: 'string[]', default: '[]', description: 'Source strings scanned for utility candidates.' },
     {
+      name: 'safelist',
+      type: 'GpCssSafelistEntry[]',
+      default: '[]',
+      description:
+        'Tailwind-style safelist accepting strings, RegExps, or { pattern, variants } objects (including arbitrary values).'
+    },
+    {
       name: 'inputCss',
       type: 'string',
       default: 'default directives',
@@ -175,6 +212,23 @@ console.log(result.scannedCandidatesCount, result.matchedRulesCount);`;
       name: 'processDirectives(css, generator, utilities)',
       type: 'DirectiveProcessResult',
       description: 'Expands directives and @apply rules.'
+    },
+    {
+      name: 'resolveSafelist(safelist, tokens)',
+      type: 'Set<string>',
+      description: 'Expands string, RegExp, and { pattern, variants } safelist entries into concrete class candidates.'
+    },
+    {
+      name: 'injectGpClasses(input, options)',
+      type: 'string',
+      description:
+        'Browser-safe helper (@generatedpixel/gp-css/runtime) that compiles & injects dynamic API classes, RegExps, and arbitrary values into <style id="gp-css-runtime">.'
+    },
+    {
+      name: 'GpCssRuntime',
+      type: 'class',
+      description:
+        'Stateful browser/SSR-safe runtime compiler with deduplication, add(), compile(), has(), getCss(), and clear().'
     },
     {
       name: 'defaultTokens',
