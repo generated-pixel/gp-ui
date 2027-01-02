@@ -19,7 +19,7 @@
 - **Internationalization (i18n) & Bidirectional RTL**: Configurable translation bundles, date/number formatting, and instant RTL layout support.
 - **Modern Angular Architecture**: Standalone components, `ChangeDetectionStrategy.OnPush`, Angular Signals, and typed Reactive Forms (`ControlValueAccessor`).
 - **Accessibility (a11y)**: Built-in WCAG 2.1 compliance, ARIA roles, and Focus Trap infrastructure.
-- **Developer Tooling**: Component generator CLI, automated linting, test runners, Storybook setup, and NPM release automation.
+- **Developer Tooling**: Component generator CLI, automated linting, test runners, and NPM release automation.
 
 ---
 
