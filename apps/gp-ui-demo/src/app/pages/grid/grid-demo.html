@@ -313,46 +313,57 @@
             <ng-template #widgetOptions let-close="close">
               <div class="demo-widget-options">
                 <div class="demo-opt-field">
-                  <label class="demo-opt-label">Widget Title</label>
-                  <input
-                    type="text"
-                    class="demo-opt-input"
-                    [value]="item.title || ''"
-                    (input)="updateItemTitle(item, $any($event.target).value)"
+                  <gp-label text="Widget Title" size="sm" />
+                  <gp-input-text
+                    size="sm"
+                    [fluid]="true"
+                    ariaLabel="Widget Title"
+                    [ngModel]="item.title || ''"
+                    (ngModelChange)="updateItemTitle(item, $event ?? '')"
                   />
                 </div>
 
                 <div class="demo-opt-field">
-                  <label class="demo-opt-label">Quick Size ({{ item.w }} × {{ item.h }})</label>
+                  <gp-label [text]="'Quick Size (' + item.w + ' × ' + item.h + ')'" size="sm" />
                   <div class="demo-opt-chips">
-                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 4, 2)">4×2</button>
-                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 6, 3)">6×3</button>
-                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 8, 3)">8×3</button>
-                    <button type="button" class="demo-opt-chip" (click)="applySizePreset(item, 12, 3)">Full</button>
+                    <gp-button label="4×2" size="sm" variant="outlined" severity="secondary" (onClickEvent)="applySizePreset(item, 4, 2)" />
+                    <gp-button label="6×3" size="sm" variant="outlined" severity="secondary" (onClickEvent)="applySizePreset(item, 6, 3)" />
+                    <gp-button label="8×3" size="sm" variant="outlined" severity="secondary" (onClickEvent)="applySizePreset(item, 8, 3)" />
+                    <gp-button label="Full" size="sm" variant="outlined" severity="secondary" (onClickEvent)="applySizePreset(item, 12, 3)" />
                   </div>
                 </div>
 
                 <div class="demo-opt-actions">
-                  <button
-                    type="button"
-                    class="gp-grid-widget-opt-btn"
-                    [class.gp-grid-widget-opt-btn--active]="item.locked"
-                    (click)="toggleItemLock(item)"
-                  >
-                    <gp-icon [name]="item.locked ? 'lock-open' : 'lock'" size="13px" />
-                    <span>{{ item.locked ? 'Unlock' : 'Lock' }}</span>
-                  </button>
-                  <button type="button" class="gp-grid-widget-opt-btn" (click)="toggleHideOnDevice(item); close()">
-                    <gp-icon name="eye-slash" size="13px" />
-                    <span>Hide on {{ gridComponent()?.activeDevice() || 'device' }}</span>
-                  </button>
-                  <button type="button" class="gp-grid-widget-opt-btn" (click)="duplicateWidget(item); close()">
-                    <gp-icon name="copy" size="13px" />
-                    <span>Duplicate</span>
-                  </button>
-                  <button type="button" class="gp-grid-widget-opt-btn demo-opt-done" (click)="close()">
-                    <span>Done</span>
-                  </button>
+                  <gp-button
+                    size="sm"
+                    [severity]="item.locked ? 'primary' : 'secondary'"
+                    [variant]="item.locked ? 'filled' : 'outlined'"
+                    [icon]="item.locked ? 'lock-open' : 'lock'"
+                    [label]="item.locked ? 'Unlock' : 'Lock'"
+                    (onClickEvent)="toggleItemLock(item)"
+                  />
+                  <gp-button
+                    size="sm"
+                    severity="secondary"
+                    variant="outlined"
+                    icon="eye-slash"
+                    [label]="'Hide on ' + (gridComponent()?.activeDevice() || 'device')"
+                    (onClickEvent)="toggleHideOnDevice(item); close()"
+                  />
+                  <gp-button
+                    size="sm"
+                    severity="secondary"
+                    variant="outlined"
+                    icon="copy"
+                    label="Duplicate"
+                    (onClickEvent)="duplicateWidget(item); close()"
+                  />
+                  <gp-button
+                    size="sm"
+                    severity="primary"
+                    label="Done"
+                    (onClickEvent)="close()"
+                  />
                 </div>
               </div>
             </ng-template>
@@ -609,13 +620,15 @@
         </div>
         <pre class="json-viewer">{{ formattedResponsiveJson() }}</pre>
         <div class="mt-3 flex flex-col gap-2">
-          <textarea
-            class="demo-opt-input"
-            rows="3"
+          <gp-textarea
+            [rows]="3"
+            [fluid]="true"
+            [showCounter]="false"
             placeholder="Paste v2 or v3 layout JSON here to import..."
-            [value]="importJsonDraft()"
-            (input)="importJsonDraft.set($any($event.target).value)"
-          ></textarea>
+            ariaLabel="Import layout JSON"
+            [ngModel]="importJsonDraft()"
+            (ngModelChange)="importJsonDraft.set($event ?? '')"
+          />
           <div class="flex justify-end">
             <gp-button
               label="Import JSON"

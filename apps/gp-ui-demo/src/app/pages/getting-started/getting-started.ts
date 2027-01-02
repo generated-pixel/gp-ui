@@ -1,6 +1,6 @@
 import { Component, signal, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { GpButton, GpTag, GpIcon, GP_UI_VERSION } from 'gp-ui';
+import { GpButton, GpSegmentedControl, GpSegmentedOption, GpTag, GpIcon, GP_UI_VERSION } from 'gp-ui';
 import { DocCode } from '../../shared/doc-code';
 
 interface GpPackageItem {
@@ -17,13 +17,20 @@ interface GpPackageItem {
 
 @Component({
   selector: 'app-getting-started',
-  imports: [RouterModule, GpButton, GpTag, GpIcon, DocCode],
+  imports: [RouterModule, GpButton, GpSegmentedControl, GpTag, GpIcon, DocCode],
   templateUrl: './getting-started.html',
   styleUrl: './getting-started.scss'
 })
 export class GettingStarted {
   protected readonly version = GP_UI_VERSION;
   public readonly selectedPm = signal<'npm' | 'pnpm' | 'yarn' | 'bun'>('npm');
+
+  public readonly pmOptions: GpSegmentedOption<'npm' | 'pnpm' | 'yarn' | 'bun'>[] = [
+    { label: 'npm', value: 'npm' },
+    { label: 'pnpm', value: 'pnpm' },
+    { label: 'yarn', value: 'yarn' },
+    { label: 'bun', value: 'bun' }
+  ];
 
   public readonly fullSuiteCmd = computed(() => {
     switch (this.selectedPm()) {

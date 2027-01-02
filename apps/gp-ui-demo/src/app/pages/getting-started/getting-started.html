@@ -47,38 +47,13 @@
       </div>
 
       <div class="getting-started-page__pm-switcher">
-        <button
-          type="button"
-          class="getting-started-page__pm-btn"
-          [class.active]="selectedPm() === 'npm'"
-          (click)="selectedPm.set('npm')"
-        >
-          npm
-        </button>
-        <button
-          type="button"
-          class="getting-started-page__pm-btn"
-          [class.active]="selectedPm() === 'pnpm'"
-          (click)="selectedPm.set('pnpm')"
-        >
-          pnpm
-        </button>
-        <button
-          type="button"
-          class="getting-started-page__pm-btn"
-          [class.active]="selectedPm() === 'yarn'"
-          (click)="selectedPm.set('yarn')"
-        >
-          yarn
-        </button>
-        <button
-          type="button"
-          class="getting-started-page__pm-btn"
-          [class.active]="selectedPm() === 'bun'"
-          (click)="selectedPm.set('bun')"
-        >
-          bun
-        </button>
+        <gp-segmented-control
+          size="sm"
+          ariaLabel="Package manager"
+          [options]="pmOptions"
+          [value]="selectedPm()"
+          (segmentChange)="selectedPm.set($event)"
+        />
       </div>
     </div>
 

@@ -52,7 +52,6 @@ import {
   deltaThemeToCss,
   deepMerge
 } from 'gp-ui-theme';
-import { GpIcon } from 'gp-ui-icons';
 import { DocCode } from '../../shared/doc-code';
 
 export type StudioTab = 'quick' | 'palette' | 'advanced' | 'export';
@@ -95,7 +94,6 @@ export type ExportFormat = 'delta' | 'angular' | 'css' | 'typescript' | 'json';
     GpSparkline,
     GpSegmentedControl,
     GpOtpInput,
-    GpIcon,
     DocCode
   ],
   templateUrl: './theme-editor.html',

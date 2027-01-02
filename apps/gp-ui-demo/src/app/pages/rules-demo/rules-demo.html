@@ -18,42 +18,38 @@
 
   <!-- Navigation Tabs -->
   <div class="rules-demo-page__tab-bar">
-    <button
-      type="button"
-      class="rules-demo-page__tab-btn"
-      [class.active]="activeTab() === 'demo'"
-      (click)="activeTab.set('demo')"
-    >
-      <gp-icon name="sparkles" size="0.9em" />
-      <span>Interactive Playground</span>
-    </button>
-    <button
-      type="button"
-      class="rules-demo-page__tab-btn"
-      [class.active]="activeTab() === 'simulator'"
-      (click)="activeTab.set('simulator')"
-    >
-      <gp-icon name="play" size="0.9em" />
-      <span>Dry-Run Simulator</span>
-    </button>
-    <button
-      type="button"
-      class="rules-demo-page__tab-btn"
-      [class.active]="activeTab() === 'api'"
-      (click)="activeTab.set('api')"
-    >
-      <gp-icon name="code" size="0.9em" />
-      <span>API & Operator Reference</span>
-    </button>
-    <button
-      type="button"
-      class="rules-demo-page__tab-btn"
-      [class.active]="activeTab() === 'recipes'"
-      (click)="activeTab.set('recipes')"
-    >
-      <gp-icon name="sliders" size="0.9em" />
-      <span>TypeScript Recipes</span>
-    </button>
+    <gp-button
+      label="Interactive Playground"
+      icon="sparkles"
+      size="sm"
+      [severity]="activeTab() === 'demo' ? 'primary' : 'secondary'"
+      [variant]="activeTab() === 'demo' ? 'filled' : 'outlined'"
+      (onClickEvent)="activeTab.set('demo')"
+    />
+    <gp-button
+      label="Dry-Run Simulator"
+      icon="play"
+      size="sm"
+      [severity]="activeTab() === 'simulator' ? 'primary' : 'secondary'"
+      [variant]="activeTab() === 'simulator' ? 'filled' : 'outlined'"
+      (onClickEvent)="activeTab.set('simulator')"
+    />
+    <gp-button
+      label="API & Operator Reference"
+      icon="code"
+      size="sm"
+      [severity]="activeTab() === 'api' ? 'primary' : 'secondary'"
+      [variant]="activeTab() === 'api' ? 'filled' : 'outlined'"
+      (onClickEvent)="activeTab.set('api')"
+    />
+    <gp-button
+      label="TypeScript Recipes"
+      icon="sliders"
+      size="sm"
+      [severity]="activeTab() === 'recipes' ? 'primary' : 'secondary'"
+      [variant]="activeTab() === 'recipes' ? 'filled' : 'outlined'"
+      (onClickEvent)="activeTab.set('recipes')"
+    />
   </div>
 
   <!-- TAB 1: Live Interactive Showcase -->
@@ -425,16 +421,18 @@
             </div>
 
             <div class="sim-textarea-wrapper" [class.is-invalid]="!!simJsonError()">
-              <textarea
-                id="sim-state-editor"
-                class="sim-textarea"
-                rows="10"
-                spellcheck="false"
-                [value]="simStateJson()"
-                (input)="onSimStateChange($any($event.target).value)"
-                (keydown)="onSimStateKeydown($event)"
+              <gp-textarea
+                inputId="sim-state-editor"
+                styleClass="sim-textarea"
+                [rows]="10"
+                [fluid]="true"
+                [showCounter]="false"
+                [invalid]="!!simJsonError()"
                 placeholder="Enter valid JSON mock state..."
-              ></textarea>
+                [ngModel]="simStateJson()"
+                (ngModelChange)="onSimStateChange($event ?? '')"
+                (onKeyDownEvent)="onSimStateKeydown($event)"
+              />
             </div>
 
             @if (simJsonError(); as err) {
